@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: PeopleFlow
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/peopleflow
+    username: postgres
+    password: 1234
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
