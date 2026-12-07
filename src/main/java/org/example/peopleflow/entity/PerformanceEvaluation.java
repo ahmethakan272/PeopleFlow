@@ -87,5 +87,156 @@ public class PerformanceEvaluation {
         updatedAt = LocalDateTime.now();
     }
 
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public EvaluationPeriod getEvaluationPeriod() {
+        return evaluationPeriod;
+    }
+
+    public void setEvaluationPeriod(EvaluationPeriod evaluationPeriod) {
+        this.evaluationPeriod = evaluationPeriod;
+    }
+
+    public LocalDate getEvaluationDate() {
+        return evaluationDate;
+    }
+
+    public void setEvaluationDate(LocalDate evaluationDate) {
+        this.evaluationDate = evaluationDate;
+    }
+
+    public Integer getProductivityScore() {
+        return productivityScore;
+    }
+
+    public void setProductivityScore(Integer productivityScore) {
+        this.productivityScore = productivityScore;
+    }
+
+    public Integer getWorkQualityScore() {
+        return workQualityScore;
+    }
+
+    public void setWorkQualityScore(Integer workQualityScore) {
+        this.workQualityScore = workQualityScore;
+    }
+
+    public Integer getTeamworkScore() {
+        return teamworkScore;
+    }
+
+    public void setTeamworkScore(Integer teamworkScore) {
+        this.teamworkScore = teamworkScore;
+    }
+
+    public Integer getCommunicationScore() {
+        return communicationScore;
+    }
+
+    public void setCommunicationScore(Integer communicationScore) {
+        this.communicationScore = communicationScore;
+    }
+
+    public Integer getResponsibilityScore() {
+        return responsibilityScore;
+    }
+
+    public void setResponsibilityScore(Integer responsibilityScore) {
+        this.responsibilityScore = responsibilityScore;
+    }
+
+    public Integer getProblemSolvingScore() {
+        return problemSolvingScore;
+    }
+
+    public void setProblemSolvingScore(Integer problemSolvingScore) {
+        this.problemSolvingScore = problemSolvingScore;
+    }
+
+    public Integer getDisciplineScore() {
+        return disciplineScore;
+    }
+
+    public void setDisciplineScore(Integer disciplineScore) {
+        this.disciplineScore = disciplineScore;
+    }
+
+    public BigDecimal getAverageScore() {
+        return averageScore;
+    }
+
+    public void setAverageScore(BigDecimal averageScore) {
+        this.averageScore = averageScore;
+    }
+
+    public String getComment() {
+        return comment;
+    }
+
+    public void setComment(String comment) {
+        this.comment = comment;
+    }
+
+    public String getStrengths() {
+        return strengths;
+    }
+
+    public void setStrengths(String strengths) {
+        this.strengths = strengths;
+    }
+
+    public String getAreasForImprovement() {
+        return areasForImprovement;
+    }
+
+    public void setAreasForImprovement(String areasForImprovement) {
+        this.areasForImprovement = areasForImprovement;
+    }
+
+    public LocalDate getPeriodStartDate() {
+        return periodStartDate;
+    }
+
+    public void setPeriodStartDate(LocalDate periodStartDate) {
+        this.periodStartDate = periodStartDate;
+    }
+
+    public LocalDate getPeriodEndDate() {
+        return periodEndDate;
+    }
+
+    public void setPeriodEndDate(LocalDate periodEndDate) {
+        this.periodEndDate = periodEndDate;
+    }
+
+    public Employee getEmployee() {
+        return employee;
+    }
+
+    public void setEmployee(Employee employee) {
+        this.employee = employee;
+    }
+
+    public Employee getEvaluator() {
+        return evaluator;
+    }
+
+    public void setEvaluator(Employee evaluator) {
+        this.evaluator = evaluator;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
     // Getter ve Setter metotları
 }
