@@ -13,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Optional;
 
-@Repository
+@Repository // Bu Anatasyon sayesinde Servis tarafında User Repository diye çağrılabiliyo
 @Transactional
 public class UserRepositoryImp implements UserRepository {
 
