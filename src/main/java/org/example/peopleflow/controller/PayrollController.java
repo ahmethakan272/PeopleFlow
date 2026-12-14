@@ -1,0 +1,200 @@
+
+package org.example.peopleflow.controller;
+
+import org.example.peopleflow.dto.request.PayrollCreateRequestDto;
+import org.example.peopleflow.dto.request.PayrollUpdateRequestDto;
+import org.example.peopleflow.dto.response.PayrollResponseDto;
+import org.example.peopleflow.enums.PayrollStatus;
+import org.example.peopleflow.service.PayrollService;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/payrolls")
+public class PayrollController {
+
+    private final PayrollService payrollService;
+
+    public PayrollController(PayrollService payrollService) {
+        this.payrollService = payrollService;
+    }
+
+    // CREATE PAYROLL
+    @PostMapping
+    public ResponseEntity<PayrollResponseDto> createPayroll(
+            @RequestBody PayrollCreateRequestDto dto) {
+
+        PayrollResponseDto response = payrollService.createPayroll(dto);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    // FIND ALL
+    @GetMapping
+    public ResponseEntity<List<PayrollResponseDto>> getAllPayrolls() {
+
+        return ResponseEntity.ok(payrollService.getAllPayrolls());
+    }
+
+    // FIND PENDING PAYROLLS
+    @GetMapping("/pending")
+    public ResponseEntity<List<PayrollResponseDto>> getPendingPayrolls() {
+
+        return ResponseEntity.ok(payrollService.getPendingPayrolls());
+    }
+
+    // FIND PAID PAYROLLS
+    @GetMapping("/paid")
+    public ResponseEntity<List<PayrollResponseDto>> getPaidPayrolls() {
+
+        return ResponseEntity.ok(payrollService.getPaidPayrolls());
+    }
+
+    // FIND BY EMPLOYEE ID AND PERIOD
+    @GetMapping("/employee/{employeeId}/period")
+    public ResponseEntity<PayrollResponseDto> getPayrollByEmployeeIdAndPeriod(
+            @PathVariable Long employeeId,
+            @RequestParam Integer month,
+            @RequestParam Integer year) {
+
+        return ResponseEntity.ok(
+                payrollService.getPayrollByEmployeeIdAndPeriod(
+                        employeeId, month, year)
+        );
+    }
+
+    // FIND BY EMPLOYEE ID AND YEAR
+    @GetMapping("/employee/{employeeId}/year/{year}")
+    public ResponseEntity<List<PayrollResponseDto>>
+    getPayrollsByEmployeeIdAndYear(
+            @PathVariable Long employeeId,
+            @PathVariable Integer year) {
+
+        return ResponseEntity.ok(
+                payrollService.getPayrollsByEmployeeIdAndYear(
+                        employeeId, year)
+        );
+    }
+
+    // FIND BY EMPLOYEE ID
+    @GetMapping("/employee/{employeeId}")
+    public ResponseEntity<List<PayrollResponseDto>> getPayrollsByEmployeeId(
+            @PathVariable Long employeeId) {
+
+        return ResponseEntity.ok(
+                payrollService.getPayrollsByEmployeeId(employeeId)
+        );
+    }
+
+    // FIND BY EMPLOYEE NUMBER
+    @GetMapping("/employee-number/{employeeNumber}")
+    public ResponseEntity<List<PayrollResponseDto>>
+    getPayrollsByEmployeeNumber(@PathVariable String employeeNumber) {
+
+        return ResponseEntity.ok(
+                payrollService.getPayrollsByEmployeeNumber(employeeNumber)
+        );
+    }
+
+    // FIND BY PERIOD
+    @GetMapping("/period")
+    public ResponseEntity<List<PayrollResponseDto>> getPayrollsByPeriod(
+            @RequestParam Integer month,
+            @RequestParam Integer year) {
+
+        return ResponseEntity.ok(
+                payrollService.getPayrollsByPeriod(month, year)
+        );
+    }
+
+    // FIND BY YEAR
+    @GetMapping("/year/{year}")
+    public ResponseEntity<List<PayrollResponseDto>> getPayrollsByYear(
+            @PathVariable Integer year) {
+
+        return ResponseEntity.ok(
+                payrollService.getPayrollsByYear(year)
+        );
+    }
+
+    // FIND BY STATUS
+    @GetMapping("/status/{status}")
+    public ResponseEntity<List<PayrollResponseDto>> getPayrollsByStatus(
+            @PathVariable PayrollStatus status) {
+
+        return ResponseEntity.ok(
+                payrollService.getPayrollsByStatus(status)
+        );
+    }
+
+    // FIND BY ID
+    @GetMapping("/{id}")
+    public ResponseEntity<PayrollResponseDto> getPayrollById(
+            @PathVariable Long id) {
+
+        return ResponseEntity.ok(
+                payrollService.getPayrollById(id)
+        );
+    }
+
+    // UPDATE
+    @PutMapping("/{id}")
+    public ResponseEntity<PayrollResponseDto> updatePayroll(
+            @PathVariable Long id,
+            @RequestBody PayrollUpdateRequestDto dto) {
+
+        return ResponseEntity.ok(
+                payrollService.updatePayroll(id, dto)
+        );
+    }
+
+    // DELETE BY ID
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deletePayroll(@PathVariable Long id) {
+
+        payrollService.deletePayrollById(id);
+
+        return ResponseEntity.noContent().build();
+    }
+
+    // EXISTS BY EMPLOYEE ID AND PERIOD
+    @GetMapping("/exists/employee/{employeeId}/period")
+    public ResponseEntity<Boolean> existsByEmployeeIdAndPeriod(
+            @PathVariable Long employeeId,
+            @RequestParam Integer month,
+            @RequestParam Integer year) {
+
+        return ResponseEntity.ok(
+                payrollService.existsByEmployeeIdAndPeriod(
+                        employeeId, month, year)
+        );
+    }
+
+    // EXISTS BY ID
+    @GetMapping("/exists/{id}")
+    public ResponseEntity<Boolean> existsById(@PathVariable Long id) {
+
+        return ResponseEntity.ok(payrollService.existsById(id));
+    }
+
+    // COUNT BY STATUS
+    @GetMapping("/count/status/{status}")
+    public ResponseEntity<Long> countByStatus(
+            @PathVariable PayrollStatus status) {
+
+        return ResponseEntity.ok(
+                payrollService.countByStatus(status)
+        );
+    }
+
+    // COUNT
+    @GetMapping("/count")
+    public ResponseEntity<Long> countPayrolls() {
+
+        return ResponseEntity.ok(payrollService.countPayrolls());
+    }
+}

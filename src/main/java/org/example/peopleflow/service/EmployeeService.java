@@ -1,3 +1,4 @@
+
 package org.example.peopleflow.service;
 
 import org.example.peopleflow.dto.request.EmployeeCreateRequestDto;
@@ -6,7 +7,8 @@ import org.example.peopleflow.dto.response.EmployeeResponseDto;
 import org.example.peopleflow.entity.Department;
 import org.example.peopleflow.entity.Employee;
 import org.example.peopleflow.entity.User;
-import org.example.peopleflow.enums.EmployeeStatus;
+import org.example.peopleflow.exception.DuplicateResourceException;
+import org.example.peopleflow.exception.ResourceNotFoundException;
 import org.example.peopleflow.mapper.EmployeeMapper;
 import org.example.peopleflow.repository.DepartmentRepository;
 import org.example.peopleflow.repository.EmployeeRepository;
@@ -39,19 +41,31 @@ public class EmployeeService {
     // CREATE
     public EmployeeResponseDto createEmployee(EmployeeCreateRequestDto dto) {
 
+        if (employeeRepository.existsByNationalId(dto.getNationalId())) {
+            throw new DuplicateResourceException("National ID already exists");
+        }
+
+        if (employeeRepository.existsByEmployeeNumber(dto.getEmployeeNumber())) {
+            throw new DuplicateResourceException("Employee number already exists");
+        }
+
+        if (employeeRepository.existsByEmail(dto.getEmail())) {
+            throw new DuplicateResourceException("Employee email already exists");
+        }
+
         Department department = null;
         User user = null;
 
         if (dto.getDepartmentId() != null) {
             department = departmentRepository.findById(dto.getDepartmentId())
                     .orElseThrow(() ->
-                            new RuntimeException("Department not found"));
+                            new ResourceNotFoundException("Department not found"));
         }
 
         if (dto.getUserId() != null) {
             user = userRepository.findById(dto.getUserId())
                     .orElseThrow(() ->
-                            new RuntimeException("User not found"));
+                            new ResourceNotFoundException("User not found"));
         }
 
         Employee employee = EmployeeMapper.toEntity(dto, department, user);
@@ -77,7 +91,7 @@ public class EmployeeService {
 
         Employee employee = employeeRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Employee not found"));
+                        new ResourceNotFoundException("Employee not found"));
 
         return EmployeeMapper.toResponseDto(employee);
     }
@@ -189,7 +203,25 @@ public class EmployeeService {
 
         Employee employee = employeeRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Employee not found"));
+                        new ResourceNotFoundException("Employee not found"));
+
+        employeeRepository.findByNationalId(dto.getNationalId())
+                .filter(existing -> !existing.getId().equals(id))
+                .ifPresent(existing -> {
+                    throw new DuplicateResourceException("National ID already exists");
+                });
+
+        employeeRepository.findByEmployeeNumber(dto.getEmployeeNumber())
+                .filter(existing -> !existing.getId().equals(id))
+                .ifPresent(existing -> {
+                    throw new DuplicateResourceException("Employee number already exists");
+                });
+
+        employeeRepository.findByEmail(dto.getEmail())
+                .filter(existing -> !existing.getId().equals(id))
+                .ifPresent(existing -> {
+                    throw new DuplicateResourceException("Employee email already exists");
+                });
 
         Department department = null;
         User user = null;
@@ -197,13 +229,13 @@ public class EmployeeService {
         if (dto.getDepartmentId() != null) {
             department = departmentRepository.findById(dto.getDepartmentId())
                     .orElseThrow(() ->
-                            new RuntimeException("Department not found"));
+                            new ResourceNotFoundException("Department not found"));
         }
 
         if (dto.getUserId() != null) {
             user = userRepository.findById(dto.getUserId())
                     .orElseThrow(() ->
-                            new RuntimeException("User not found"));
+                            new ResourceNotFoundException("User not found"));
         }
 
         EmployeeMapper.updateEntity(dto, employee, department, user);
@@ -217,7 +249,7 @@ public class EmployeeService {
     public void deleteEmployee(Long id) {
 
         if (!employeeRepository.existsById(id)) {
-            throw new RuntimeException("Employee not found");
+            throw new ResourceNotFoundException("Employee not found");
         }
 
         employeeRepository.deleteById(id);

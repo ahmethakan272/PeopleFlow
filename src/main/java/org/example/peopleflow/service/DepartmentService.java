@@ -1,4 +1,3 @@
-
 package org.example.peopleflow.service;
 
 import org.example.peopleflow.dto.request.DepartmentCreateRequestDto;
@@ -6,6 +5,8 @@ import org.example.peopleflow.dto.request.DepartmentUpdateRequestDto;
 import org.example.peopleflow.dto.response.DepartmentResponseDto;
 import org.example.peopleflow.entity.Department;
 import org.example.peopleflow.entity.Employee;
+import org.example.peopleflow.exception.DuplicateResourceException;
+import org.example.peopleflow.exception.ResourceNotFoundException;
 import org.example.peopleflow.mapper.DepartmentMapper;
 import org.example.peopleflow.repository.DepartmentRepository;
 import org.example.peopleflow.repository.EmployeeRepository;
@@ -35,19 +36,26 @@ public class DepartmentService {
     public DepartmentResponseDto createDepartment(
             DepartmentCreateRequestDto dto) {
 
+        if (departmentRepository.existsByName(dto.getName())) {
+            throw new DuplicateResourceException("Department name already exists");
+        }
+
         Employee manager = null;
 
         if (dto.getManagerId() != null) {
             manager = employeeRepository.findById(dto.getManagerId())
                     .orElseThrow(() ->
-                            new RuntimeException("Manager not found"));
+                            new ResourceNotFoundException("Manager not found"));
+
+            if (departmentRepository.findByManagerId(dto.getManagerId()).isPresent()) {
+                throw new DuplicateResourceException(
+                        "This employee is already a department manager");
+            }
         }
 
-        Department department =
-                DepartmentMapper.toEntity(dto, manager);
+        Department department = DepartmentMapper.toEntity(dto, manager);
 
-        Department savedDepartment =
-                departmentRepository.save(department);
+        Department savedDepartment = departmentRepository.save(department);
 
         return DepartmentMapper.toResponseDto(savedDepartment);
     }
@@ -68,15 +76,14 @@ public class DepartmentService {
 
         Department department = departmentRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Department not found"));
+                        new ResourceNotFoundException("Department not found"));
 
         return DepartmentMapper.toResponseDto(department);
     }
 
     // GET BY NAME
     @Transactional(readOnly = true)
-    public Optional<DepartmentResponseDto> getDepartmentByName(
-            String name) {
+    public Optional<DepartmentResponseDto> getDepartmentByName(String name) {
 
         return departmentRepository.findByName(name)
                 .map(DepartmentMapper::toResponseDto);
@@ -109,28 +116,43 @@ public class DepartmentService {
 
         Department department = departmentRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Department not found"));
+                        new ResourceNotFoundException("Department not found"));
+
+        departmentRepository.findByName(dto.getName())
+                .filter(existing -> !existing.getId().equals(id))
+                .ifPresent(existing -> {
+                    throw new DuplicateResourceException(
+                            "Department name already exists");
+                });
 
         Employee manager = null;
 
         if (dto.getManagerId() != null) {
+
             manager = employeeRepository.findById(dto.getManagerId())
                     .orElseThrow(() ->
-                            new RuntimeException("Manager not found"));
+                            new ResourceNotFoundException("Manager not found"));
+
+            departmentRepository.findByManagerId(dto.getManagerId())
+                    .filter(existing -> !existing.getId().equals(id))
+                    .ifPresent(existing -> {
+                        throw new DuplicateResourceException(
+                                "This employee is already a department manager");
+                    });
         }
 
         DepartmentMapper.updateEntity(dto, department, manager);
 
-        Department updatedDepartment =
-                departmentRepository.update(department);
+        Department updatedDepartment = departmentRepository.update(department);
 
         return DepartmentMapper.toResponseDto(updatedDepartment);
     }
 
     // DELETE BY ID
     public void deleteDepartment(Long id) {
+
         if (!departmentRepository.existsById(id)) {
-            throw new RuntimeException("Department not found");
+            throw new ResourceNotFoundException("Department not found");
         }
 
         departmentRepository.deleteById(id);

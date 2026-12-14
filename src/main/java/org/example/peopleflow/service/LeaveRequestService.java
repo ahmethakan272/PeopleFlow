@@ -7,6 +7,8 @@ import org.example.peopleflow.entity.Employee;
 import org.example.peopleflow.entity.LeaveRequest;
 import org.example.peopleflow.enums.LeaveStatus;
 import org.example.peopleflow.enums.LeaveType;
+import org.example.peopleflow.exception.BusinessRuleException;
+import org.example.peopleflow.exception.ResourceNotFoundException;
 import org.example.peopleflow.mapper.LeaveRequestMapper;
 import org.example.peopleflow.repository.EmployeeRepository;
 import org.example.peopleflow.repository.LeaveRequestRepository;
@@ -38,7 +40,12 @@ public class LeaveRequestService {
 
         Employee employee = employeeRepository.findById(dto.getEmployeeId())
                 .orElseThrow(() ->
-                        new RuntimeException("Employee not found"));
+                        new ResourceNotFoundException("Employee not found"));
+
+        if (dto.getStartDate().isAfter(dto.getEndDate())) {
+            throw new BusinessRuleException(
+                    "Leave start date cannot be after end date");
+        }
 
         LeaveRequest leaveRequest =
                 LeaveRequestMapper.toEntity(dto, employee);
@@ -65,7 +72,7 @@ public class LeaveRequestService {
 
         LeaveRequest leaveRequest = leaveRequestRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Leave request not found"));
+                        new ResourceNotFoundException("Leave request not found"));
 
         return LeaveRequestMapper.toResponseDto(leaveRequest);
     }
@@ -133,6 +140,11 @@ public class LeaveRequestService {
             LocalDate startDate,
             LocalDate endDate) {
 
+        if (startDate.isAfter(endDate)) {
+            throw new BusinessRuleException(
+                    "Start date cannot be after end date");
+        }
+
         return leaveRequestRepository.findByDateRange(startDate, endDate)
                 .stream()
                 .map(LeaveRequestMapper::toResponseDto)
@@ -156,7 +168,17 @@ public class LeaveRequestService {
 
         LeaveRequest leaveRequest = leaveRequestRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Leave request not found"));
+                        new ResourceNotFoundException("Leave request not found"));
+
+        if (leaveRequest.getStatus() != LeaveStatus.PENDING) {
+            throw new BusinessRuleException(
+                    "Only pending leave requests can be updated");
+        }
+
+        if (dto.getStartDate().isAfter(dto.getEndDate())) {
+            throw new BusinessRuleException(
+                    "Leave start date cannot be after end date");
+        }
 
         LeaveRequestMapper.updateEntity(dto, leaveRequest);
 
@@ -170,7 +192,7 @@ public class LeaveRequestService {
     public void deleteLeaveRequestById(Long id) {
 
         if (!leaveRequestRepository.existsById(id)) {
-            throw new RuntimeException("Leave request not found");
+            throw new ResourceNotFoundException("Leave request not found");
         }
 
         leaveRequestRepository.deleteById(id);
