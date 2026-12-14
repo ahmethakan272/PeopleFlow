@@ -1,7 +1,15 @@
+
 package org.example.peopleflow.service;
 
+import org.example.peopleflow.dto.request.DepartmentCreateRequestDto;
+import org.example.peopleflow.dto.request.DepartmentUpdateRequestDto;
+import org.example.peopleflow.dto.response.DepartmentResponseDto;
 import org.example.peopleflow.entity.Department;
+import org.example.peopleflow.entity.Employee;
+import org.example.peopleflow.mapper.DepartmentMapper;
 import org.example.peopleflow.repository.DepartmentRepository;
+import org.example.peopleflow.repository.EmployeeRepository;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,68 +21,136 @@ import java.util.Optional;
 public class DepartmentService {
 
     private final DepartmentRepository departmentRepository;
+    private final EmployeeRepository employeeRepository;
 
-    public DepartmentService(DepartmentRepository departmentRepository) {
+    public DepartmentService(
+            DepartmentRepository departmentRepository,
+            EmployeeRepository employeeRepository) {
+
         this.departmentRepository = departmentRepository;
+        this.employeeRepository = employeeRepository;
     }
 
-    public Department createDepartment(Department department) {
-        return departmentRepository.save(department);
+    // CREATE
+    public DepartmentResponseDto createDepartment(
+            DepartmentCreateRequestDto dto) {
+
+        Employee manager = null;
+
+        if (dto.getManagerId() != null) {
+            manager = employeeRepository.findById(dto.getManagerId())
+                    .orElseThrow(() ->
+                            new RuntimeException("Manager not found"));
+        }
+
+        Department department =
+                DepartmentMapper.toEntity(dto, manager);
+
+        Department savedDepartment =
+                departmentRepository.save(department);
+
+        return DepartmentMapper.toResponseDto(savedDepartment);
     }
 
+    // GET ALL
     @Transactional(readOnly = true)
-    public List<Department> getAllDepartments() {
-        return departmentRepository.findAll();
+    public List<DepartmentResponseDto> getAllDepartments() {
+
+        return departmentRepository.findAll()
+                .stream()
+                .map(DepartmentMapper::toResponseDto)
+                .toList();
     }
 
+    // GET BY ID
     @Transactional(readOnly = true)
-    public Optional<Department> getDepartmentById(Long id) {
-        return departmentRepository.findById(id);
+    public DepartmentResponseDto getDepartmentById(Long id) {
+
+        Department department = departmentRepository.findById(id)
+                .orElseThrow(() ->
+                        new RuntimeException("Department not found"));
+
+        return DepartmentMapper.toResponseDto(department);
     }
 
+    // GET BY NAME
     @Transactional(readOnly = true)
-    public Optional<Department> getDepartmentByName(String name) {
-        return departmentRepository.findByName(name);
+    public Optional<DepartmentResponseDto> getDepartmentByName(
+            String name) {
+
+        return departmentRepository.findByName(name)
+                .map(DepartmentMapper::toResponseDto);
     }
 
+    // GET BY NAME CONTAINING
     @Transactional(readOnly = true)
-    public List<Department> getDepartmentsByName(String name) {
-        return departmentRepository.findByNameContaining(name);
+    public List<DepartmentResponseDto> getDepartmentsByNameContaining(
+            String name) {
+
+        return departmentRepository.findByNameContaining(name)
+                .stream()
+                .map(DepartmentMapper::toResponseDto)
+                .toList();
     }
 
+    // GET BY MANAGER ID
     @Transactional(readOnly = true)
-    public Optional<Department> getDepartmentByManagerId(Long managerId) {
-        return departmentRepository.findByManagerId(managerId);
+    public Optional<DepartmentResponseDto> getDepartmentByManagerId(
+            Long managerId) {
+
+        return departmentRepository.findByManagerId(managerId)
+                .map(DepartmentMapper::toResponseDto);
     }
 
-    public Department updateDepartment(Department department) {
-        return departmentRepository.update(department);
+    // UPDATE
+    public DepartmentResponseDto updateDepartment(
+            Long id,
+            DepartmentUpdateRequestDto dto) {
+
+        Department department = departmentRepository.findById(id)
+                .orElseThrow(() ->
+                        new RuntimeException("Department not found"));
+
+        Employee manager = null;
+
+        if (dto.getManagerId() != null) {
+            manager = employeeRepository.findById(dto.getManagerId())
+                    .orElseThrow(() ->
+                            new RuntimeException("Manager not found"));
+        }
+
+        DepartmentMapper.updateEntity(dto, department, manager);
+
+        Department updatedDepartment =
+                departmentRepository.update(department);
+
+        return DepartmentMapper.toResponseDto(updatedDepartment);
     }
 
-    public void deleteDepartmentById(Long id) {
+    // DELETE BY ID
+    public void deleteDepartment(Long id) {
+        if (!departmentRepository.existsById(id)) {
+            throw new RuntimeException("Department not found");
+        }
+
         departmentRepository.deleteById(id);
     }
 
-    public void deleteDepartment(Department department) {
-        departmentRepository.delete(department);
-    }
-
-    public void deleteAllDepartments() {
-        departmentRepository.deleteAll();
-    }
-
+    // EXISTS BY ID
     @Transactional(readOnly = true)
     public boolean existsById(Long id) {
         return departmentRepository.existsById(id);
     }
 
+    // EXISTS BY NAME
     @Transactional(readOnly = true)
     public boolean existsByName(String name) {
         return departmentRepository.existsByName(name);
     }
 
+    // COUNT
     @Transactional(readOnly = true)
-    public long getDepartmentCount() {
+    public long countDepartments() {
         return departmentRepository.count();
     }
 }
