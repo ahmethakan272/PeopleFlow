@@ -4,6 +4,7 @@ import org.example.peopleflow.dto.request.DepartmentCreateRequestDto;
 import org.example.peopleflow.dto.request.DepartmentUpdateRequestDto;
 import org.example.peopleflow.dto.response.DepartmentResponseDto;
 import org.example.peopleflow.service.DepartmentService;
+import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,7 +25,7 @@ public class DepartmentController {
     // CREATE
     @PostMapping
     public ResponseEntity<DepartmentResponseDto> createDepartment(
-            @RequestBody DepartmentCreateRequestDto dto) {
+            @Valid @RequestBody DepartmentCreateRequestDto dto) {
 
         DepartmentResponseDto response =
                 departmentService.createDepartment(dto);
@@ -85,7 +86,7 @@ public class DepartmentController {
     @PutMapping("/{id}")
     public ResponseEntity<DepartmentResponseDto> updateDepartment(
             @PathVariable Long id,
-            @RequestBody DepartmentUpdateRequestDto dto) {
+            @Valid @RequestBody DepartmentUpdateRequestDto dto) {
 
         return ResponseEntity.ok(
                 departmentService.updateDepartment(id, dto)

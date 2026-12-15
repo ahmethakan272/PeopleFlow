@@ -1,4 +1,3 @@
-
 package org.example.peopleflow.controller;
 
 import org.example.peopleflow.dto.request.PayrollCreateRequestDto;
@@ -12,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/payrolls")
@@ -26,7 +26,7 @@ public class PayrollController {
     // CREATE PAYROLL
     @PostMapping
     public ResponseEntity<PayrollResponseDto> createPayroll(
-            @RequestBody PayrollCreateRequestDto dto) {
+            @Valid @RequestBody PayrollCreateRequestDto dto) {
 
         PayrollResponseDto response = payrollService.createPayroll(dto);
 
@@ -145,7 +145,7 @@ public class PayrollController {
     @PutMapping("/{id}")
     public ResponseEntity<PayrollResponseDto> updatePayroll(
             @PathVariable Long id,
-            @RequestBody PayrollUpdateRequestDto dto) {
+            @Valid @RequestBody PayrollUpdateRequestDto dto) {
 
         return ResponseEntity.ok(
                 payrollService.updatePayroll(id, dto)

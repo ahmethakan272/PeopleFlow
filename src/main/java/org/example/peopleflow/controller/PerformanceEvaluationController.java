@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/performance-evaluations")
@@ -30,7 +31,7 @@ public class PerformanceEvaluationController {
     // Create evaluation
     @PostMapping
     public ResponseEntity<PerformanceEvaluationResponseDto> createEvaluation(
-            @RequestBody PerformanceEvaluationCreateRequestDto dto
+            @Valid @RequestBody PerformanceEvaluationCreateRequestDto dto
     ) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(evaluationService.createEvaluation(dto));
@@ -171,7 +172,7 @@ public class PerformanceEvaluationController {
     @PutMapping("/{id}")
     public ResponseEntity<PerformanceEvaluationResponseDto> updateEvaluation(
             @PathVariable Long id,
-            @RequestBody PerformanceEvaluationUpdateRequestDto dto
+            @Valid @RequestBody PerformanceEvaluationUpdateRequestDto dto
     ) {
         return ResponseEntity.ok(
                 evaluationService.updateEvaluation(id, dto)

@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import jakarta.validation.Valid;
 import java.util.List;
 
 @RestController
@@ -25,7 +26,7 @@ public class UserController {
     // Kullanıcı oluştur
     @PostMapping
     public ResponseEntity<UserResponseDto> createUser(
-            @RequestBody UserCreateRequestDto dto) {
+            @Valid @RequestBody UserCreateRequestDto dto) {
 
         UserResponseDto response = userService.createUser(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -93,7 +94,7 @@ public class UserController {
     @PutMapping("/{id}")
     public ResponseEntity<UserResponseDto> updateUser(
             @PathVariable Long id,
-            @RequestBody UserUpdateRequestDto dto) {
+            @Valid @RequestBody UserUpdateRequestDto dto) {
 
         return ResponseEntity.ok(userService.updateUser(id, dto));
     }
@@ -102,7 +103,7 @@ public class UserController {
     @PutMapping("/{id}/password")
     public ResponseEntity<Void> updatePassword(
             @PathVariable Long id,
-            @RequestBody UserPasswordUpdateRequestDto dto) {
+            @Valid @RequestBody UserPasswordUpdateRequestDto dto) {
 
         userService.updatePassword(id, dto);
         return ResponseEntity.noContent().build();

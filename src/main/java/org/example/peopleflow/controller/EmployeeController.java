@@ -8,6 +8,7 @@ import org.example.peopleflow.service.EmployeeService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 
 import java.util.List;
 
@@ -24,7 +25,7 @@ public class EmployeeController {
     // CREATE
     @PostMapping
     public ResponseEntity<EmployeeResponseDto> createEmployee(
-            @RequestBody EmployeeCreateRequestDto dto) {
+            @Valid @RequestBody EmployeeCreateRequestDto dto) {
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(employeeService.createEmployee(dto));
@@ -153,7 +154,7 @@ public class EmployeeController {
     @PutMapping("/{id}")
     public ResponseEntity<EmployeeResponseDto> updateEmployee(
             @PathVariable Long id,
-            @RequestBody EmployeeUpdateRequestDto dto) {
+            @Valid @RequestBody EmployeeUpdateRequestDto dto) {
 
         return ResponseEntity.ok(
                 employeeService.updateEmployee(id, dto)

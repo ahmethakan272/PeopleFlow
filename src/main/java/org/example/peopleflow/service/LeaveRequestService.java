@@ -1,6 +1,7 @@
 package org.example.peopleflow.service;
 
 import org.example.peopleflow.dto.request.LeaveRequestCreateRequestDto;
+import org.example.peopleflow.dto.request.LeaveRequestRejectionRequestDto;
 import org.example.peopleflow.dto.request.LeaveRequestUpdateRequestDto;
 import org.example.peopleflow.dto.response.LeaveRequestResponseDto;
 import org.example.peopleflow.entity.Employee;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -209,6 +211,54 @@ public class LeaveRequestService {
 
         leaveRequestRepository.deleteAll();
     }
+
+
+    // Approve
+    public LeaveRequestResponseDto approveLeaveRequest(Long id) {
+
+        LeaveRequest leaveRequest = leaveRequestRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Leave request not found"));
+
+        if (leaveRequest.getStatus() != LeaveStatus.PENDING) {
+            throw new BusinessRuleException(
+                    "Only pending leave requests can be approved");
+        }
+
+        leaveRequest.setStatus(LeaveStatus.APPROVED);
+        leaveRequest.setReviewedAt(LocalDateTime.now());
+        leaveRequest.setRejectionReason(null);
+
+        LeaveRequest updatedRequest =
+                leaveRequestRepository.update(leaveRequest);
+
+        return LeaveRequestMapper.toResponseDto(updatedRequest);
+    }
+
+    // Reject
+    public LeaveRequestResponseDto rejectLeaveRequest(
+            Long id,
+            LeaveRequestRejectionRequestDto dto
+    ) {
+        LeaveRequest leaveRequest = leaveRequestRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Leave request not found"));
+
+        if (leaveRequest.getStatus() != LeaveStatus.PENDING) {
+            throw new BusinessRuleException(
+                    "Only pending leave requests can be rejected");
+        }
+
+        leaveRequest.setStatus(LeaveStatus.REJECTED);
+        leaveRequest.setRejectionReason(dto.getRejectionReason());
+        leaveRequest.setReviewedAt(LocalDateTime.now());
+
+        LeaveRequest updatedRequest =
+                leaveRequestRepository.update(leaveRequest);
+
+        return LeaveRequestMapper.toResponseDto(updatedRequest);
+    }
+
 
     // EXISTS BY ID
     @Transactional(readOnly = true)

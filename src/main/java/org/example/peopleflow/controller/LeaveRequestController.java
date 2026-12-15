@@ -1,6 +1,8 @@
 package org.example.peopleflow.controller;
 
+import jakarta.validation.Valid;
 import org.example.peopleflow.dto.request.LeaveRequestCreateRequestDto;
+import org.example.peopleflow.dto.request.LeaveRequestRejectionRequestDto;
 import org.example.peopleflow.dto.request.LeaveRequestUpdateRequestDto;
 import org.example.peopleflow.dto.response.LeaveRequestResponseDto;
 import org.example.peopleflow.enums.LeaveStatus;
@@ -28,7 +30,7 @@ public class LeaveRequestController {
     // CREATE
     @PostMapping
     public ResponseEntity<LeaveRequestResponseDto> createLeaveRequest(
-            @RequestBody LeaveRequestCreateRequestDto dto) {
+            @Valid @RequestBody LeaveRequestCreateRequestDto dto) {
 
         LeaveRequestResponseDto response =
                 leaveRequestService.createLeaveRequest(dto);
@@ -139,7 +141,7 @@ public class LeaveRequestController {
     @PutMapping("/{id}")
     public ResponseEntity<LeaveRequestResponseDto> updateLeaveRequest(
             @PathVariable Long id,
-            @RequestBody LeaveRequestUpdateRequestDto dto) {
+            @Valid @RequestBody LeaveRequestUpdateRequestDto dto) {
 
         return ResponseEntity.ok(
                 leaveRequestService.updateLeaveRequest(id, dto)
@@ -154,6 +156,28 @@ public class LeaveRequestController {
 
         return ResponseEntity.noContent().build();
     }
+
+    // Approve
+    @PatchMapping("/{id}/approve")
+    public ResponseEntity<LeaveRequestResponseDto> approveLeaveRequest(
+            @PathVariable Long id
+    ) {
+        return ResponseEntity.ok(
+                leaveRequestService.approveLeaveRequest(id)
+        );
+    }
+
+    // Reject
+    @PatchMapping("/{id}/reject")
+    public ResponseEntity<LeaveRequestResponseDto> rejectLeaveRequest(
+            @PathVariable Long id,
+            @Valid @RequestBody LeaveRequestRejectionRequestDto dto
+    ) {
+        return ResponseEntity.ok(
+                leaveRequestService.rejectLeaveRequest(id, dto)
+        );
+    }
+
 
     // EXISTS BY EMPLOYEE ID
     @GetMapping("/exists/employee/{employeeId}")
