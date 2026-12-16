@@ -12,6 +12,7 @@ import org.example.peopleflow.service.LeaveRequestService;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -28,6 +29,7 @@ public class LeaveRequestController {
     }
 
     // CREATE
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'EMPLOYEE')")
     @PostMapping
     public ResponseEntity<LeaveRequestResponseDto> createLeaveRequest(
             @Valid @RequestBody LeaveRequestCreateRequestDto dto) {
@@ -39,6 +41,7 @@ public class LeaveRequestController {
     }
 
     // FIND ALL
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @GetMapping
     public ResponseEntity<List<LeaveRequestResponseDto>> getAllLeaveRequests() {
 
@@ -48,6 +51,7 @@ public class LeaveRequestController {
     }
 
     // FIND PENDING
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER')")
     @GetMapping("/pending")
     public ResponseEntity<List<LeaveRequestResponseDto>> getPendingLeaveRequests() {
 
@@ -57,6 +61,7 @@ public class LeaveRequestController {
     }
 
     // FIND BY EMPLOYEE ID AND STATUS
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER')")
     @GetMapping("/employee/{employeeId}/status/{status}")
     public ResponseEntity<List<LeaveRequestResponseDto>>
     getLeaveRequestsByEmployeeIdAndStatus(
@@ -70,6 +75,7 @@ public class LeaveRequestController {
     }
 
     // FIND BY EMPLOYEE ID
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER')")
     @GetMapping("/employee/{employeeId}")
     public ResponseEntity<List<LeaveRequestResponseDto>>
     getLeaveRequestsByEmployeeId(@PathVariable Long employeeId) {
@@ -80,6 +86,7 @@ public class LeaveRequestController {
     }
 
     // FIND BY EMPLOYEE NUMBER
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER')")
     @GetMapping("/employee-number/{employeeNumber}")
     public ResponseEntity<List<LeaveRequestResponseDto>>
     getLeaveRequestsByEmployeeNumber(@PathVariable String employeeNumber) {
@@ -90,6 +97,7 @@ public class LeaveRequestController {
     }
 
     // FIND BY STATUS
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER')")
     @GetMapping("/status/{status}")
     public ResponseEntity<List<LeaveRequestResponseDto>>
     getLeaveRequestsByStatus(@PathVariable LeaveStatus status) {
@@ -100,6 +108,7 @@ public class LeaveRequestController {
     }
 
     // FIND BY LEAVE TYPE
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @GetMapping("/type/{leaveType}")
     public ResponseEntity<List<LeaveRequestResponseDto>>
     getLeaveRequestsByLeaveType(@PathVariable LeaveType leaveType) {
@@ -110,6 +119,7 @@ public class LeaveRequestController {
     }
 
     // FIND BY DATE RANGE
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER')")
     @GetMapping("/date-range")
     public ResponseEntity<List<LeaveRequestResponseDto>>
     getLeaveRequestsByDateRange(
@@ -128,6 +138,7 @@ public class LeaveRequestController {
     }
 
     // FIND BY ID
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER')")
     @GetMapping("/{id}")
     public ResponseEntity<LeaveRequestResponseDto> getLeaveRequestById(
             @PathVariable Long id) {
@@ -138,6 +149,7 @@ public class LeaveRequestController {
     }
 
     // UPDATE
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'EMPLOYEE')")
     @PutMapping("/{id}")
     public ResponseEntity<LeaveRequestResponseDto> updateLeaveRequest(
             @PathVariable Long id,
@@ -149,6 +161,7 @@ public class LeaveRequestController {
     }
 
     // DELETE BY ID
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteLeaveRequest(@PathVariable Long id) {
 
@@ -157,29 +170,31 @@ public class LeaveRequestController {
         return ResponseEntity.noContent().build();
     }
 
-    // Approve
+    // APPROVE
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER')")
     @PatchMapping("/{id}/approve")
     public ResponseEntity<LeaveRequestResponseDto> approveLeaveRequest(
-            @PathVariable Long id
-    ) {
+            @PathVariable Long id) {
+
         return ResponseEntity.ok(
                 leaveRequestService.approveLeaveRequest(id)
         );
     }
 
-    // Reject
+    // REJECT
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER')")
     @PatchMapping("/{id}/reject")
     public ResponseEntity<LeaveRequestResponseDto> rejectLeaveRequest(
             @PathVariable Long id,
-            @Valid @RequestBody LeaveRequestRejectionRequestDto dto
-    ) {
+            @Valid @RequestBody LeaveRequestRejectionRequestDto dto) {
+
         return ResponseEntity.ok(
                 leaveRequestService.rejectLeaveRequest(id, dto)
         );
     }
 
-
     // EXISTS BY EMPLOYEE ID
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @GetMapping("/exists/employee/{employeeId}")
     public ResponseEntity<Boolean> existsByEmployeeId(
             @PathVariable Long employeeId) {
@@ -190,6 +205,7 @@ public class LeaveRequestController {
     }
 
     // EXISTS BY ID
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @GetMapping("/exists/{id}")
     public ResponseEntity<Boolean> existsById(@PathVariable Long id) {
 
@@ -199,6 +215,7 @@ public class LeaveRequestController {
     }
 
     // COUNT BY STATUS
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @GetMapping("/count/status/{status}")
     public ResponseEntity<Long> countByStatus(
             @PathVariable LeaveStatus status) {
@@ -209,6 +226,7 @@ public class LeaveRequestController {
     }
 
     // COUNT
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @GetMapping("/count")
     public ResponseEntity<Long> countLeaveRequests() {
 

@@ -14,3 +14,7 @@ spring:
     properties:
       hibernate:
         format_sql: true
+
+jwt:
+  secret: "My1g2rfHZQpeV2U6R0FQ064BOZVdkNgGfWCATkHkHrc="
+  expiration: 86400000

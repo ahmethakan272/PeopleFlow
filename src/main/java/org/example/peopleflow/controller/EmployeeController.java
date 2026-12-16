@@ -8,6 +8,7 @@ import org.example.peopleflow.service.EmployeeService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 import jakarta.validation.Valid;
 
 import java.util.List;
@@ -23,6 +24,7 @@ public class EmployeeController {
     }
 
     // CREATE
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @PostMapping
     public ResponseEntity<EmployeeResponseDto> createEmployee(
             @Valid @RequestBody EmployeeCreateRequestDto dto) {
@@ -32,6 +34,7 @@ public class EmployeeController {
     }
 
     // GET ALL
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @GetMapping
     public ResponseEntity<List<EmployeeResponseDto>> getAllEmployees() {
 
@@ -41,6 +44,7 @@ public class EmployeeController {
     }
 
     // GET BY ID
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER')")
     @GetMapping("/{id}")
     public ResponseEntity<EmployeeResponseDto> getEmployeeById(
             @PathVariable Long id) {
@@ -51,6 +55,7 @@ public class EmployeeController {
     }
 
     // GET BY NATIONAL ID
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @GetMapping("/national-id/{nationalId}")
     public ResponseEntity<EmployeeResponseDto> getEmployeeByNationalId(
             @PathVariable String nationalId) {
@@ -61,6 +66,7 @@ public class EmployeeController {
     }
 
     // GET BY EMPLOYEE NUMBER
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER')")
     @GetMapping("/number/{employeeNumber}")
     public ResponseEntity<EmployeeResponseDto> getEmployeeByEmployeeNumber(
             @PathVariable String employeeNumber) {
@@ -71,6 +77,7 @@ public class EmployeeController {
     }
 
     // GET BY EMAIL
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @GetMapping("/email/{email}")
     public ResponseEntity<EmployeeResponseDto> getEmployeeByEmail(
             @PathVariable String email) {
@@ -81,6 +88,7 @@ public class EmployeeController {
     }
 
     // SEARCH BY FIRST NAME
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER')")
     @GetMapping("/search/first-name")
     public ResponseEntity<List<EmployeeResponseDto>> searchByFirstName(
             @RequestParam String name) {
@@ -91,6 +99,7 @@ public class EmployeeController {
     }
 
     // SEARCH BY LAST NAME
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER')")
     @GetMapping("/search/last-name")
     public ResponseEntity<List<EmployeeResponseDto>> searchByLastName(
             @RequestParam String name) {
@@ -101,6 +110,7 @@ public class EmployeeController {
     }
 
     // SEARCH BY POSITION
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER')")
     @GetMapping("/search/position")
     public ResponseEntity<List<EmployeeResponseDto>> searchByPosition(
             @RequestParam String position) {
@@ -111,6 +121,7 @@ public class EmployeeController {
     }
 
     // GET BY STATUS
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @GetMapping("/status/{status}")
     public ResponseEntity<List<EmployeeResponseDto>> getEmployeesByStatus(
             @PathVariable String status) {
@@ -121,6 +132,7 @@ public class EmployeeController {
     }
 
     // GET BY DEPARTMENT ID
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER')")
     @GetMapping("/department/{departmentId}")
     public ResponseEntity<List<EmployeeResponseDto>> getEmployeesByDepartmentId(
             @PathVariable Long departmentId) {
@@ -131,6 +143,7 @@ public class EmployeeController {
     }
 
     // GET BY DEPARTMENT NAME
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER')")
     @GetMapping("/department-name/{departmentName}")
     public ResponseEntity<List<EmployeeResponseDto>> getEmployeesByDepartmentName(
             @PathVariable String departmentName) {
@@ -141,6 +154,7 @@ public class EmployeeController {
     }
 
     // SEARCH BY FULL NAME
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER')")
     @GetMapping("/search/full-name")
     public ResponseEntity<List<EmployeeResponseDto>> searchByFullName(
             @RequestParam String name) {
@@ -151,6 +165,7 @@ public class EmployeeController {
     }
 
     // UPDATE
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @PutMapping("/{id}")
     public ResponseEntity<EmployeeResponseDto> updateEmployee(
             @PathVariable Long id,
@@ -162,6 +177,7 @@ public class EmployeeController {
     }
 
     // DELETE
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteEmployee(
             @PathVariable Long id) {
@@ -172,6 +188,7 @@ public class EmployeeController {
     }
 
     // COUNT
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @GetMapping("/count")
     public ResponseEntity<Long> countEmployees() {
 

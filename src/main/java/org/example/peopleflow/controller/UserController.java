@@ -8,6 +8,7 @@ import org.example.peopleflow.service.UserService;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
@@ -23,22 +24,27 @@ public class UserController {
         this.userService = userService;
     }
 
-    // Kullanıcı oluştur
+    // CREATE USER
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<UserResponseDto> createUser(
             @Valid @RequestBody UserCreateRequestDto dto) {
 
         UserResponseDto response = userService.createUser(dto);
+
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    // Tüm kullanıcıları getir
+    // FIND ALL USERS
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping
     public ResponseEntity<List<UserResponseDto>> getAllUsers() {
+
         return ResponseEntity.ok(userService.getAllUsers());
     }
 
-    // Kullanıcı adıyla getir
+    // FIND BY USERNAME
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/username/{username}")
     public ResponseEntity<UserResponseDto> getUserByUsername(
             @PathVariable String username) {
@@ -46,7 +52,8 @@ public class UserController {
         return ResponseEntity.ok(userService.getUserByUsername(username));
     }
 
-    // E-posta ile getir
+    // FIND BY EMAIL
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/email/{email}")
     public ResponseEntity<UserResponseDto> getUserByEmail(
             @PathVariable String email) {
@@ -54,7 +61,8 @@ public class UserController {
         return ResponseEntity.ok(userService.getUserByEmail(email));
     }
 
-    // Kullanıcı var mı?
+    // EXISTS BY USERNAME
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/exists/username/{username}")
     public ResponseEntity<Boolean> existsByUsername(
             @PathVariable String username) {
@@ -62,7 +70,8 @@ public class UserController {
         return ResponseEntity.ok(userService.existsByUsername(username));
     }
 
-    // E-posta kayıtlı mı?
+    // EXISTS BY EMAIL
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/exists/email/{email}")
     public ResponseEntity<Boolean> existsByEmail(
             @PathVariable String email) {
@@ -70,19 +79,24 @@ public class UserController {
         return ResponseEntity.ok(userService.existsByEmail(email));
     }
 
-    // ID ile kullanıcı var mı?
+    // EXISTS BY ID
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/exists/{id}")
     public ResponseEntity<Boolean> existsById(@PathVariable Long id) {
+
         return ResponseEntity.ok(userService.existsById(id));
     }
 
-    // Kullanıcı sayısı
+    // COUNT USERS
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/count")
     public ResponseEntity<Long> countUsers() {
+
         return ResponseEntity.ok(userService.countUsers());
     }
 
-    // ID ile kullanıcı getir
+    // FIND BY ID
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/{id}")
     public ResponseEntity<UserResponseDto> getUserById(
             @PathVariable Long id) {
@@ -90,7 +104,8 @@ public class UserController {
         return ResponseEntity.ok(userService.getUserById(id));
     }
 
-    // Kullanıcı bilgilerini güncelle
+    // UPDATE USER
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<UserResponseDto> updateUser(
             @PathVariable Long id,
@@ -99,20 +114,25 @@ public class UserController {
         return ResponseEntity.ok(userService.updateUser(id, dto));
     }
 
-    // Kullanıcı şifresini güncelle
+    // UPDATE PASSWORD
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}/password")
     public ResponseEntity<Void> updatePassword(
             @PathVariable Long id,
             @Valid @RequestBody UserPasswordUpdateRequestDto dto) {
 
         userService.updatePassword(id, dto);
+
         return ResponseEntity.noContent().build();
     }
 
-    // Kullanıcı sil
+    // DELETE USER
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
+
         userService.deleteUserById(id);
+
         return ResponseEntity.noContent().build();
     }
 }
