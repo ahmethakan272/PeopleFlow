@@ -12,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.Authentication;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -44,6 +45,17 @@ public class PerformanceEvaluationController {
     @GetMapping
     public ResponseEntity<List<PerformanceEvaluationResponseDto>> getAllEvaluations() {
         return ResponseEntity.ok(evaluationService.getAllEvaluations());
+    }
+
+    // GET MY EVALUATIONS - Employee için
+    @PreAuthorize("hasRole('EMPLOYEE')")
+    @GetMapping("/my")
+    public ResponseEntity<List<PerformanceEvaluationResponseDto>> getMyEvaluations(
+            Authentication authentication
+    ) {
+        return ResponseEntity.ok(
+                evaluationService.getMyEvaluations(authentication.getName())
+        );
     }
 
     // GET BY EMPLOYEE ID

@@ -13,6 +13,8 @@ import org.example.peopleflow.exception.ResourceNotFoundException;
 import org.example.peopleflow.mapper.PayrollMapper;
 import org.example.peopleflow.repository.EmployeeRepository;
 import org.example.peopleflow.repository.PayrollRepository;
+import org.example.peopleflow.entity.User;
+import org.example.peopleflow.repository.UserRepository;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,13 +29,16 @@ public class PayrollService {
 
     private final PayrollRepository payrollRepository;
     private final EmployeeRepository employeeRepository;
+    private final UserRepository userRepository;
 
     public PayrollService(
             PayrollRepository payrollRepository,
-            EmployeeRepository employeeRepository) {
+            EmployeeRepository employeeRepository,
+            UserRepository userRepository) {
 
         this.payrollRepository = payrollRepository;
         this.employeeRepository = employeeRepository;
+        this.userRepository = userRepository;
     }
 
     // CREATE PAYROLL
@@ -181,6 +186,24 @@ public class PayrollService {
     public List<PayrollResponseDto> getAllPayrolls() {
 
         return payrollRepository.findAll()
+                .stream()
+                .map(PayrollMapper::toResponseDto)
+                .toList();
+    }
+
+    // FIND MY PAYROLLS -User bilgisi Üzerinden yap
+    @Transactional(readOnly = true)
+    public List<PayrollResponseDto> getMyPayrolls(String username) {
+
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("User not found"));
+
+        Employee employee = employeeRepository.findByUserId(user.getId())
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Employee profile not found"));
+
+        return payrollRepository.findByEmployeeId(employee.getId())
                 .stream()
                 .map(PayrollMapper::toResponseDto)
                 .toList();

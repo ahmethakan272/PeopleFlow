@@ -41,6 +41,20 @@ public class EmployeeRepositoryImp implements EmployeeRepository {
         );
     }
 
+    // Giriş Yapan kullanıcı bilgisi almak için
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<Employee> findByUserId(Long userId) {
+        return entityManager.createQuery(
+                        "SELECT e FROM Employee e WHERE e.user.id = :userId",
+                        Employee.class
+                )
+                .setParameter("userId", userId)
+                .getResultList()
+                .stream()
+                .findFirst();
+    }
+
     @Override
     @Transactional(readOnly = true)
     public Optional<Employee> findByNationalId(String nationalId) {

@@ -15,6 +15,9 @@ public interface EmployeeRepository {
 
     Optional<Employee> findById(Long id);
 
+    // Giriş Yapan kullanıcı için
+    Optional<Employee> findByUserId(Long userId);
+
     Optional<Employee> findByNationalId(String nationalId);
 
     Optional<Employee> findByEmployeeNumber(String employeeNumber);

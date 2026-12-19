@@ -14,6 +14,11 @@ import org.example.peopleflow.mapper.LeaveRequestMapper;
 import org.example.peopleflow.repository.EmployeeRepository;
 import org.example.peopleflow.repository.LeaveRequestRepository;
 
+import org.example.peopleflow.entity.User;
+import org.example.peopleflow.repository.UserRepository;
+
+import org.springframework.security.core.Authentication;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,22 +32,50 @@ public class LeaveRequestService {
 
     private final LeaveRequestRepository leaveRequestRepository;
     private final EmployeeRepository employeeRepository;
+    private final UserRepository userRepository;
 
     public LeaveRequestService(
             LeaveRequestRepository leaveRequestRepository,
-            EmployeeRepository employeeRepository) {
+            EmployeeRepository employeeRepository,
+            UserRepository userRepository) {
 
         this.leaveRequestRepository = leaveRequestRepository;
         this.employeeRepository = employeeRepository;
+        this.userRepository = userRepository;
+    }
+
+    // Employee Kendi Bilgisi için
+    private Employee getAuthenticatedEmployee(String username) {
+
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("User not found"));
+
+        return employeeRepository.findByUserId(user.getId())
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Employee profile not found"));
     }
 
     // CREATE
+    // CREATE
     public LeaveRequestResponseDto createLeaveRequest(
-            LeaveRequestCreateRequestDto dto) {
+            LeaveRequestCreateRequestDto dto,
+            Authentication authentication) {
 
-        Employee employee = employeeRepository.findById(dto.getEmployeeId())
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Employee not found"));
+        boolean isPrivileged = authentication.getAuthorities().stream()
+                .anyMatch(authority ->
+                        authority.getAuthority().equals("ROLE_ADMIN")
+                                || authority.getAuthority().equals("ROLE_HR"));
+
+        Employee employee;
+
+        if (isPrivileged) {
+            employee = employeeRepository.findById(dto.getEmployeeId())
+                    .orElseThrow(() ->
+                            new ResourceNotFoundException("Employee not found"));
+        } else {
+            employee = getAuthenticatedEmployee(authentication.getName());
+        }
 
         if (dto.getStartDate().isAfter(dto.getEndDate())) {
             throw new BusinessRuleException(
@@ -56,6 +89,18 @@ public class LeaveRequestService {
                 leaveRequestRepository.save(leaveRequest);
 
         return LeaveRequestMapper.toResponseDto(savedLeaveRequest);
+    }
+
+    // FIND MY LEAVE REQUESTS
+    @Transactional(readOnly = true)
+    public List<LeaveRequestResponseDto> getMyLeaveRequests(String username) {
+
+        Employee employee = getAuthenticatedEmployee(username);
+
+        return leaveRequestRepository.findByEmployeeId(employee.getId())
+                .stream()
+                .map(LeaveRequestMapper::toResponseDto)
+                .toList();
     }
 
     // FIND ALL
@@ -164,13 +209,29 @@ public class LeaveRequestService {
     }
 
     // UPDATE
+    // UPDATE
     public LeaveRequestResponseDto updateLeaveRequest(
             Long id,
-            LeaveRequestUpdateRequestDto dto) {
+            LeaveRequestUpdateRequestDto dto,
+            Authentication authentication) {
 
         LeaveRequest leaveRequest = leaveRequestRepository.findById(id)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Leave request not found"));
+
+        boolean isPrivileged = authentication.getAuthorities().stream()
+                .anyMatch(authority ->
+                        authority.getAuthority().equals("ROLE_ADMIN")
+                                || authority.getAuthority().equals("ROLE_HR"));
+
+        if (!isPrivileged) {
+            Employee employee = getAuthenticatedEmployee(authentication.getName());
+
+            if (!leaveRequest.getEmployee().getId().equals(employee.getId())) {
+                throw new org.example.peopleflow.exception.ForbiddenException(
+                        "You cannot update another employee's leave request");
+            }
+        }
 
         if (leaveRequest.getStatus() != LeaveStatus.PENDING) {
             throw new BusinessRuleException(

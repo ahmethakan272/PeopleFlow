@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.Authentication;
 
 import java.util.List;
 
@@ -41,6 +42,17 @@ public class PayrollController {
     public ResponseEntity<List<PayrollResponseDto>> getAllPayrolls() {
 
         return ResponseEntity.ok(payrollService.getAllPayrolls());
+    }
+
+    // GET MY PAYROLLS Employee için
+    @PreAuthorize("hasRole('EMPLOYEE')")
+    @GetMapping("/my")
+    public ResponseEntity<List<PayrollResponseDto>> getMyPayrolls(
+            Authentication authentication) {
+
+        return ResponseEntity.ok(
+                payrollService.getMyPayrolls(authentication.getName())
+        );
     }
 
     // FIND PENDING PAYROLLS

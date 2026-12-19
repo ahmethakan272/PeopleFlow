@@ -14,6 +14,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.Authentication;
+
 
 import java.time.LocalDate;
 import java.util.List;
@@ -32,12 +34,23 @@ public class LeaveRequestController {
     @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'EMPLOYEE')")
     @PostMapping
     public ResponseEntity<LeaveRequestResponseDto> createLeaveRequest(
-            @Valid @RequestBody LeaveRequestCreateRequestDto dto) {
+            @Valid @RequestBody LeaveRequestCreateRequestDto dto,
+            Authentication authentication) {
 
         LeaveRequestResponseDto response =
-                leaveRequestService.createLeaveRequest(dto);
+                leaveRequestService.createLeaveRequest(dto, authentication);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PreAuthorize("hasRole('EMPLOYEE')")
+    @GetMapping("/my")
+    public ResponseEntity<List<LeaveRequestResponseDto>> getMyLeaveRequests(
+            Authentication authentication) {
+
+        return ResponseEntity.ok(
+                leaveRequestService.getMyLeaveRequests(authentication.getName())
+        );
     }
 
     // FIND ALL
@@ -153,10 +166,11 @@ public class LeaveRequestController {
     @PutMapping("/{id}")
     public ResponseEntity<LeaveRequestResponseDto> updateLeaveRequest(
             @PathVariable Long id,
-            @Valid @RequestBody LeaveRequestUpdateRequestDto dto) {
+            @Valid @RequestBody LeaveRequestUpdateRequestDto dto,
+            Authentication authentication) {
 
         return ResponseEntity.ok(
-                leaveRequestService.updateLeaveRequest(id, dto)
+                leaveRequestService.updateLeaveRequest(id, dto, authentication)
         );
     }
 

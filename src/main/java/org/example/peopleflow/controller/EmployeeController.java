@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.access.prepost.PreAuthorize;
 import jakarta.validation.Valid;
+import org.springframework.security.core.Authentication;
 
 import java.util.List;
 
@@ -40,6 +41,17 @@ public class EmployeeController {
 
         return ResponseEntity.ok(
                 employeeService.getAllEmployees()
+        );
+    }
+
+    // GET MY PROFILE
+    @PreAuthorize("hasRole('EMPLOYEE')")
+    @GetMapping("/me")
+    public ResponseEntity<EmployeeResponseDto> getMyProfile(
+            Authentication authentication) {
+
+        return ResponseEntity.ok(
+                employeeService.getMyProfile(authentication.getName())
         );
     }
 

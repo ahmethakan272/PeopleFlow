@@ -11,6 +11,8 @@ import org.example.peopleflow.exception.ResourceNotFoundException;
 import org.example.peopleflow.mapper.PerformanceEvaluationMapper;
 import org.example.peopleflow.repository.EmployeeRepository;
 import org.example.peopleflow.repository.PerformanceEvaluationRepository;
+import org.example.peopleflow.entity.User;
+import org.example.peopleflow.repository.UserRepository;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,13 +28,16 @@ public class PerformanceEvaluationService {
 
     private final PerformanceEvaluationRepository evaluationRepository;
     private final EmployeeRepository employeeRepository;
+    private final UserRepository userRepository;
 
     public PerformanceEvaluationService(
             PerformanceEvaluationRepository evaluationRepository,
-            EmployeeRepository employeeRepository
+            EmployeeRepository employeeRepository,
+            UserRepository userRepository
     ) {
         this.evaluationRepository = evaluationRepository;
         this.employeeRepository = employeeRepository;
+        this.userRepository = userRepository;
     }
 
     // CREATE
@@ -68,6 +73,25 @@ public class PerformanceEvaluationService {
     public List<PerformanceEvaluationResponseDto> getAllEvaluations() {
 
         return evaluationRepository.findAll()
+                .stream()
+                .map(PerformanceEvaluationMapper::toResponseDto)
+                .toList();
+    }
+
+    // GET MY EVALUATIONS user üzerinden kontrollu
+    @Transactional(readOnly = true)
+    public List<PerformanceEvaluationResponseDto> getMyEvaluations(
+            String username
+    ) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("User not found"));
+
+        Employee employee = employeeRepository.findByUserId(user.getId())
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Employee profile not found"));
+
+        return evaluationRepository.findByEmployeeId(employee.getId())
                 .stream()
                 .map(PerformanceEvaluationMapper::toResponseDto)
                 .toList();

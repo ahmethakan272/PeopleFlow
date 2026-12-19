@@ -105,6 +105,21 @@ public class EmployeeService {
                 .map(EmployeeMapper::toResponseDto);
     }
 
+    // GET MY PROFILE -- User Bilgileri İçin
+    @Transactional(readOnly = true)
+    public EmployeeResponseDto getMyProfile(String username) {
+
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("User not found"));
+
+        Employee employee = employeeRepository.findByUserId(user.getId())
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Employee profile not found"));
+
+        return EmployeeMapper.toResponseDto(employee);
+    }
+
     // GET BY EMPLOYEE NUMBER
     @Transactional(readOnly = true)
     public Optional<EmployeeResponseDto> getEmployeeByEmployeeNumber(
