@@ -1,7 +1,10 @@
 
 import "../styles/Forbidden.css";
+import { useNavigate } from "react-router-dom";
 
 function Forbidden() {
+  const navigate = useNavigate();
+
   return (
     <div className="forbidden-page">
       <div className="forbidden-card">
@@ -20,14 +23,14 @@ function Forbidden() {
         <div className="forbidden-actions">
           <button
             className="forbidden-home-btn"
-            onClick={() => (window.location.href = "/")}
+            onClick={() => navigate("/")}
           >
             Back to Home
           </button>
 
           <button
             className="forbidden-back-btn"
-            onClick={() => window.history.back()}
+            onClick={() => navigate(-1)}
           >
             Go Back
           </button>

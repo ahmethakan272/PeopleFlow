@@ -1,5 +1,8 @@
 
 import "../styles/Performance.css";
+import Sidebar from "../components/Sidebar";
+import Topbar from "../components/Topbar";
+import { Link } from "react-router-dom";
 
 const evaluations = [
   {
@@ -72,50 +75,14 @@ const evaluations = [
 
 function Performance() {
   return (
-    <div className="performance-layout">
-      <aside className="sidebar">
-        <div className="sidebar-brand">
-          <h2>PeopleFlow</h2>
-          <span>HR Management</span>
-        </div>
-
-        <nav className="sidebar-menu">
-          <p className="sidebar-label">MAIN MENU</p>
-          <a href="#">Dashboard</a>
-          <a href="#">Employees</a>
-          <a href="#">Departments</a>
-          <a href="#">Leave Requests</a>
-          <a href="#">Payroll</a>
-          <a className="active" href="#">Performance</a>
-
-          <p className="sidebar-label">MANAGEMENT</p>
-          <a href="#">Users</a>
-          <a href="#">Reports</a>
-          <a href="#">Settings</a>
-        </nav>
-
-        <div className="sidebar-bottom">
-          <div className="sidebar-user">
-            <div className="user-avatar">JD</div>
-            <div>
-              <strong>John Doe</strong>
-              <span>Administrator</span>
-            </div>
-          </div>
-        </div>
-      </aside>
+    <div className="dashboard-layout">
+      <Sidebar />
 
       <main className="performance-main">
-        <header className="topbar">
-          <div>
-            <h2>Performance Management</h2>
-            <p>Monitor and manage employee performance</p>
-          </div>
-          <div className="topbar-profile">
-            <span>John Doe</span>
-            <div className="user-avatar">JD</div>
-          </div>
-        </header>
+        <Topbar
+          title="Performance Management"
+          subtitle="Monitor and manage employee performance"
+        />
 
         <div className="performance-content">
           <div className="performance-heading">
@@ -123,9 +90,13 @@ function Performance() {
               <h1>Performance Evaluations</h1>
               <p>Review employee performance and evaluation records.</p>
             </div>
-            <button className="performance-create-btn">
+
+            <Link
+              to="/performance/new"
+              className="performance-create-btn"
+            >
               + Create Evaluation
-            </button>
+            </Link>
           </div>
 
           <div className="performance-stats">
@@ -172,6 +143,7 @@ function Performance() {
                 <h3>Evaluation Records</h3>
                 <p>Employee performance evaluation history</p>
               </div>
+
               <button className="performance-export-btn">
                 Export Report
               </button>
@@ -240,6 +212,7 @@ function Performance() {
                       <td>{item.department}</td>
                       <td>{item.reviewer}</td>
                       <td>{item.period}</td>
+
                       <td>
                         {item.score > 0 ? (
                           <span className="performance-score">
@@ -249,6 +222,7 @@ function Performance() {
                           <span className="no-score">—</span>
                         )}
                       </td>
+
                       <td>
                         <span
                           className={`performance-status ${item.status
@@ -258,10 +232,14 @@ function Performance() {
                           {item.status}
                         </span>
                       </td>
+
                       <td>
-                        <button className="performance-view-btn">
+                        <Link
+                          to={`/performance/${item.id}`}
+                          className="performance-view-btn"
+                        >
                           View
-                        </button>
+                        </Link>
                       </td>
                     </tr>
                   ))}

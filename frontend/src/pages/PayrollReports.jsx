@@ -16,6 +16,9 @@ import {
 } from "recharts";
 
 import "../styles/PayrollReports.css";
+import Sidebar from "../components/Sidebar";
+import Topbar from "../components/Topbar";
+import { Link } from "react-router-dom";
 
 const monthlyPayroll = [
   { month: "Jan", amount: 145 },
@@ -53,57 +56,27 @@ const payrollRecords = [
 
 function PayrollReports() {
   return (
-    <div className="payroll-reports-layout">
-      <aside className="sidebar">
-        <div className="sidebar-brand">
-          <div className="brand-icon">P</div>
-          <h2>PeopleFlow</h2>
-        </div>
-
-        <div className="sidebar-menu">
-          <p className="menu-label">MAIN MENU</p>
-          <a href="#" className="menu-item">Dashboard</a>
-          <a href="#" className="menu-item">Employees</a>
-          <a href="#" className="menu-item">Departments</a>
-          <a href="#" className="menu-item">Leave Requests</a>
-          <a href="#" className="menu-item active">Payroll</a>
-          <a href="#" className="menu-item">Performance</a>
-          <a href="#" className="menu-item">Users</a>
-
-          <p className="menu-label">MANAGEMENT</p>
-          <a href="#" className="menu-item active">Reports</a>
-          <a href="#" className="menu-item">Settings</a>
-        </div>
-
-        <div className="sidebar-bottom">
-          <div className="sidebar-user">
-            <div className="user-avatar">AD</div>
-            <div>
-              <strong>Admin User</strong>
-              <span>Administrator</span>
-            </div>
-          </div>
-        </div>
-      </aside>
+    <div className="dashboard-layout">
+      <Sidebar />
 
       <main className="payroll-reports-main">
-        <header className="topbar">
-          <div>
-            <h2>Payroll Reports</h2>
-            <p>Payroll expenses and payment analytics</p>
-          </div>
-          <div className="topbar-profile">
-            <span>Admin User</span>
-            <div className="user-avatar">AD</div>
-          </div>
-        </header>
+        <Topbar
+          title="Payroll Reports"
+          subtitle="Payroll expenses and payment analytics"
+        />
 
         <div className="payroll-reports-content">
+          <Link to="/reports" className="report-back-button">
+            ← Back to Reports
+          </Link>
           <div className="payroll-report-heading">
             <div>
               <h1>Payroll Reports</h1>
-              <p>Analyze salary expenses, payments and payroll distribution.</p>
+              <p>
+                Analyze salary expenses, payments and payroll distribution.
+              </p>
             </div>
+
             <div className="payroll-report-actions">
               <select defaultValue="2026">
                 <option value="2026">2026</option>
@@ -118,18 +91,23 @@ function PayrollReports() {
             <div className="payroll-report-stat">
               <span>Total Payroll</span>
               <h2>$184,500</h2>
-              <small className="payroll-green">↑ 5.2% from last month</small>
+              <small className="payroll-green">
+                ↑ 5.2% from last month
+              </small>
             </div>
+
             <div className="payroll-report-stat">
               <span>Paid Amount</span>
               <h2>$142,300</h2>
               <small>77.1% of total payroll</small>
             </div>
+
             <div className="payroll-report-stat">
               <span>Pending Payments</span>
               <h2>$32,200</h2>
               <small className="payroll-orange">Awaiting payment</small>
             </div>
+
             <div className="payroll-report-stat">
               <span>Average Salary</span>
               <h2>$4,850</h2>
@@ -143,6 +121,7 @@ function PayrollReports() {
                 <h3>Monthly Payroll Trend</h3>
                 <p>Total payroll expenses by month ($ thousands)</p>
               </div>
+
               <div className="payroll-report-chart">
                 <ResponsiveContainer width="100%" height={280}>
                   <LineChart data={monthlyPayroll}>
@@ -167,6 +146,7 @@ function PayrollReports() {
                 <h3>Payroll by Department</h3>
                 <p>Department payroll expenses ($ thousands)</p>
               </div>
+
               <div className="payroll-report-chart">
                 <ResponsiveContainer width="100%" height={280}>
                   <BarChart data={departmentPayroll}>
@@ -174,7 +154,11 @@ function PayrollReports() {
                     <XAxis dataKey="department" tick={{ fontSize: 10 }} />
                     <YAxis />
                     <Tooltip />
-                    <Bar dataKey="amount" fill="#2563EB" radius={[6, 6, 0, 0]} />
+                    <Bar
+                      dataKey="amount"
+                      fill="#2563EB"
+                      radius={[6, 6, 0, 0]}
+                    />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -185,6 +169,7 @@ function PayrollReports() {
                 <h3>Payment Status</h3>
                 <p>Distribution of employee payment records</p>
               </div>
+
               <div className="payroll-report-chart">
                 <ResponsiveContainer width="100%" height={280}>
                   <PieChart>
@@ -198,7 +183,10 @@ function PayrollReports() {
                       label
                     >
                       {paymentStatus.map((entry, index) => (
-                        <Cell key={entry.name} fill={COLORS[index]} />
+                        <Cell
+                          key={entry.name}
+                          fill={COLORS[index]}
+                        />
                       ))}
                     </Pie>
                     <Tooltip />
@@ -264,6 +252,7 @@ function PayrollReports() {
                 <h3>Recent Payroll Records</h3>
                 <p>Employee payroll payment details</p>
               </div>
+
               <select defaultValue="all">
                 <option value="all">All Statuses</option>
                 <option value="paid">Paid</option>
@@ -286,18 +275,23 @@ function PayrollReports() {
                     <th>Status</th>
                   </tr>
                 </thead>
+
                 <tbody>
                   {payrollRecords.map((record) => (
                     <tr key={record.id}>
                       <td>{record.id}</td>
-                      <td className="payroll-employee-name">{record.employee}</td>
+                      <td className="payroll-employee-name">
+                        {record.employee}
+                      </td>
                       <td>{record.department}</td>
                       <td>{record.base}</td>
                       <td>{record.bonus}</td>
                       <td>{record.deductions}</td>
                       <td className="payroll-net">{record.net}</td>
                       <td>
-                        <span className={`payroll-status ${record.status.toLowerCase()}`}>
+                        <span
+                          className={`payroll-status ${record.status.toLowerCase()}`}
+                        >
                           {record.status}
                         </span>
                       </td>

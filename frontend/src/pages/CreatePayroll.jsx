@@ -1,52 +1,19 @@
 
 import "../styles/CreatePayroll.css";
+import { Link } from "react-router-dom";
+import Sidebar from "../components/Sidebar";
+import Topbar from "../components/Topbar";
 
 function CreatePayroll() {
   return (
-    <div className="create-payroll-layout">
-      <aside className="sidebar">
-        <div className="sidebar-brand">
-          <h2>PeopleFlow</h2>
-          <span>HR Management</span>
-        </div>
-
-        <nav className="sidebar-menu">
-          <p className="sidebar-label">MAIN MENU</p>
-          <a href="#">Dashboard</a>
-          <a href="#">Employees</a>
-          <a href="#">Departments</a>
-          <a href="#">Leave Requests</a>
-          <a className="active" href="#">Payroll</a>
-          <a href="#">Performance</a>
-
-          <p className="sidebar-label">MANAGEMENT</p>
-          <a href="#">Users</a>
-          <a href="#">Reports</a>
-          <a href="#">Settings</a>
-        </nav>
-
-        <div className="sidebar-bottom">
-          <div className="sidebar-user">
-            <div className="user-avatar">JD</div>
-            <div>
-              <strong>John Doe</strong>
-              <span>Administrator</span>
-            </div>
-          </div>
-        </div>
-      </aside>
+    <div className="dashboard-layout">
+      <Sidebar />
 
       <main className="create-payroll-main">
-        <header className="topbar">
-          <div>
-            <h2>Create Payroll</h2>
-            <p>Prepare a new employee payroll record</p>
-          </div>
-          <div className="topbar-profile">
-            <span>John Doe</span>
-            <div className="user-avatar">JD</div>
-          </div>
-        </header>
+        <Topbar
+          title="Create Payroll"
+          subtitle="Prepare a new employee payroll record"
+        />
 
         <div className="create-payroll-content">
           <div className="payroll-breadcrumb">
@@ -97,7 +64,10 @@ function CreatePayroll() {
 
                 <div className="payroll-form-group">
                   <label>Position</label>
-                  <input type="text" placeholder="e.g. Software Engineer" />
+                  <input
+                    type="text"
+                    placeholder="e.g. Software Engineer"
+                  />
                 </div>
               </div>
             </section>
@@ -141,7 +111,9 @@ function CreatePayroll() {
                 <div className="payroll-form-group">
                   <label>Payment Method</label>
                   <select defaultValue="">
-                    <option value="" disabled>Select payment method</option>
+                    <option value="" disabled>
+                      Select payment method
+                    </option>
                     <option>Bank Transfer</option>
                     <option>Cash</option>
                     <option>Other</option>
@@ -202,15 +174,25 @@ function CreatePayroll() {
 
               <div className="payroll-form-group full-width">
                 <label>Notes</label>
-                <textarea rows="4" placeholder="Enter additional notes..." />
+                <textarea
+                  rows="4"
+                  placeholder="Enter additional notes..."
+                />
               </div>
             </section>
 
             <div className="create-payroll-actions">
-              <button type="button" className="payroll-cancel-btn">
+              <Link
+                to="/payrolls"
+                className="payroll-cancel-btn"
+              >
                 Cancel
-              </button>
-              <button type="submit" className="payroll-submit-btn">
+              </Link>
+
+              <button
+                type="submit"
+                className="payroll-submit-btn"
+              >
                 Create Payroll
               </button>
             </div>

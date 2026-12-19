@@ -14,6 +14,9 @@ import {
 } from "recharts";
 
 import "../styles/EmployeeReports.css";
+import Sidebar from "../components/Sidebar";
+import Topbar from "../components/Topbar";
+import { Link } from "react-router-dom";
 
 const departmentData = [
   { department: "Engineering", employees: 65 },
@@ -42,58 +45,30 @@ const employees = [
 
 function EmployeeReports() {
   return (
-    <div className="employee-reports-layout">
-      <aside className="sidebar">
-        <div className="sidebar-brand">
-          <div className="brand-icon">P</div>
-          <h2>PeopleFlow</h2>
-        </div>
-
-        <div className="sidebar-menu">
-          <p className="menu-label">MAIN MENU</p>
-          <a href="#" className="menu-item">Dashboard</a>
-          <a href="#" className="menu-item active">Employees</a>
-          <a href="#" className="menu-item">Departments</a>
-          <a href="#" className="menu-item">Leave Requests</a>
-          <a href="#" className="menu-item">Payroll</a>
-          <a href="#" className="menu-item">Performance</a>
-          <a href="#" className="menu-item">Users</a>
-
-          <p className="menu-label">MANAGEMENT</p>
-          <a href="#" className="menu-item active">Reports</a>
-          <a href="#" className="menu-item">Settings</a>
-        </div>
-
-        <div className="sidebar-bottom">
-          <div className="sidebar-user">
-            <div className="user-avatar">AD</div>
-            <div>
-              <strong>Admin User</strong>
-              <span>Administrator</span>
-            </div>
-          </div>
-        </div>
-      </aside>
+    <div className="dashboard-layout">
+      <Sidebar />
 
       <main className="employee-reports-main">
-        <header className="topbar">
-          <div>
-            <h2>Employee Reports</h2>
-            <p>Workforce statistics and employee analytics</p>
-          </div>
-          <div className="topbar-profile">
-            <span>Admin User</span>
-            <div className="user-avatar">AD</div>
-          </div>
-        </header>
+        <Topbar
+          title="Employee Reports"
+          subtitle="Workforce statistics and employee analytics"
+        />
 
         <div className="employee-reports-content">
+          <Link to="/reports" className="report-back-button">
+            ← Back to Reports
+          </Link>
           <div className="employee-report-heading">
             <div>
               <h1>Employee Reports</h1>
-              <p>Explore workforce distribution, employee status and hiring information.</p>
+              <p>
+                Explore workforce distribution, employee status and hiring information.
+              </p>
             </div>
-            <button className="employee-export-button">Export Report</button>
+
+            <button className="employee-export-button">
+              Export Report
+            </button>
           </div>
 
           <section className="employee-report-stats">
@@ -102,16 +77,19 @@ function EmployeeReports() {
               <h2>248</h2>
               <small>Across all departments</small>
             </div>
+
             <div className="employee-report-stat">
               <span>Active Employees</span>
               <h2>210</h2>
               <small className="stat-green">84.7% of workforce</small>
             </div>
+
             <div className="employee-report-stat">
               <span>New Hires</span>
               <h2>32</h2>
               <small>During this year</small>
             </div>
+
             <div className="employee-report-stat">
               <span>Average Tenure</span>
               <h2>3.8 Years</h2>
@@ -125,6 +103,7 @@ function EmployeeReports() {
                 <h3>Employees by Department</h3>
                 <p>Employee distribution across departments</p>
               </div>
+
               <div className="employee-report-chart">
                 <ResponsiveContainer width="100%" height={280}>
                   <BarChart data={departmentData}>
@@ -132,7 +111,11 @@ function EmployeeReports() {
                     <XAxis dataKey="department" tick={{ fontSize: 10 }} />
                     <YAxis />
                     <Tooltip />
-                    <Bar dataKey="employees" fill="#2563EB" radius={[6, 6, 0, 0]} />
+                    <Bar
+                      dataKey="employees"
+                      fill="#2563EB"
+                      radius={[6, 6, 0, 0]}
+                    />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -143,6 +126,7 @@ function EmployeeReports() {
                 <h3>Employee Status Distribution</h3>
                 <p>Current employment status overview</p>
               </div>
+
               <div className="employee-report-chart">
                 <ResponsiveContainer width="100%" height={280}>
                   <PieChart>
@@ -173,6 +157,7 @@ function EmployeeReports() {
                 <h3>Employee Report Details</h3>
                 <p>Summary of employee records</p>
               </div>
+
               <select defaultValue="all">
                 <option value="all">All Departments</option>
                 <option value="engineering">Engineering</option>
@@ -193,6 +178,7 @@ function EmployeeReports() {
                     <th>Status</th>
                   </tr>
                 </thead>
+
                 <tbody>
                   {employees.map((employee) => (
                     <tr key={employee.id}>
@@ -202,7 +188,11 @@ function EmployeeReports() {
                       <td>{employee.position}</td>
                       <td>{employee.hireDate}</td>
                       <td>
-                        <span className={`employee-status ${employee.status.toLowerCase().replace(" ", "-")}`}>
+                        <span
+                          className={`employee-status ${employee.status
+                            .toLowerCase()
+                            .replace(" ", "-")}`}
+                        >
                           {employee.status}
                         </span>
                       </td>

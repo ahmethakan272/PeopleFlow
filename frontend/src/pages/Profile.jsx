@@ -1,44 +1,19 @@
 
+import { Link } from "react-router-dom";
 import "../styles/Profile.css";
+import Sidebar from "../components/Sidebar";
+import Topbar from "../components/Topbar";
 
 function Profile() {
   return (
-    <div className="profile-page-layout">
-      <aside className="sidebar">
-        <div className="sidebar-brand">
-          <div className="brand-icon">P</div>
-          <span>PeopleFlow</span>
-        </div>
-
-        <div className="sidebar-section-title">MAIN MENU</div>
-        <nav className="sidebar-menu">
-          <a href="#" className="sidebar-link">▦ Dashboard</a>
-          <a href="#" className="sidebar-link">♙ Employees</a>
-          <a href="#" className="sidebar-link">▤ Departments</a>
-          <a href="#" className="sidebar-link">◷ Leave Management</a>
-          <a href="#" className="sidebar-link">＄ Payroll</a>
-          <a href="#" className="sidebar-link">☆ Performance</a>
-          <a href="#" className="sidebar-link">♧ User Management</a>
-          <a href="#" className="sidebar-link">▥ Reports</a>
-        </nav>
-
-        <div className="sidebar-bottom">
-          <a href="#" className="sidebar-link">⚙ Settings</a>
-          <a href="#" className="sidebar-link">↪ Logout</a>
-        </div>
-      </aside>
+    <div className="dashboard-layout">
+      <Sidebar />
 
       <main className="profile-page-main">
-        <header className="topbar">
-          <div>
-            <h2>My Profile</h2>
-            <p>View and manage your personal information</p>
-          </div>
-          <div className="topbar-profile">
-            <div className="profile-avatar">JA</div>
-            <span>John Anderson</span>
-          </div>
-        </header>
+        <Topbar
+          title="My Profile"
+          subtitle="View and manage your personal information"
+        />
 
         <div className="profile-page-content">
           <div className="profile-breadcrumb">My Profile</div>
@@ -48,9 +23,10 @@ function Profile() {
               <h1>My Profile</h1>
               <p>Manage your personal and employment information</p>
             </div>
-            <button className="profile-edit-btn">
+
+            <Link to="/employees/1/edit" className="profile-edit-btn">
               ✎ Edit Profile
-            </button>
+            </Link>
           </div>
 
           <section className="profile-overview-card">
@@ -68,7 +44,6 @@ function Profile() {
               <div className="profile-card-heading">
                 <h3>Personal Information</h3>
               </div>
-
               <div className="profile-detail-list">
                 <div className="profile-detail-item">
                   <span>First Name</span>
@@ -97,7 +72,6 @@ function Profile() {
               <div className="profile-card-heading">
                 <h3>Contact Information</h3>
               </div>
-
               <div className="profile-detail-list">
                 <div className="profile-detail-item">
                   <span>Email Address</span>
@@ -126,7 +100,6 @@ function Profile() {
               <div className="profile-card-heading">
                 <h3>Employment Information</h3>
               </div>
-
               <div className="profile-detail-list">
                 <div className="profile-detail-item">
                   <span>Employee ID</span>
@@ -155,7 +128,6 @@ function Profile() {
               <div className="profile-card-heading">
                 <h3>Account Information</h3>
               </div>
-
               <div className="profile-detail-list">
                 <div className="profile-detail-item">
                   <span>Username</span>

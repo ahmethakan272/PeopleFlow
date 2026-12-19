@@ -1,6 +1,9 @@
 
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import "../styles/LeaveRequestDetails.css";
+import Sidebar from "../components/Sidebar";
+import Topbar from "../components/Topbar";
 
 function LeaveRequestDetails() {
   const [showRejectForm, setShowRejectForm] = useState(false);
@@ -14,58 +17,24 @@ function LeaveRequestDetails() {
 
     alert("Rejection reason saved in the design preview.");
     setShowRejectForm(false);
+    setRejectReason("");
   };
 
   return (
-    <div className="leave-details-layout">
-      <aside className="sidebar">
-        <div className="sidebar-brand">
-          <h2>PeopleFlow</h2>
-        </div>
-
-        <nav className="sidebar-menu">
-          <p className="menu-label">MAIN MENU</p>
-          <a href="#">Dashboard</a>
-          <a href="#">Employees</a>
-          <a href="#">Departments</a>
-          <a href="#" className="active">Leave Management</a>
-          <a href="#">Payroll</a>
-          <a href="#">Performance</a>
-
-          <p className="menu-label">MANAGEMENT</p>
-          <a href="#">Users</a>
-          <a href="#">Reports</a>
-          <a href="#">Settings</a>
-        </nav>
-
-        <div className="sidebar-bottom">
-          <div className="sidebar-user">
-            <div className="user-avatar">JD</div>
-            <div>
-              <strong>John Doe</strong>
-              <span>Administrator</span>
-            </div>
-          </div>
-        </div>
-      </aside>
+    <div className="dashboard-layout">
+      <Sidebar />
 
       <main className="leave-details-main">
-        <header className="topbar">
-          <div>
-            <h3>Leave Request Details</h3>
-            <p>Review employee leave application</p>
-          </div>
-          <div className="topbar-profile">
-            <span>John Doe</span>
-            <div className="user-avatar">JD</div>
-          </div>
-        </header>
+        <Topbar
+          title="Leave Request Details"
+          subtitle="Review employee leave application"
+        />
 
         <div className="leave-details-content">
           <div className="leave-details-breadcrumb">
-            <span>Leave Management</span>
+            <Link to="/leaves">Leave Management</Link>
             <span>/</span>
-            <span>Leave Requests</span>
+            <Link to="/leaves">Leave Requests</Link>
             <span>/</span>
             <strong>LR-1001</strong>
           </div>
@@ -87,7 +56,9 @@ function LeaveRequestDetails() {
               <p>Human Resources · HR Specialist</p>
               <span>Employee ID: EMP-1024</span>
             </div>
-            <button className="leave-profile-button">View Employee</button>
+            <Link to="/employees/1" className="leave-profile-button">
+              View Employee
+            </Link>
           </section>
 
           <div className="leave-details-stats">

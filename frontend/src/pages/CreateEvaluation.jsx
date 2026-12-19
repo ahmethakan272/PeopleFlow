@@ -1,44 +1,19 @@
 
 import "../styles/CreateEvaluation.css";
+import { Link } from "react-router-dom";
+import Sidebar from "../components/Sidebar";
+import Topbar from "../components/Topbar";
 
 function CreateEvaluation() {
   return (
-    <div className="create-evaluation-layout">
-      <aside className="create-evaluation-sidebar">
-        <div className="create-evaluation-brand">PeopleFlow</div>
-
-        <div className="create-evaluation-menu">
-          <p>MAIN MENU</p>
-          <a href="#">Dashboard</a>
-          <a href="#">Employees</a>
-          <a href="#">Departments</a>
-          <a href="#">Leave Management</a>
-          <a href="#">Payroll</a>
-          <a className="active" href="#">Performance</a>
-          <a href="#">Reports</a>
-        </div>
-
-        <div className="create-evaluation-sidebar-bottom">
-          <a href="#">Settings</a>
-          <a href="#">Logout</a>
-        </div>
-      </aside>
+    <div className="dashboard-layout">
+      <Sidebar />
 
       <main className="create-evaluation-main">
-        <header className="create-evaluation-topbar">
-          <div>
-            <h2>Create Evaluation</h2>
-            <p>Create a new employee performance review</p>
-          </div>
-
-          <div className="create-evaluation-user">
-            <div className="create-evaluation-avatar">AD</div>
-            <div>
-              <strong>Admin User</strong>
-              <span>Administrator</span>
-            </div>
-          </div>
-        </header>
+        <Topbar
+          title="Create Evaluation"
+          subtitle="Create a new employee performance review"
+        />
 
         <section className="create-evaluation-content">
           <div className="create-evaluation-breadcrumb">
@@ -47,7 +22,9 @@ function CreateEvaluation() {
 
           <div className="create-evaluation-heading">
             <h1>New Performance Evaluation</h1>
-            <p>Enter employee details and complete the evaluation criteria.</p>
+            <p>
+              Enter employee details and complete the evaluation criteria.
+            </p>
           </div>
 
           <div className="create-evaluation-form">
@@ -133,7 +110,10 @@ function CreateEvaluation() {
                   "Time Management",
                   "Initiative",
                 ].map((criterion) => (
-                  <div className="create-evaluation-field" key={criterion}>
+                  <div
+                    className="create-evaluation-field"
+                    key={criterion}
+                  >
                     <label>{criterion}</label>
                     <select defaultValue="">
                       <option value="" disabled>Select score</option>
@@ -151,7 +131,9 @@ function CreateEvaluation() {
             <div className="create-evaluation-form-section">
               <div className="create-evaluation-section-heading">
                 <h2>Evaluation Feedback</h2>
-                <p>Provide detailed feedback about employee performance.</p>
+                <p>
+                  Provide detailed feedback about employee performance.
+                </p>
               </div>
 
               <div className="create-evaluation-feedback-fields">
@@ -182,8 +164,19 @@ function CreateEvaluation() {
             </div>
 
             <div className="create-evaluation-form-actions">
-              <button className="create-evaluation-cancel">Cancel</button>
-              <button className="create-evaluation-save">Create Evaluation</button>
+              <Link
+                to="/performance"
+                className="create-evaluation-cancel"
+              >
+                Cancel
+              </Link>
+
+              <button
+                type="button"
+                className="create-evaluation-save"
+              >
+                Create Evaluation
+              </button>
             </div>
           </div>
         </section>

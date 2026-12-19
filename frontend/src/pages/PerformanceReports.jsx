@@ -11,7 +11,12 @@ import {
   Pie,
   Cell,
 } from "recharts";
+
+import { Link } from "react-router-dom";
+
 import "../styles/PerformanceReports.css";
+import Sidebar from "../components/Sidebar";
+import Topbar from "../components/Topbar";
 
 const departmentData = [
   { department: "Engineering", score: 4.5 },
@@ -76,44 +81,20 @@ const evaluations = [
 
 function PerformanceReports() {
   return (
-    <div className="performance-reports-layout">
-      <aside className="sidebar">
-        <div className="sidebar-brand">
-          <div className="brand-icon">P</div>
-          <span>PeopleFlow</span>
-        </div>
-
-        <div className="sidebar-section-title">MAIN MENU</div>
-        <nav className="sidebar-menu">
-          <a href="#" className="sidebar-link">▦ Dashboard</a>
-          <a href="#" className="sidebar-link">♙ Employees</a>
-          <a href="#" className="sidebar-link">▤ Departments</a>
-          <a href="#" className="sidebar-link">◷ Leave Management</a>
-          <a href="#" className="sidebar-link">＄ Payroll</a>
-          <a href="#" className="sidebar-link">☆ Performance</a>
-          <a href="#" className="sidebar-link">♧ User Management</a>
-          <a href="#" className="sidebar-link active">▥ Reports</a>
-        </nav>
-
-        <div className="sidebar-bottom">
-          <a href="#" className="sidebar-link">⚙ Settings</a>
-          <a href="#" className="sidebar-link">↪ Logout</a>
-        </div>
-      </aside>
+    <div className="dashboard-layout">
+      <Sidebar />
 
       <main className="performance-reports-main">
-        <header className="topbar">
-          <div>
-            <h2>Performance Reports</h2>
-            <p>Analyze employee performance and evaluation results</p>
-          </div>
-          <div className="topbar-profile">
-            <div className="profile-avatar">AD</div>
-            <span>Admin User</span>
-          </div>
-        </header>
+        <Topbar
+          title="Performance Reports"
+          subtitle="Analyze employee performance and evaluation results"
+        />
 
         <div className="performance-reports-content">
+          <Link to="/reports" className="report-back-button">
+            ← Back to Reports
+          </Link>
+
           <div className="reports-breadcrumb">
             Reports <span>/</span> Performance Reports
           </div>
@@ -123,7 +104,11 @@ function PerformanceReports() {
               <h1>Performance Reports</h1>
               <p>Performance insights and evaluation analytics</p>
             </div>
-            <button className="report-export-btn" onClick={() => window.print()}>
+
+            <button
+              className="report-export-btn"
+              onClick={() => window.print()}
+            >
               ↓ Export Report
             </button>
           </div>
@@ -252,15 +237,21 @@ function PerformanceReports() {
 
             <div className="department-score-list">
               {departmentData.map((item) => (
-                <div className="department-score-item" key={item.department}>
+                <div
+                  className="department-score-item"
+                  key={item.department}
+                >
                   <div className="department-score-info">
                     <span>{item.department}</span>
                     <strong>{item.score.toFixed(1)} / 5</strong>
                   </div>
+
                   <div className="department-score-track">
                     <div
                       className="department-score-fill"
-                      style={{ width: `${(item.score / 5) * 100}%` }}
+                      style={{
+                        width: `${(item.score / 5) * 100}%`,
+                      }}
                     />
                   </div>
                 </div>
@@ -274,7 +265,10 @@ function PerformanceReports() {
                 <h3>Recent Evaluations</h3>
                 <p>Latest employee performance reviews</p>
               </div>
-              <button className="performance-view-all">View All</button>
+
+              <Link to="/performance" className="performance-view-all">
+                View All
+              </Link>
             </div>
 
             <div className="performance-table-wrapper">
@@ -289,6 +283,7 @@ function PerformanceReports() {
                     <th>Status</th>
                   </tr>
                 </thead>
+
                 <tbody>
                   {evaluations.map((evaluation) => (
                     <tr key={evaluation.employee}>

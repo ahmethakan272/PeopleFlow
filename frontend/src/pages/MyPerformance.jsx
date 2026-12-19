@@ -1,5 +1,8 @@
 
 import "../styles/MyPerformance.css";
+import Sidebar from "../components/Sidebar";
+import Topbar from "../components/Topbar";
+import { Link } from "react-router-dom";
 
 function MyPerformance() {
   const evaluations = [
@@ -38,40 +41,14 @@ function MyPerformance() {
   ];
 
   return (
-    <div className="my-performance-layout">
-      <aside className="my-performance-sidebar">
-        <div className="my-performance-brand">PeopleFlow</div>
-
-        <div className="my-performance-menu">
-          <p className="my-performance-menu-title">MENU</p>
-          <a href="#">Dashboard</a>
-          <a href="#">My Profile</a>
-          <a href="#">My Leave Requests</a>
-          <a href="#">My Payrolls</a>
-          <a className="active" href="#">My Performance</a>
-        </div>
-
-        <div className="my-performance-sidebar-bottom">
-          <a href="#">Settings</a>
-          <a href="#">Logout</a>
-        </div>
-      </aside>
+    <div className="dashboard-layout">
+      <Sidebar />
 
       <main className="my-performance-main">
-        <header className="my-performance-topbar">
-          <div>
-            <h2>My Performance</h2>
-            <p>View your performance and evaluation history</p>
-          </div>
-
-          <div className="my-performance-user">
-            <div className="my-performance-avatar">JA</div>
-            <div>
-              <strong>John Anderson</strong>
-              <span>Software Engineer</span>
-            </div>
-          </div>
-        </header>
+        <Topbar
+          title="My Performance"
+          subtitle="View your performance and evaluation history"
+        />
 
         <section className="my-performance-content">
           <div className="my-performance-welcome">
@@ -164,9 +141,12 @@ function MyPerformance() {
                         </span>
                       </td>
                       <td>
-                        <button className="my-performance-view-btn">
+                        <Link
+                          to={`/performance/${evaluation.id}`}
+                          className="my-performance-view-btn"
+                        >
                           View
-                        </button>
+                        </Link>
                       </td>
                     </tr>
                   ))}

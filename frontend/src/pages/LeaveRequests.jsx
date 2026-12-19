@@ -1,5 +1,8 @@
 
 import "../styles/LeaveRequests.css";
+import { Link } from "react-router-dom";
+import Sidebar from "../components/Sidebar";
+import Topbar from "../components/Topbar";
 
 const leaveRequests = [
   {
@@ -61,49 +64,14 @@ const leaveRequests = [
 
 function LeaveRequests() {
   return (
-    <div className="leave-requests-layout">
-      <aside className="sidebar">
-        <div className="sidebar-brand">
-          <h2>PeopleFlow</h2>
-        </div>
-
-        <nav className="sidebar-menu">
-          <p className="menu-label">MAIN MENU</p>
-          <a href="#">Dashboard</a>
-          <a href="#">Employees</a>
-          <a href="#">Departments</a>
-          <a href="#" className="active">Leave Management</a>
-          <a href="#">Payroll</a>
-          <a href="#">Performance</a>
-
-          <p className="menu-label">MANAGEMENT</p>
-          <a href="#">Users</a>
-          <a href="#">Reports</a>
-          <a href="#">Settings</a>
-        </nav>
-
-        <div className="sidebar-bottom">
-          <div className="sidebar-user">
-            <div className="user-avatar">JD</div>
-            <div>
-              <strong>John Doe</strong>
-              <span>Administrator</span>
-            </div>
-          </div>
-        </div>
-      </aside>
+    <div className="dashboard-layout">
+      <Sidebar />
 
       <main className="leave-requests-main">
-        <header className="topbar">
-          <div>
-            <h3>Leave Management</h3>
-            <p>Manage and review employee leave requests</p>
-          </div>
-          <div className="topbar-profile">
-            <span>John Doe</span>
-            <div className="user-avatar">JD</div>
-          </div>
-        </header>
+        <Topbar
+          title="Leave Management"
+          subtitle="Manage and review employee leave requests"
+        />
 
         <div className="leave-requests-content">
           <div className="leave-page-heading">
@@ -111,9 +79,16 @@ function LeaveRequests() {
               <h1>Leave Requests</h1>
               <p>View and manage all employee leave applications.</p>
             </div>
-            <button className="leave-create-button">
-              + New Leave Request
-            </button>
+
+            <div className="leave-page-actions">
+              <Link to="/leave-approval" className="leave-approval-button">
+                Leave Approval
+              </Link>
+
+              <Link to="/leaves/new" className="leave-create-button">
+                + New Leave Request
+              </Link>
+            </div>
           </div>
 
           <div className="leave-stats-grid">
@@ -209,7 +184,12 @@ function LeaveRequests() {
                         </span>
                       </td>
                       <td>
-                        <button className="leave-view-button">View</button>
+                        <Link
+                          to={`/leaves/${request.id}`}
+                          className="leave-view-button"
+                        >
+                          View
+                        </Link>
                       </td>
                     </tr>
                   ))}

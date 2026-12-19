@@ -1,38 +1,27 @@
 
 import "../styles/EditUser.css";
+import { Link } from "react-router-dom";
+import Sidebar from "../components/Sidebar";
+import Topbar from "../components/Topbar";
 
 function EditUser() {
   return (
-    <div className="edit-user-layout">
-      <aside className="sidebar">
-        <div className="sidebar-brand">PeopleFlow</div>
-        <nav className="sidebar-menu">
-          <a href="#">Dashboard</a>
-          <a href="#">Employees</a>
-          <a href="#">Departments</a>
-          <a href="#">Leave Management</a>
-          <a href="#">Payroll</a>
-          <a href="#">Performance</a>
-          <a className="active" href="#">User Management</a>
-          <a href="#">Reports</a>
-        </nav>
-        <div className="sidebar-bottom">
-          <a href="#">Settings</a>
-          <a href="#">Logout</a>
-        </div>
-      </aside>
+    <div className="dashboard-layout">
+      <Sidebar />
 
       <main className="edit-user-main">
-        <header className="edit-user-topbar">
-          <span>Administration / Users / Edit User</span>
-          <div>Admin User</div>
-        </header>
+        <Topbar
+          title="Edit User"
+          subtitle="Administration / Users / Edit User"
+        />
 
         <section className="edit-user-content">
           <div className="edit-user-heading">
             <div>
               <h1>Edit User</h1>
-              <p>Update account details, credentials and access permissions.</p>
+              <p>
+                Update account details, credentials and access permissions.
+              </p>
             </div>
             <span className="edit-user-id">USR-001</span>
           </div>
@@ -56,22 +45,36 @@ function EditUser() {
                   <label>First Name *</label>
                   <input type="text" defaultValue="John" />
                 </div>
+
                 <div className="edit-user-field">
                   <label>Last Name *</label>
                   <input type="text" defaultValue="Anderson" />
                 </div>
+
                 <div className="edit-user-field">
                   <label>Email Address *</label>
-                  <input type="email" defaultValue="john@peopleflow.com" />
+                  <input
+                    type="email"
+                    defaultValue="john@peopleflow.com"
+                  />
                 </div>
+
                 <div className="edit-user-field">
                   <label>Username *</label>
-                  <input type="text" defaultValue="john.anderson" />
+                  <input
+                    type="text"
+                    defaultValue="john.anderson"
+                  />
                 </div>
+
                 <div className="edit-user-field">
                   <label>Phone Number</label>
-                  <input type="tel" defaultValue="+1 555 123 4567" />
+                  <input
+                    type="tel"
+                    defaultValue="+1 555 123 4567"
+                  />
                 </div>
+
                 <div className="edit-user-field">
                   <label>Linked Employee</label>
                   <select defaultValue="john">
@@ -86,16 +89,26 @@ function EditUser() {
 
             <div className="edit-user-section">
               <h2>Change Password</h2>
-              <p>Leave these fields empty if you do not want to change the password.</p>
+              <p>
+                Leave these fields empty if you do not want to change
+                the password.
+              </p>
 
               <div className="edit-user-grid">
                 <div className="edit-user-field">
                   <label>New Password</label>
-                  <input type="password" placeholder="Enter new password" />
+                  <input
+                    type="password"
+                    placeholder="Enter new password"
+                  />
                 </div>
+
                 <div className="edit-user-field">
                   <label>Confirm New Password</label>
-                  <input type="password" placeholder="Confirm new password" />
+                  <input
+                    type="password"
+                    placeholder="Confirm new password"
+                  />
                 </div>
               </div>
             </div>
@@ -114,6 +127,7 @@ function EditUser() {
                     <option value="EMPLOYEE">Employee</option>
                   </select>
                 </div>
+
                 <div className="edit-user-field">
                   <label>Account Status</label>
                   <select defaultValue="ACTIVE">
@@ -125,13 +139,27 @@ function EditUser() {
 
               <div className="edit-user-role-info">
                 <strong>Current Role: EMPLOYEE</strong>
-                <p>This user can access their own profile, leave requests, payroll and performance information.</p>
+                <p>
+                  This user can access their own profile, leave requests,
+                  payroll and performance information.
+                </p>
               </div>
             </div>
 
             <div className="edit-user-actions">
-              <button type="button" className="edit-user-cancel">Cancel</button>
-              <button type="submit" className="edit-user-save">Save Changes</button>
+              <Link
+                to="/users"
+                className="edit-user-cancel"
+              >
+                Cancel
+              </Link>
+
+              <button
+                type="submit"
+                className="edit-user-save"
+              >
+                Save Changes
+              </button>
             </div>
           </form>
         </section>

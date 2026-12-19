@@ -1,5 +1,8 @@
 
 import "../styles/Users.css";
+import Sidebar from "../components/Sidebar";
+import Topbar from "../components/Topbar";
+import { Link } from "react-router-dom";
 
 function Users() {
   const users = [
@@ -11,30 +14,14 @@ function Users() {
   ];
 
   return (
-    <div className="users-layout">
-      <aside className="sidebar">
-        <div className="sidebar-brand">PeopleFlow</div>
-        <nav className="sidebar-menu">
-          <a href="#">Dashboard</a>
-          <a href="#">Employees</a>
-          <a href="#">Departments</a>
-          <a href="#">Leave Management</a>
-          <a href="#">Payroll</a>
-          <a href="#">Performance</a>
-          <a className="active" href="#">User Management</a>
-          <a href="#">Reports</a>
-        </nav>
-        <div className="sidebar-bottom">
-          <a href="#">Settings</a>
-          <a href="#">Logout</a>
-        </div>
-      </aside>
+    <div className="dashboard-layout">
+      <Sidebar />
 
       <main className="users-main">
-        <header className="users-topbar">
-          <span>Administration / User Management</span>
-          <div className="users-admin">Admin User</div>
-        </header>
+        <Topbar
+          title="User Management"
+          subtitle="Administration / Manage system accounts and permissions"
+        />
 
         <section className="users-content">
           <div className="users-heading">
@@ -42,7 +29,10 @@ function Users() {
               <h1>User Management</h1>
               <p>Manage system accounts, roles and access permissions.</p>
             </div>
-            <button className="users-add-button">+ Add User</button>
+
+            <Link to="/users/new" className="users-add-button">
+              + Add User
+            </Link>
           </div>
 
           <div className="users-stats">
@@ -51,16 +41,19 @@ function Users() {
               <strong>248</strong>
               <small>All registered accounts</small>
             </div>
+
             <div className="user-stat-card">
               <span>Active Users</span>
               <strong>231</strong>
               <small>Currently active</small>
             </div>
+
             <div className="user-stat-card">
               <span>Administrators</span>
               <strong>3</strong>
               <small>System administrators</small>
             </div>
+
             <div className="user-stat-card">
               <span>Inactive Users</span>
               <strong>17</strong>
@@ -74,8 +67,10 @@ function Users() {
                 <h2>System Users</h2>
                 <p>View and manage registered users.</p>
               </div>
+
               <div className="users-filters">
                 <input type="text" placeholder="Search users..." />
+
                 <select defaultValue="all">
                   <option value="all">All Roles</option>
                   <option value="ADMIN">Admin</option>
@@ -83,6 +78,7 @@ function Users() {
                   <option value="MANAGER">Manager</option>
                   <option value="EMPLOYEE">Employee</option>
                 </select>
+
                 <select defaultValue="all">
                   <option value="all">All Status</option>
                   <option value="Active">Active</option>
@@ -102,25 +98,40 @@ function Users() {
                     <th>Actions</th>
                   </tr>
                 </thead>
+
                 <tbody>
                   {users.map((user) => (
                     <tr key={user.id}>
                       <td>
                         <div className="user-name-cell">
-                          <div className="user-avatar">{user.name.charAt(0)}</div>
+                          <div className="user-avatar">
+                            {user.name.charAt(0)}
+                          </div>
                           <div>
                             <strong>{user.name}</strong>
                             <small>{user.email}</small>
                           </div>
                         </div>
                       </td>
+
                       <td>{user.id}</td>
-                      <td><span className={`user-role ${user.role.toLowerCase()}`}>{user.role}</span></td>
-                      <td><span className={`user-status ${user.status.toLowerCase()}`}>{user.status}</span></td>
+
+                      <td>
+                        <span className={`user-role ${user.role.toLowerCase()}`}>
+                          {user.role}
+                        </span>
+                      </td>
+
+                      <td>
+                        <span className={`user-status ${user.status.toLowerCase()}`}>
+                          {user.status}
+                        </span>
+                      </td>
+
                       <td>
                         <div className="user-actions">
-                          <button>View</button>
-                          <button>Edit</button>
+                          <Link to={`/users/${user.id}`}>View</Link>
+                          <Link to={`/users/${user.id}/edit`}>Edit</Link>
                         </div>
                       </td>
                     </tr>
@@ -131,6 +142,7 @@ function Users() {
 
             <div className="users-pagination">
               <span>Showing 1–5 of 248 users</span>
+
               <div>
                 <button>Previous</button>
                 <button className="selected">1</button>

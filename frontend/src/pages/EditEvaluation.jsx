@@ -1,5 +1,8 @@
 
 import "../styles/EditEvaluation.css";
+import { Link } from "react-router-dom";
+import Sidebar from "../components/Sidebar";
+import Topbar from "../components/Topbar";
 
 function EditEvaluation() {
   const criteria = [
@@ -11,46 +14,19 @@ function EditEvaluation() {
   ];
 
   return (
-    <div className="edit-evaluation-layout">
-      <aside className="edit-evaluation-sidebar">
-        <div className="edit-evaluation-brand">PeopleFlow</div>
-
-        <div className="edit-evaluation-menu">
-          <p>MAIN MENU</p>
-          <a href="#">Dashboard</a>
-          <a href="#">Employees</a>
-          <a href="#">Departments</a>
-          <a href="#">Leave Management</a>
-          <a href="#">Payroll</a>
-          <a className="active" href="#">Performance</a>
-          <a href="#">Reports</a>
-        </div>
-
-        <div className="edit-evaluation-sidebar-bottom">
-          <a href="#">Settings</a>
-          <a href="#">Logout</a>
-        </div>
-      </aside>
+    <div className="dashboard-layout">
+      <Sidebar />
 
       <main className="edit-evaluation-main">
-        <header className="edit-evaluation-topbar">
-          <div>
-            <h2>Edit Evaluation</h2>
-            <p>Update employee performance evaluation details</p>
-          </div>
-
-          <div className="edit-evaluation-user">
-            <div className="edit-evaluation-avatar">AD</div>
-            <div>
-              <strong>Admin User</strong>
-              <span>Administrator</span>
-            </div>
-          </div>
-        </header>
+        <Topbar
+          title="Edit Evaluation"
+          subtitle="Update employee performance evaluation details"
+        />
 
         <section className="edit-evaluation-content">
           <div className="edit-evaluation-breadcrumb">
-            <span>Performance</span> / Edit Evaluation
+            <Link to="/performance">Performance</Link>
+            {" / "}Edit Evaluation
           </div>
 
           <div className="edit-evaluation-heading">
@@ -143,9 +119,16 @@ function EditEvaluation() {
 
               <div className="edit-evaluation-fields">
                 {criteria.map((criterion, index) => (
-                  <div className="edit-evaluation-field" key={criterion}>
+                  <div
+                    className="edit-evaluation-field"
+                    key={criterion}
+                  >
                     <label>{criterion}</label>
-                    <select defaultValue={index === 0 || index === 2 ? "5" : "4"}>
+                    <select
+                      defaultValue={
+                        index === 0 || index === 2 ? "5" : "4"
+                      }
+                    >
                       <option value="1">1 - Needs Improvement</option>
                       <option value="2">2 - Below Expectations</option>
                       <option value="3">3 - Meets Expectations</option>
@@ -191,8 +174,19 @@ function EditEvaluation() {
             </div>
 
             <div className="edit-evaluation-actions">
-              <button className="edit-evaluation-cancel">Cancel</button>
-              <button className="edit-evaluation-save">Save Changes</button>
+              <Link
+                to="/performance"
+                className="edit-evaluation-cancel"
+              >
+                Cancel
+              </Link>
+
+              <button
+                type="button"
+                className="edit-evaluation-save"
+              >
+                Save Changes
+              </button>
             </div>
           </div>
         </section>

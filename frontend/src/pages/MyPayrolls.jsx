@@ -1,5 +1,8 @@
 
 import "../styles/MyPayrolls.css";
+import { Link } from "react-router-dom";
+import Sidebar from "../components/Sidebar";
+import Topbar from "../components/Topbar";
 
 function MyPayrolls() {
   const payrolls = [
@@ -12,43 +15,14 @@ function MyPayrolls() {
   ];
 
   return (
-    <div className="my-payroll-layout">
-      <aside className="sidebar">
-        <div className="sidebar-brand">
-          <div className="brand-icon">P</div>
-          <h2>PeopleFlow</h2>
-        </div>
-
-        <div className="sidebar-section-title">MAIN MENU</div>
-        <nav className="sidebar-menu">
-          <a href="#" className="sidebar-link">▦ <span>Dashboard</span></a>
-          <a href="#" className="sidebar-link">♙ <span>My Profile</span></a>
-          <a href="#" className="sidebar-link">▣ <span>My Leave Requests</span></a>
-          <a href="#" className="sidebar-link active">＄ <span>My Payrolls</span></a>
-          <a href="#" className="sidebar-link">☆ <span>My Performance</span></a>
-        </nav>
-
-        <div className="sidebar-bottom">
-          <a href="#" className="sidebar-link">⚙ <span>Settings</span></a>
-          <a href="#" className="sidebar-link">↪ <span>Logout</span></a>
-        </div>
-      </aside>
+    <div className="dashboard-layout">
+      <Sidebar />
 
       <main className="my-payroll-main">
-        <header className="topbar">
-          <div>
-            <h3>My Payrolls</h3>
-            <p>View your salary and payment history</p>
-          </div>
-          <div className="topbar-profile">
-            <div className="notification-icon">♧</div>
-            <div className="profile-avatar">JA</div>
-            <div>
-              <strong>John Anderson</strong>
-              <span>Senior Developer</span>
-            </div>
-          </div>
-        </header>
+        <Topbar
+          title="My Payrolls"
+          subtitle="View your salary and payment history"
+        />
 
         <section className="my-payroll-content">
           <div className="my-payroll-heading">
@@ -56,7 +30,9 @@ function MyPayrolls() {
               <h1>My Payrolls</h1>
               <p>Review your monthly salary details and payment history.</p>
             </div>
-            <button className="my-payroll-download-btn">↓ Download Statement</button>
+            <button className="my-payroll-download-btn">
+              ↓ Download Statement
+            </button>
           </div>
 
           <div className="my-payroll-profile-card">
@@ -145,8 +121,17 @@ function MyPayrolls() {
                       <td className="my-payroll-deduction">{payroll.deductions}</td>
                       <td className="my-payroll-net">{payroll.net}</td>
                       <td>{payroll.date}</td>
-                      <td><span className="my-payroll-status">{payroll.status}</span></td>
-                      <td><button className="my-payroll-view-btn">View</button></td>
+                      <td>
+                        <span className="my-payroll-status">{payroll.status}</span>
+                      </td>
+                      <td>
+                        <Link
+                          to={`/payrolls/${payroll.id}`}
+                          className="my-payroll-view-btn"
+                        >
+                          View
+                        </Link>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -168,7 +153,10 @@ function MyPayrolls() {
             <div className="my-payroll-note-icon">i</div>
             <div>
               <strong>Need help with your payroll?</strong>
-              <p>If you have questions about your salary, bonuses, or deductions, please contact your HR department.</p>
+              <p>
+                If you have questions about your salary, bonuses, or deductions,
+                please contact your HR department.
+              </p>
             </div>
           </div>
         </section>

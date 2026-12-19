@@ -16,6 +16,9 @@ import {
 } from "recharts";
 
 import "../styles/LeaveReports.css";
+import Sidebar from "../components/Sidebar";
+import Topbar from "../components/Topbar";
+import { Link } from "react-router-dom";
 
 const leaveTypeData = [
   { type: "Annual", requests: 65 },
@@ -52,57 +55,27 @@ const requests = [
 
 function LeaveReports() {
   return (
-    <div className="leave-reports-layout">
-      <aside className="sidebar">
-        <div className="sidebar-brand">
-          <div className="brand-icon">P</div>
-          <h2>PeopleFlow</h2>
-        </div>
-
-        <div className="sidebar-menu">
-          <p className="menu-label">MAIN MENU</p>
-          <a href="#" className="menu-item">Dashboard</a>
-          <a href="#" className="menu-item">Employees</a>
-          <a href="#" className="menu-item">Departments</a>
-          <a href="#" className="menu-item active">Leave Requests</a>
-          <a href="#" className="menu-item">Payroll</a>
-          <a href="#" className="menu-item">Performance</a>
-          <a href="#" className="menu-item">Users</a>
-
-          <p className="menu-label">MANAGEMENT</p>
-          <a href="#" className="menu-item active">Reports</a>
-          <a href="#" className="menu-item">Settings</a>
-        </div>
-
-        <div className="sidebar-bottom">
-          <div className="sidebar-user">
-            <div className="user-avatar">AD</div>
-            <div>
-              <strong>Admin User</strong>
-              <span>Administrator</span>
-            </div>
-          </div>
-        </div>
-      </aside>
+    <div className="dashboard-layout">
+      <Sidebar />
 
       <main className="leave-reports-main">
-        <header className="topbar">
-          <div>
-            <h2>Leave Reports</h2>
-            <p>Leave statistics and absence analytics</p>
-          </div>
-          <div className="topbar-profile">
-            <span>Admin User</span>
-            <div className="user-avatar">AD</div>
-          </div>
-        </header>
+        <Topbar
+          title="Leave Reports"
+          subtitle="Leave statistics and absence analytics"
+        />
 
         <div className="leave-reports-content">
+          <Link to="/reports" className="report-back-button">
+            ← Back to Reports
+          </Link>
           <div className="leave-report-heading">
             <div>
               <h1>Leave Reports</h1>
-              <p>Monitor leave requests, employee absences and leave trends.</p>
+              <p>
+                Monitor leave requests, employee absences and leave trends.
+              </p>
             </div>
+
             <div className="leave-report-actions">
               <select defaultValue="2026">
                 <option value="2026">2026</option>
@@ -119,16 +92,19 @@ function LeaveReports() {
               <h2>136</h2>
               <small>Current year</small>
             </div>
+
             <div className="leave-report-stat">
               <span>Approved Requests</span>
               <h2>85</h2>
               <small className="leave-green">62.5% approval rate</small>
             </div>
+
             <div className="leave-report-stat">
               <span>Pending Requests</span>
               <h2>25</h2>
               <small className="leave-orange">Awaiting review</small>
             </div>
+
             <div className="leave-report-stat">
               <span>Average Leave Duration</span>
               <h2>4.2 Days</h2>
@@ -142,6 +118,7 @@ function LeaveReports() {
                 <h3>Leave Requests by Type</h3>
                 <p>Distribution of employee leave categories</p>
               </div>
+
               <div className="leave-report-chart">
                 <ResponsiveContainer width="100%" height={280}>
                   <BarChart data={leaveTypeData}>
@@ -149,7 +126,11 @@ function LeaveReports() {
                     <XAxis dataKey="type" />
                     <YAxis />
                     <Tooltip />
-                    <Bar dataKey="requests" fill="#2563EB" radius={[6, 6, 0, 0]} />
+                    <Bar
+                      dataKey="requests"
+                      fill="#2563EB"
+                      radius={[6, 6, 0, 0]}
+                    />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -160,6 +141,7 @@ function LeaveReports() {
                 <h3>Request Status Overview</h3>
                 <p>Approval status distribution</p>
               </div>
+
               <div className="leave-report-chart">
                 <ResponsiveContainer width="100%" height={280}>
                   <PieChart>
@@ -173,7 +155,10 @@ function LeaveReports() {
                       label
                     >
                       {leaveStatusData.map((entry, index) => (
-                        <Cell key={entry.name} fill={COLORS[index]} />
+                        <Cell
+                          key={entry.name}
+                          fill={COLORS[index]}
+                        />
                       ))}
                     </Pie>
                     <Tooltip />
@@ -188,6 +173,7 @@ function LeaveReports() {
                 <h3>Monthly Leave Request Trend</h3>
                 <p>Number of submitted requests per month</p>
               </div>
+
               <div className="leave-report-chart">
                 <ResponsiveContainer width="100%" height={280}>
                   <LineChart data={monthlyData}>
@@ -214,6 +200,7 @@ function LeaveReports() {
                 <h3>Recent Leave Requests</h3>
                 <p>Overview of recent employee leave applications</p>
               </div>
+
               <select defaultValue="all">
                 <option value="all">All Statuses</option>
                 <option value="approved">Approved</option>
@@ -235,17 +222,22 @@ function LeaveReports() {
                     <th>Status</th>
                   </tr>
                 </thead>
+
                 <tbody>
                   {requests.map((request) => (
                     <tr key={request.id}>
                       <td>{request.id}</td>
-                      <td className="leave-employee-name">{request.employee}</td>
+                      <td className="leave-employee-name">
+                        {request.employee}
+                      </td>
                       <td>{request.department}</td>
                       <td>{request.type}</td>
                       <td>{request.duration}</td>
                       <td>{request.start}</td>
                       <td>
-                        <span className={`leave-status ${request.status.toLowerCase()}`}>
+                        <span
+                          className={`leave-status ${request.status.toLowerCase()}`}
+                        >
                           {request.status}
                         </span>
                       </td>

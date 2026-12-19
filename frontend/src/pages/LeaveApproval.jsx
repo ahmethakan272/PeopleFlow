@@ -1,5 +1,8 @@
 
 import "../styles/LeaveApproval.css";
+import { Link } from "react-router-dom";
+import Sidebar from "../components/Sidebar";
+import Topbar from "../components/Topbar";
 
 function LeaveApproval() {
   const requests = [
@@ -42,51 +45,22 @@ function LeaveApproval() {
   ];
 
   return (
-    <div className="approval-layout">
-      <aside className="approval-sidebar">
-        <div className="approval-brand">PeopleFlow</div>
-
-        <div className="approval-menu">
-          <p className="approval-menu-label">MAIN MENU</p>
-          <a href="#">Dashboard</a>
-          <a href="#">Employees</a>
-          <a href="#">Departments</a>
-          <a href="#" className="active">Leave Requests</a>
-          <a href="#">Payroll</a>
-          <a href="#">Performance</a>
-          <a href="#">Users</a>
-
-          <p className="approval-menu-label">MANAGEMENT</p>
-          <a href="#">Reports</a>
-          <a href="#">Settings</a>
-        </div>
-
-        <div className="approval-sidebar-bottom">
-          <div className="approval-avatar">JD</div>
-          <div>
-            <strong>John Doe</strong>
-            <span>HR Manager</span>
-          </div>
-        </div>
-      </aside>
+    <div className="dashboard-layout">
+      <Sidebar />
 
       <main className="approval-main">
-        <header className="approval-topbar">
-          <div>
-            <span>Pages / Leave Requests /</span>
-            <strong>Leave Approval</strong>
-          </div>
-          <div className="approval-top-profile">
-            <span>John Doe</span>
-            <div className="approval-avatar">JD</div>
-          </div>
-        </header>
+        <Topbar
+          title="Leave Approval"
+          subtitle="Review and manage pending employee leave requests."
+        />
 
         <section className="approval-content">
           <div className="approval-heading">
             <div>
               <h1>Leave Approval</h1>
-              <p>Review and manage pending employee leave requests.</p>
+              <p>
+                Review and manage pending employee leave requests.
+              </p>
             </div>
           </div>
 
@@ -96,11 +70,13 @@ function LeaveApproval() {
               <strong>12</strong>
               <small>Awaiting your review</small>
             </div>
+
             <div className="approval-stat-card">
               <span>Approved This Month</span>
               <strong>28</strong>
               <small>Successfully approved</small>
             </div>
+
             <div className="approval-stat-card">
               <span>Rejected This Month</span>
               <strong>4</strong>
@@ -118,7 +94,11 @@ function LeaveApproval() {
             </div>
 
             <div className="approval-filters">
-              <input type="text" placeholder="Search employee..." />
+              <input
+                type="text"
+                placeholder="Search employee..."
+              />
+
               <select defaultValue="all">
                 <option value="all">All Departments</option>
                 <option>Engineering</option>
@@ -126,6 +106,7 @@ function LeaveApproval() {
                 <option>Finance</option>
                 <option>Sales</option>
               </select>
+
               <select defaultValue="all">
                 <option value="all">All Leave Types</option>
                 <option>Annual Leave</option>
@@ -146,29 +127,53 @@ function LeaveApproval() {
                     <th>ACTIONS</th>
                   </tr>
                 </thead>
+
                 <tbody>
                   {requests.map((request) => (
                     <tr key={request.id}>
                       <td>
                         <div className="approval-employee">
                           <div className="approval-employee-avatar">
-                            {request.employee.split(" ").map((n) => n[0]).join("")}
+                            {request.employee
+                              .split(" ")
+                              .map((n) => n[0])
+                              .join("")}
                           </div>
+
                           <div>
                             <strong>{request.employee}</strong>
                             <span>{request.department}</span>
                           </div>
                         </div>
                       </td>
+
                       <td>{request.type}</td>
                       <td>{request.dates}</td>
                       <td>{request.duration}</td>
                       <td>{request.submitted}</td>
+
                       <td>
                         <div className="approval-actions">
-                          <button className="approval-view">View</button>
-                          <button className="approval-reject">Reject</button>
-                          <button className="approval-approve">Approve</button>
+                          <Link
+                            to={`/leaves/${request.id}`}
+                            className="approval-view"
+                          >
+                            View
+                          </Link>
+
+                          <button
+                            type="button"
+                            className="approval-reject"
+                          >
+                            Reject
+                          </button>
+
+                          <button
+                            type="button"
+                            className="approval-approve"
+                          >
+                            Approve
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -179,6 +184,7 @@ function LeaveApproval() {
 
             <div className="approval-pagination">
               <span>Showing 1–4 of 12 requests</span>
+
               <div>
                 <button disabled>Previous</button>
                 <button className="approval-page-active">1</button>

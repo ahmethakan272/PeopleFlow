@@ -132,51 +132,6 @@
   min-width: 0;
 }
 
-.topbar {
-  height: 95px;
-  background: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 35px;
-  border-bottom: 1px solid #e2e8f0;
-}
-
-.topbar h2 {
-  font-size: 21px;
-  color: #102a56;
-  margin-bottom: 6px;
-}
-
-.topbar p {
-  color: #64748b;
-  font-size: 13px;
-}
-
-.topbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 25px;
-}
-
-.notification-button {
-  width: 38px;
-  height: 38px;
-  border: 1px solid #e2e8f0;
-  background: #ffffff;
-  border-radius: 9px;
-  cursor: pointer;
-  font-size: 18px;
-  color: #475569;
-}
-
-.topbar-profile {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 13px;
-  font-weight: 600;
-}
 
 .dashboard-content {
   padding: 32px 35px;
@@ -487,15 +442,7 @@
     display: none;
   }
 
-  .topbar {
-    padding: 15px 20px;
-    height: auto;
-  }
-
-  .topbar-profile span {
-    display: none;
-  }
-
+  
   .dashboard-content {
     padding: 20px;
   }

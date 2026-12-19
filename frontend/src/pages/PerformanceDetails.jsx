@@ -1,5 +1,8 @@
 
 import "../styles/PerformanceDetails.css";
+import { Link } from "react-router-dom";
+import Sidebar from "../components/Sidebar";
+import Topbar from "../components/Topbar";
 
 function PerformanceDetails() {
   const criteria = [
@@ -11,43 +14,18 @@ function PerformanceDetails() {
   ];
 
   return (
-    <div className="performance-details-layout">
-      <aside className="performance-details-sidebar">
-        <div className="performance-details-brand">PeopleFlow</div>
-        <div className="performance-details-menu">
-          <p>MAIN MENU</p>
-          <a href="#">Dashboard</a>
-          <a href="#">Employees</a>
-          <a href="#">Departments</a>
-          <a href="#">Leave Management</a>
-          <a href="#">Payroll</a>
-          <a className="active" href="#">Performance</a>
-          <a href="#">Reports</a>
-        </div>
-        <div className="performance-details-sidebar-bottom">
-          <a href="#">Settings</a>
-          <a href="#">Logout</a>
-        </div>
-      </aside>
+    <div className="dashboard-layout">
+      <Sidebar />
 
       <main className="performance-details-main">
-        <header className="performance-details-topbar">
-          <div>
-            <h2>Performance Details</h2>
-            <p>Review employee evaluation results and feedback</p>
-          </div>
-          <div className="performance-details-user">
-            <div className="performance-details-avatar">AD</div>
-            <div>
-              <strong>Admin User</strong>
-              <span>Administrator</span>
-            </div>
-          </div>
-        </header>
+        <Topbar
+          title="Performance Details"
+          subtitle="Review employee evaluation results and feedback"
+        />
 
         <section className="performance-details-content">
           <div className="performance-details-breadcrumb">
-            <span>Performance</span> / Evaluation Details
+            <Link to="/performance">Performance</Link> / Evaluation Details
           </div>
 
           <div className="performance-details-heading">
@@ -149,8 +127,17 @@ function PerformanceDetails() {
           </div>
 
           <div className="performance-details-actions">
-            <button className="performance-details-back">Back to Performance</button>
-            <button className="performance-details-print" onClick={() => window.print()}>
+            <Link
+              to="/performance"
+              className="performance-details-back"
+            >
+              Back to Performance
+            </Link>
+
+            <button
+              className="performance-details-print"
+              onClick={() => window.print()}
+            >
               Print Evaluation
             </button>
           </div>

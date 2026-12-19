@@ -1,55 +1,23 @@
 
 import "../styles/EditPayroll.css";
+import { Link } from "react-router-dom";
+import Sidebar from "../components/Sidebar";
+import Topbar from "../components/Topbar";
 
 function EditPayroll() {
   return (
-    <div className="edit-payroll-layout">
-      <aside className="sidebar">
-        <div className="sidebar-brand">
-          <h2>PeopleFlow</h2>
-          <span>HR Management</span>
-        </div>
-
-        <nav className="sidebar-menu">
-          <p className="sidebar-label">MAIN MENU</p>
-          <a href="#">Dashboard</a>
-          <a href="#">Employees</a>
-          <a href="#">Departments</a>
-          <a href="#">Leave Requests</a>
-          <a className="active" href="#">Payroll</a>
-          <a href="#">Performance</a>
-          <p className="sidebar-label">MANAGEMENT</p>
-          <a href="#">Users</a>
-          <a href="#">Reports</a>
-          <a href="#">Settings</a>
-        </nav>
-
-        <div className="sidebar-bottom">
-          <div className="sidebar-user">
-            <div className="user-avatar">JD</div>
-            <div>
-              <strong>John Doe</strong>
-              <span>Administrator</span>
-            </div>
-          </div>
-        </div>
-      </aside>
+    <div className="dashboard-layout">
+      <Sidebar />
 
       <main className="edit-payroll-main">
-        <header className="topbar">
-          <div>
-            <h2>Edit Payroll</h2>
-            <p>Update employee payroll information</p>
-          </div>
-          <div className="topbar-profile">
-            <span>John Doe</span>
-            <div className="user-avatar">JD</div>
-          </div>
-        </header>
+        <Topbar
+          title="Edit Payroll"
+          subtitle="Update employee payroll information"
+        />
 
         <div className="edit-payroll-content">
           <div className="edit-payroll-breadcrumb">
-            <span>Payroll</span>
+            <Link to="/payrolls">Payroll</Link>
             <span>/</span>
             <span>Payroll Details</span>
             <span>/</span>
@@ -61,7 +29,9 @@ function EditPayroll() {
               <h1>Edit Payroll Record</h1>
               <p>Update the salary and payment details below.</p>
             </div>
-            <span className="edit-payroll-id">Payroll ID: PAY-2026-001</span>
+            <span className="edit-payroll-id">
+              Payroll ID: PAY-2026-001
+            </span>
           </div>
 
           <div className="edit-payroll-status">
@@ -104,7 +74,10 @@ function EditPayroll() {
 
                 <div className="edit-payroll-field">
                   <label>Position</label>
-                  <input type="text" defaultValue="Senior Software Engineer" />
+                  <input
+                    type="text"
+                    defaultValue="Senior Software Engineer"
+                  />
                 </div>
               </div>
             </section>
@@ -217,7 +190,10 @@ function EditPayroll() {
 
                 <div className="edit-payroll-field">
                   <label>Transaction Reference</label>
-                  <input type="text" defaultValue="TRX-2026-001245" />
+                  <input
+                    type="text"
+                    defaultValue="TRX-2026-001245"
+                  />
                 </div>
               </div>
             </section>
@@ -238,10 +214,17 @@ function EditPayroll() {
             </section>
 
             <div className="edit-payroll-actions">
-              <button type="button" className="edit-payroll-cancel">
+              <Link
+                to="/payrolls/1"
+                className="edit-payroll-cancel"
+              >
                 Cancel
-              </button>
-              <button type="submit" className="edit-payroll-save">
+              </Link>
+
+              <button
+                type="submit"
+                className="edit-payroll-save"
+              >
                 Save Changes
               </button>
             </div>

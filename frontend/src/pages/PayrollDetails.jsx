@@ -1,51 +1,23 @@
 
 import "../styles/PayrollDetails.css";
+import { Link } from "react-router-dom";
+import Sidebar from "../components/Sidebar";
+import Topbar from "../components/Topbar";
 
 function PayrollDetails() {
   return (
-    <div className="payroll-details-layout">
-      <aside className="sidebar">
-        <div className="sidebar-brand">
-          <div className="brand-icon">P</div>
-          <h2>PeopleFlow</h2>
-        </div>
-
-        <div className="sidebar-section-title">MAIN MENU</div>
-        <nav className="sidebar-menu">
-          <a href="#" className="sidebar-link">▦ <span>Dashboard</span></a>
-          <a href="#" className="sidebar-link">♙ <span>Employees</span></a>
-          <a href="#" className="sidebar-link">▤ <span>Departments</span></a>
-          <a href="#" className="sidebar-link">▣ <span>Leave Requests</span></a>
-          <a href="#" className="sidebar-link active">＄ <span>Payroll</span></a>
-          <a href="#" className="sidebar-link">☆ <span>Performance</span></a>
-          <a href="#" className="sidebar-link">▥ <span>Reports</span></a>
-        </nav>
-
-        <div className="sidebar-bottom">
-          <a href="#" className="sidebar-link">⚙ <span>Settings</span></a>
-          <a href="#" className="sidebar-link">↪ <span>Logout</span></a>
-        </div>
-      </aside>
+    <div className="dashboard-layout">
+      <Sidebar />
 
       <main className="payroll-details-main">
-        <header className="topbar">
-          <div>
-            <h3>Payroll Management</h3>
-            <p>Payroll Details</p>
-          </div>
-          <div className="topbar-profile">
-            <div className="notification-icon">♧</div>
-            <div className="profile-avatar">AD</div>
-            <div>
-              <strong>Admin User</strong>
-              <span>Administrator</span>
-            </div>
-          </div>
-        </header>
+        <Topbar
+          title="Payroll Management"
+          subtitle="Payroll Details"
+        />
 
         <section className="payroll-details-content">
           <div className="payroll-details-breadcrumb">
-            <span>Payroll</span>
+            <Link to="/payrolls">Payroll</Link>
             <span>/</span>
             <strong>Payroll Details</strong>
           </div>
@@ -56,8 +28,15 @@ function PayrollDetails() {
               <p>Review complete salary and payment information.</p>
             </div>
             <div className="payroll-details-actions">
-              <button className="payroll-details-secondary-btn">↓ Download Payslip</button>
-              <button className="payroll-details-primary-btn">Edit Payroll</button>
+              <button className="payroll-details-secondary-btn">
+                ↓ Download Payslip
+              </button>
+              <Link
+                to="/payrolls/1/edit"
+                className="payroll-details-primary-btn"
+              >
+                Edit Payroll
+              </Link>
             </div>
           </div>
 
@@ -186,7 +165,9 @@ function PayrollDetails() {
               <span>NET PAYMENT</span>
               <h2>$4,400.00</h2>
               <p>This amount was successfully paid to the employee.</p>
-              <button className="payroll-details-receipt-btn">↓ Download Receipt</button>
+              <button className="payroll-details-receipt-btn">
+                ↓ Download Receipt
+              </button>
             </div>
           </div>
         </section>

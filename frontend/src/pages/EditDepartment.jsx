@@ -1,55 +1,23 @@
 
 import "../styles/EditDepartment.css";
+import { Link } from "react-router-dom";
+import Sidebar from "../components/Sidebar";
+import Topbar from "../components/Topbar";
 
 function EditDepartment() {
   return (
-    <div className="edit-department-layout">
-      <aside className="sidebar">
-        <div className="sidebar-brand">
-          <h2>PeopleFlow</h2>
-        </div>
-
-        <nav className="sidebar-menu">
-          <p className="menu-label">MAIN MENU</p>
-          <a href="#">Dashboard</a>
-          <a href="#">Employees</a>
-          <a href="#" className="active">Departments</a>
-          <a href="#">Leave Management</a>
-          <a href="#">Payroll</a>
-          <a href="#">Performance</a>
-
-          <p className="menu-label">MANAGEMENT</p>
-          <a href="#">Users</a>
-          <a href="#">Reports</a>
-          <a href="#">Settings</a>
-        </nav>
-
-        <div className="sidebar-bottom">
-          <div className="sidebar-user">
-            <div className="user-avatar">JD</div>
-            <div>
-              <strong>John Doe</strong>
-              <span>Administrator</span>
-            </div>
-          </div>
-        </div>
-      </aside>
+    <div className="dashboard-layout">
+      <Sidebar />
 
       <main className="edit-department-main">
-        <header className="topbar">
-          <div>
-            <h3>Edit Department</h3>
-            <p>Update department information</p>
-          </div>
-          <div className="topbar-profile">
-            <span>John Doe</span>
-            <div className="user-avatar">JD</div>
-          </div>
-        </header>
+        <Topbar
+          title="Edit Department"
+          subtitle="Update department information"
+        />
 
         <div className="edit-department-content">
           <div className="department-breadcrumb">
-            <span>Departments</span>
+            <Link to="/departments">Departments</Link>
             <span>/</span>
             <span>Engineering</span>
             <span>/</span>
@@ -73,12 +41,18 @@ function EditDepartment() {
               <div className="edit-department-grid">
                 <div className="edit-department-field">
                   <label>Department Name *</label>
-                  <input type="text" defaultValue="Engineering" />
+                  <input
+                    type="text"
+                    defaultValue="Engineering"
+                  />
                 </div>
 
                 <div className="edit-department-field">
                   <label>Department Code *</label>
-                  <input type="text" defaultValue="ENG" />
+                  <input
+                    type="text"
+                    defaultValue="ENG"
+                  />
                 </div>
 
                 <div className="edit-department-field">
@@ -100,12 +74,18 @@ function EditDepartment() {
 
                 <div className="edit-department-field">
                   <label>Annual Budget ($)</label>
-                  <input type="number" defaultValue="650000" />
+                  <input
+                    type="number"
+                    defaultValue="650000"
+                  />
                 </div>
 
                 <div className="edit-department-field">
                   <label>Established Date</label>
-                  <input type="date" defaultValue="2020-01-15" />
+                  <input
+                    type="date"
+                    defaultValue="2020-01-15"
+                  />
                 </div>
 
                 <div className="edit-department-field full-width">
@@ -119,10 +99,17 @@ function EditDepartment() {
             </section>
 
             <div className="edit-department-actions">
-              <button type="button" className="edit-cancel-button">
+              <Link
+                to="/departments/1"
+                className="edit-cancel-button"
+              >
                 Cancel
-              </button>
-              <button type="submit" className="edit-save-button">
+              </Link>
+
+              <button
+                type="submit"
+                className="edit-save-button"
+              >
                 Save Changes
               </button>
             </div>

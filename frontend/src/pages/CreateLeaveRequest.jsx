@@ -1,51 +1,19 @@
 
 import "../styles/CreateLeaveRequest.css";
+import { Link } from "react-router-dom";
+import Sidebar from "../components/Sidebar";
+import Topbar from "../components/Topbar";
 
 function CreateLeaveRequest() {
   return (
-    <div className="create-leave-layout">
-      <aside className="sidebar">
-        <div className="sidebar-brand">
-          <h2>PeopleFlow</h2>
-        </div>
-
-        <nav className="sidebar-menu">
-          <p className="menu-label">MAIN MENU</p>
-          <a href="#">Dashboard</a>
-          <a href="#">Employees</a>
-          <a href="#">Departments</a>
-          <a href="#" className="active">Leave Management</a>
-          <a href="#">Payroll</a>
-          <a href="#">Performance</a>
-
-          <p className="menu-label">MANAGEMENT</p>
-          <a href="#">Users</a>
-          <a href="#">Reports</a>
-          <a href="#">Settings</a>
-        </nav>
-
-        <div className="sidebar-bottom">
-          <div className="sidebar-user">
-            <div className="user-avatar">JD</div>
-            <div>
-              <strong>John Doe</strong>
-              <span>Administrator</span>
-            </div>
-          </div>
-        </div>
-      </aside>
+    <div className="dashboard-layout">
+      <Sidebar />
 
       <main className="create-leave-main">
-        <header className="topbar">
-          <div>
-            <h3>Create Leave Request</h3>
-            <p>Submit a new employee leave application</p>
-          </div>
-          <div className="topbar-profile">
-            <span>John Doe</span>
-            <div className="user-avatar">JD</div>
-          </div>
-        </header>
+        <Topbar
+          title="Create Leave Request"
+          subtitle="Submit a new employee leave application"
+        />
 
         <div className="create-leave-content">
           <div className="create-leave-breadcrumb">
@@ -56,7 +24,9 @@ function CreateLeaveRequest() {
 
           <div className="create-leave-heading">
             <h1>New Leave Request</h1>
-            <p>Fill in the details below to submit a leave application.</p>
+            <p>
+              Fill in the details below to submit a leave application.
+            </p>
           </div>
 
           <form className="create-leave-form">
@@ -82,7 +52,9 @@ function CreateLeaveRequest() {
             <section className="create-leave-section">
               <div className="create-leave-section-heading">
                 <h2>Leave Details</h2>
-                <p>Provide the type, dates, and reason for your leave.</p>
+                <p>
+                  Provide the type, dates, and reason for your leave.
+                </p>
               </div>
 
               <div className="create-leave-grid">
@@ -145,10 +117,17 @@ function CreateLeaveRequest() {
             </div>
 
             <div className="create-leave-actions">
-              <button type="button" className="create-leave-cancel">
+              <Link
+                to="/leaves"
+                className="create-leave-cancel"
+              >
                 Cancel
-              </button>
-              <button type="submit" className="create-leave-submit">
+              </Link>
+
+              <button
+                type="submit"
+                className="create-leave-submit"
+              >
                 Submit Request
               </button>
             </div>

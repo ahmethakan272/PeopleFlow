@@ -1,7 +1,10 @@
 
+import { useNavigate } from "react-router-dom";
 import "../styles/NotFound.css";
 
 function NotFound() {
+  const navigate = useNavigate();
+
   return (
     <div className="notfound-page">
       <div className="notfound-card">
@@ -19,14 +22,14 @@ function NotFound() {
         <div className="notfound-actions">
           <button
             className="notfound-home-btn"
-            onClick={() => (window.location.href = "/")}
+            onClick={() => navigate("/")}
           >
             Back to Home
           </button>
 
           <button
             className="notfound-back-btn"
-            onClick={() => window.history.back()}
+            onClick={() => navigate(-1)}
           >
             Go Back
           </button>

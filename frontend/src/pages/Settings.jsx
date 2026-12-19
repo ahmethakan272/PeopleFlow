@@ -1,44 +1,18 @@
 
 import "../styles/Settings.css";
+import Sidebar from "../components/Sidebar";
+import Topbar from "../components/Topbar";
 
 function Settings() {
   return (
-    <div className="settings-layout">
-      <aside className="sidebar">
-        <div className="sidebar-brand">
-          <div className="brand-icon">P</div>
-          <span>PeopleFlow</span>
-        </div>
-
-        <div className="sidebar-section-title">MAIN MENU</div>
-        <nav className="sidebar-menu">
-          <a href="#" className="sidebar-link">▦ Dashboard</a>
-          <a href="#" className="sidebar-link">♙ Employees</a>
-          <a href="#" className="sidebar-link">▤ Departments</a>
-          <a href="#" className="sidebar-link">◷ Leave Management</a>
-          <a href="#" className="sidebar-link">＄ Payroll</a>
-          <a href="#" className="sidebar-link">☆ Performance</a>
-          <a href="#" className="sidebar-link">♧ User Management</a>
-          <a href="#" className="sidebar-link">▥ Reports</a>
-        </nav>
-
-        <div className="sidebar-bottom">
-          <a href="#" className="sidebar-link active">⚙ Settings</a>
-          <a href="#" className="sidebar-link">↪ Logout</a>
-        </div>
-      </aside>
+    <div className="dashboard-layout">
+      <Sidebar />
 
       <main className="settings-main">
-        <header className="topbar">
-          <div>
-            <h2>Settings</h2>
-            <p>Manage your organization information</p>
-          </div>
-          <div className="topbar-profile">
-            <div className="profile-avatar">AD</div>
-            <span>Admin User</span>
-          </div>
-        </header>
+        <Topbar
+          title="Settings"
+          subtitle="Manage your organization information"
+        />
 
         <div className="settings-content">
           <div className="settings-breadcrumb">Settings</div>
@@ -59,17 +33,26 @@ function Settings() {
             <div className="settings-form-grid">
               <div className="settings-field">
                 <label>Organization Name</label>
-                <input type="text" defaultValue="PeopleFlow Corporation" />
+                <input
+                  type="text"
+                  defaultValue="PeopleFlow Corporation"
+                />
               </div>
 
               <div className="settings-field">
                 <label>Contact Email</label>
-                <input type="email" defaultValue="info@peopleflow.com" />
+                <input
+                  type="email"
+                  defaultValue="info@peopleflow.com"
+                />
               </div>
 
               <div className="settings-field">
                 <label>Phone Number</label>
-                <input type="tel" defaultValue="+1 555 123 4567" />
+                <input
+                  type="tel"
+                  defaultValue="+1 555 123 4567"
+                />
               </div>
 
               <div className="settings-field">
@@ -85,9 +68,15 @@ function Settings() {
               <div className="settings-field">
                 <label>Time Zone</label>
                 <select defaultValue="Europe/Istanbul">
-                  <option value="Europe/Istanbul">Europe/Istanbul (UTC+3)</option>
-                  <option value="Europe/London">Europe/London</option>
-                  <option value="America/New_York">America/New_York</option>
+                  <option value="Europe/Istanbul">
+                    Europe/Istanbul (UTC+3)
+                  </option>
+                  <option value="Europe/London">
+                    Europe/London
+                  </option>
+                  <option value="America/New_York">
+                    America/New_York
+                  </option>
                 </select>
               </div>
 
@@ -102,7 +91,11 @@ function Settings() {
             </div>
 
             <div className="settings-actions">
-              <button onClick={() => alert("Settings saved in this preview.")}>
+              <button
+                onClick={() =>
+                  alert("Settings saved in this preview.")
+                }
+              >
                 Save Changes
               </button>
             </div>

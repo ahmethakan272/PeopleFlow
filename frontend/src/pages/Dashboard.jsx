@@ -17,6 +17,12 @@ import {
 
 import "../styles/Dashboard.css";
 
+import Topbar from "../components/Topbar";
+
+import Sidebar from "../components/Sidebar";
+
+import { Link } from "react-router-dom";
+
 const employeeData = [
   { department: "Engineering", employees: 65 },
   { department: "HR", employees: 28 },
@@ -47,53 +53,14 @@ const leaveColors = ["#2563EB", "#10B981", "#F59E0B", "#94A3B8"];
 function Dashboard() {
   return (
     <div className="dashboard-layout">
-      <aside className="sidebar">
-        <div className="sidebar-brand">
-          <div className="sidebar-logo">P</div>
-          <span>PeopleFlow</span>
-        </div>
 
-        <div className="sidebar-menu">
-          <p className="menu-title">MAIN MENU</p>
-          <a href="#" className="menu-item active"><span>▦</span> Dashboard</a>
-          <a href="#" className="menu-item"><span>♙</span> Employees</a>
-          <a href="#" className="menu-item"><span>▤</span> Departments</a>
-          <a href="#" className="menu-item"><span>▧</span> Leave Requests</a>
-          <a href="#" className="menu-item"><span>＄</span> Payroll</a>
-          <a href="#" className="menu-item"><span>★</span> Performance</a>
-
-          <p className="menu-title management-title">MANAGEMENT</p>
-          <a href="#" className="menu-item"><span>♧</span> User Management</a>
-          <a href="#" className="menu-item"><span>▥</span> Reports</a>
-          <a href="#" className="menu-item"><span>⚙</span> Settings</a>
-        </div>
-
-        <div className="sidebar-bottom">
-          <div className="sidebar-user">
-            <div className="user-avatar">A</div>
-            <div>
-              <h4>Admin User</h4>
-              <p>Administrator</p>
-            </div>
-          </div>
-        </div>
-      </aside>
+      <Sidebar />
 
       <main className="dashboard-main">
-        <header className="topbar">
-          <div>
-            <h2>Dashboard</h2>
-            <p>Welcome back! Here's what's happening today.</p>
-          </div>
-
-          <div className="topbar-actions">
-            <button className="notification-button">♧</button>
-            <div className="topbar-profile">
-              <div className="user-avatar">A</div>
-              <span>Admin User</span>
-            </div>
-          </div>
-        </header>
+        <Topbar
+          title="Dashboard"
+          subtitle="Welcome back! Here's what's happening today."
+        />
 
         <section className="dashboard-content">
           <div className="welcome-banner">
@@ -138,10 +105,7 @@ function Dashboard() {
           </div>
 
           {/* CHARTS */}
-<p style={{ color: "red", fontSize: "20px" }}>
-  GRAFİK TESTİ
-</p>
-
+          
           <div className="charts-grid">
             <div className="dashboard-panel chart-panel">
               <div className="panel-header">
@@ -226,7 +190,7 @@ function Dashboard() {
             <div className="dashboard-panel">
               <div className="panel-header">
                 <h3>Recent Leave Requests</h3>
-                <a href="#">View All</a>
+                <Link to="/leaves">View All</Link>
               </div>
 
               <div className="table-wrapper">

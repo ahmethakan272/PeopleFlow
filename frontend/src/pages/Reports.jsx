@@ -15,7 +15,11 @@ import {
   Legend,
 } from "recharts";
 
+import { Link } from "react-router-dom";
+
 import "../styles/Reports.css";
+import Sidebar from "../components/Sidebar";
+import Topbar from "../components/Topbar";
 
 const departmentData = [
   { department: "Engineering", employees: 65 },
@@ -45,51 +49,14 @@ const COLORS = ["#10B981", "#F59E0B", "#EF4444"];
 
 function Reports() {
   return (
-    <div className="reports-layout">
-      <aside className="sidebar">
-        <div className="sidebar-brand">
-          <div className="brand-icon">P</div>
-          <h2>PeopleFlow</h2>
-        </div>
-
-        <div className="sidebar-menu">
-          <p className="menu-label">MAIN MENU</p>
-          <a href="#" className="menu-item">Dashboard</a>
-          <a href="#" className="menu-item">Employees</a>
-          <a href="#" className="menu-item">Departments</a>
-          <a href="#" className="menu-item">Leave Requests</a>
-          <a href="#" className="menu-item">Payroll</a>
-          <a href="#" className="menu-item">Performance</a>
-          <a href="#" className="menu-item">Users</a>
-
-          <p className="menu-label">MANAGEMENT</p>
-          <a href="#" className="menu-item active">Reports</a>
-          <a href="#" className="menu-item">Settings</a>
-        </div>
-
-        <div className="sidebar-bottom">
-          <div className="sidebar-user">
-            <div className="user-avatar">AD</div>
-            <div>
-              <strong>Admin User</strong>
-              <span>Administrator</span>
-            </div>
-          </div>
-        </div>
-      </aside>
+    <div className="dashboard-layout">
+      <Sidebar />
 
       <main className="reports-main">
-        <header className="topbar">
-          <div>
-            <h2>Reports Dashboard</h2>
-            <p>Analyze and monitor your organization</p>
-          </div>
-
-          <div className="topbar-profile">
-            <span>Admin User</span>
-            <div className="user-avatar">AD</div>
-          </div>
-        </header>
+        <Topbar
+          title="Reports Dashboard"
+          subtitle="Analyze and monitor your organization"
+        />
 
         <div className="reports-content">
           <div className="reports-heading">
@@ -104,6 +71,7 @@ function Reports() {
                 <option value="2025">2025</option>
                 <option value="2024">2024</option>
               </select>
+
               <button className="export-button">Export Report</button>
             </div>
           </div>
@@ -268,6 +236,33 @@ function Reports() {
               <div className="performance-note">
                 Performance results are based on the latest completed evaluations.
               </div>
+            </div>
+          </section>
+
+          <section className="report-page-links">
+            <div className="panel-heading">
+              <div>
+                <h3>Detailed Reports</h3>
+                <p>View detailed reports for each HR module.</p>
+              </div>
+            </div>
+
+            <div className="report-page-links-grid">
+              <Link to="/reports/employees" className="report-page-link">
+                Employee Reports →
+              </Link>
+
+              <Link to="/reports/leaves" className="report-page-link">
+                Leave Reports →
+              </Link>
+
+              <Link to="/reports/payrolls" className="report-page-link">
+                Payroll Reports →
+              </Link>
+
+              <Link to="/reports/performance" className="report-page-link">
+                Performance Reports →
+              </Link>
             </div>
           </section>
         </div>

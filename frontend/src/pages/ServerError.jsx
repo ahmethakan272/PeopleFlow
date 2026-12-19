@@ -1,7 +1,10 @@
 
+import { useNavigate } from "react-router-dom";
 import "../styles/ServerError.css";
 
 function ServerError() {
+  const navigate = useNavigate();
+
   return (
     <div className="server-error-page">
       <div className="server-error-card">
@@ -27,7 +30,7 @@ function ServerError() {
 
           <button
             className="server-error-home-btn"
-            onClick={() => (window.location.href = "/")}
+            onClick={() => navigate("/")}
           >
             Back to Home
           </button>

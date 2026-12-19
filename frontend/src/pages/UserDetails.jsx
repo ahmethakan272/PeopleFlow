@@ -1,32 +1,19 @@
 
+import { Link } from "react-router-dom";
 import "../styles/UserDetails.css";
+import Sidebar from "../components/Sidebar";
+import Topbar from "../components/Topbar";
 
 function UserDetails() {
   return (
-    <div className="user-details-layout">
-      <aside className="sidebar">
-        <div className="sidebar-brand">PeopleFlow</div>
-        <nav className="sidebar-menu">
-          <a href="#">Dashboard</a>
-          <a href="#">Employees</a>
-          <a href="#">Departments</a>
-          <a href="#">Leave Management</a>
-          <a href="#">Payroll</a>
-          <a href="#">Performance</a>
-          <a className="active" href="#">User Management</a>
-          <a href="#">Reports</a>
-        </nav>
-        <div className="sidebar-bottom">
-          <a href="#">Settings</a>
-          <a href="#">Logout</a>
-        </div>
-      </aside>
+    <div className="dashboard-layout">
+      <Sidebar />
 
       <main className="user-details-main">
-        <header className="user-details-topbar">
-          <span>Administration / Users / User Details</span>
-          <div>Admin User</div>
-        </header>
+        <Topbar
+          title="User Details"
+          subtitle="Administration / Users / User Details"
+        />
 
         <section className="user-details-content">
           <div className="user-details-heading">
@@ -34,7 +21,9 @@ function UserDetails() {
               <h1>User Details</h1>
               <p>View account information and access permissions.</p>
             </div>
-            <button className="user-edit-button">Edit User</button>
+            <Link to="/users/1/edit" className="user-edit-button">
+              Edit User
+            </Link>
           </div>
 
           <div className="user-profile-card">
@@ -148,8 +137,12 @@ function UserDetails() {
           </div>
 
           <div className="user-details-actions">
-            <button className="back-users-button">Back to Users</button>
-            <button className="deactivate-user-button">Deactivate Account</button>
+            <Link to="/users" className="back-users-button">
+              Back to Users
+            </Link>
+            <button className="deactivate-user-button">
+              Deactivate Account
+            </button>
           </div>
         </section>
       </main>
