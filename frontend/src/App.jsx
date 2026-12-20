@@ -1,56 +1,75 @@
 
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
-// Sayfalar
-import AddDepartment from "./pages/AddDepartment";
-import AddEmployee from "./pages/AddEmployee";
-import CreateEvaluation from "./pages/CreateEvaluation";
-import CreateLeaveRequest from "./pages/CreateLeaveRequest";
-import CreatePayroll from "./pages/CreatePayroll";
-import CreateUser from "./pages/CreateUser";
-import Dashboard from "./pages/Dashboard";
-import DepartmentDetails from "./pages/DepartmentDetails";
-import Departments from "./pages/Departments";
-import EditDepartment from "./pages/EditDepartment";
-import EditEmployee from "./pages/EditEmployee";
-import EditEvaluation from "./pages/EditEvaluation";
-import EditPayroll from "./pages/EditPayroll";
-import EditUser from "./pages/EditUser";
-import EmployeeDetails from "./pages/EmployeeDetails";
-import EmployeeReports from "./pages/EmployeeReports";
-import Employees from "./pages/Employees";
-import Forbidden from "./pages/Forbidden";
-import LeaveApproval from "./pages/LeaveApproval";
-import LeaveReports from "./pages/LeaveReports";
-import LeaveRequestDetails from "./pages/LeaveRequestDetails";
-import LeaveRequests from "./pages/LeaveRequests";
-import Login from "./pages/Login";
-import MyPayrolls from "./pages/MyPayrolls";
-import MyPerformance from "./pages/MyPerformance";
-import MyLeaveRequests from "./pages/MyLeaveRequests";
-import NotFound from "./pages/NotFound";
-import PayrollDetails from "./pages/PayrollDetails";
-import PayrollReports from "./pages/PayrollReports";
-import Payrolls from "./pages/Payrolls";
-import Performance from "./pages/Performance";
-import PerformanceDetails from "./pages/PerformanceDetails";
-import PerformanceReports from "./pages/PerformanceReports";
-import Profile from "./pages/Profile";
-import Reports from "./pages/Reports";
-import ServerError from "./pages/ServerError";
-import Settings from "./pages/Settings";
-import UserDetails from "./pages/UserDetails";
-import Users from "./pages/Users";
+// Auth
+import Login from "./pages/auth/Login";
+
+// Dashboard
+import Dashboard from "./pages/dashboard/Dashboard";
+
+// Employees
+import AddEmployee from "./pages/employees/AddEmployee";
+import EditEmployee from "./pages/employees/EditEmployee";
+import EmployeeDetails from "./pages/employees/EmployeeDetails";
+import Employees from "./pages/employees/Employees";
+
+// Departments
+import AddDepartment from "./pages/departments/AddDepartment";
+import DepartmentDetails from "./pages/departments/DepartmentDetails";
+import Departments from "./pages/departments/Departments";
+import EditDepartment from "./pages/departments/EditDepartment";
+
+// Leaves
+import CreateLeaveRequest from "./pages/leaves/CreateLeaveRequest";
+import LeaveApproval from "./pages/leaves/LeaveApproval";
+import LeaveRequestDetails from "./pages/leaves/LeaveRequestDetails";
+import LeaveRequests from "./pages/leaves/LeaveRequests";
+import MyLeaveRequests from "./pages/leaves/MyLeaveRequests";
+
+// Payrolls
+import CreatePayroll from "./pages/payrolls/CreatePayroll";
+import EditPayroll from "./pages/payrolls/EditPayroll";
+import MyPayrolls from "./pages/payrolls/MyPayrolls";
+import PayrollDetails from "./pages/payrolls/PayrollDetails";
+import Payrolls from "./pages/payrolls/Payrolls";
+
+// Performances
+import CreateEvaluation from "./pages/performances/CreateEvaluation";
+import EditEvaluation from "./pages/performances/EditEvaluation";
+import MyPerformance from "./pages/performances/MyPerformance";
+import Performance from "./pages/performances/Performance";
+import PerformanceDetails from "./pages/performances/PerformanceDetails";
+
+// Users
+import CreateUser from "./pages/users/CreateUser";
+import EditUser from "./pages/users/EditUser";
+import UserDetails from "./pages/users/UserDetails";
+import Users from "./pages/users/Users";
+
+// Reports
+import EmployeeReports from "./pages/reports/EmployeeReports";
+import LeaveReports from "./pages/reports/LeaveReports";
+import PayrollReports from "./pages/reports/PayrollReports";
+import PerformanceReports from "./pages/reports/PerformanceReports";
+import Reports from "./pages/reports/Reports";
+
+// Profile and Settings
+import Profile from "./pages/profile/Profile";
+import Settings from "./pages/settings/Settings";
+
+// Errors
+import Forbidden from "./pages/errors/Forbidden";
+import NotFound from "./pages/errors/NotFound";
+import ServerError from "./pages/errors/ServerError";
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
         {/* Genel */}
-        <Route path="/" element={<Login />} /> 
+        <Route path="/" element={<Login />} />
         <Route path="/login" element={<Login />} />
         <Route path="/dashboard" element={<Dashboard />} />
-        {/* Profil: Employee kişisel/iş bilgileri ve User hesap bilgileri */}
         <Route path="/profile" element={<Profile />} />
         <Route path="/settings" element={<Settings />} />
 

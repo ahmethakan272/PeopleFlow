@@ -1,0 +1,509 @@
+
+.my-performance-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #f1f5f9;
+  font-family: Arial, sans-serif;
+}
+
+/* Sidebar */
+
+.my-performance-sidebar {
+  width: 250px;
+  min-width: 250px;
+  background: #102a56;
+  color: #fff;
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.my-performance-brand {
+  font-size: 25px;
+  font-weight: 700;
+  margin-bottom: 55px;
+}
+
+.my-performance-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.my-performance-menu-title {
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+}
+
+.my-performance-menu a,
+.my-performance-sidebar-bottom a {
+  color: #cbd5e1;
+  text-decoration: none;
+  padding: 13px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  transition: 0.2s;
+}
+
+.my-performance-menu a:hover,
+.my-performance-sidebar-bottom a:hover,
+.my-performance-menu a.active {
+  background: #2563eb;
+  color: #fff;
+}
+
+.my-performance-sidebar-bottom {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Main */
+
+.my-performance-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.my-performance-topbar {
+  height: 85px;
+  background: #fff;
+  padding: 0 35px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.my-performance-topbar h2 {
+  color: #102a56;
+  font-size: 20px;
+  margin-bottom: 5px;
+}
+
+.my-performance-topbar p {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.my-performance-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.my-performance-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #dbeafe;
+  color: #2563eb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.my-performance-user strong,
+.my-performance-user span {
+  display: block;
+}
+
+.my-performance-user strong {
+  color: #102a56;
+  font-size: 13px;
+}
+
+.my-performance-user span {
+  color: #64748b;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+/* Content */
+
+.my-performance-content {
+  padding: 30px 35px;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+.my-performance-welcome {
+  background: #102a56;
+  color: #fff;
+  padding: 32px 38px;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 25px;
+}
+
+.my-performance-welcome span {
+  color: #93c5fd;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.my-performance-welcome h1 {
+  font-size: 27px;
+  margin: 12px 0;
+}
+
+.my-performance-welcome p {
+  color: #cbd5e1;
+  font-size: 14px;
+  line-height: 1.6;
+  max-width: 550px;
+}
+
+.my-performance-welcome-icon {
+  width: 75px;
+  height: 75px;
+  border-radius: 18px;
+  background: #1e40af;
+  color: #fbbf24;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+}
+
+/* Statistics */
+
+.my-performance-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.my-performance-stat-card {
+  background: #fff;
+  padding: 23px;
+  border-radius: 11px;
+  border: 1px solid #e2e8f0;
+  min-width: 0;
+}
+
+.my-performance-stat-card span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.my-performance-stat-card h2 {
+  color: #102a56;
+  font-size: 28px;
+  margin: 13px 0 8px;
+}
+
+.my-performance-stat-card h2 small {
+  font-size: 14px;
+  color: #94a3b8;
+}
+
+.my-performance-stat-card p {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+/* History Table */
+
+.my-performance-section {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+  padding: 25px;
+  margin-bottom: 25px;
+}
+
+.my-performance-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.my-performance-section-header h2 {
+  color: #102a56;
+  font-size: 18px;
+  margin-bottom: 6px;
+}
+
+.my-performance-section-header p {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.my-performance-section-header select {
+  padding: 10px 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  color: #334155;
+  background: #fff;
+  outline: none;
+}
+
+.my-performance-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.my-performance-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 750px;
+}
+
+.my-performance-table th {
+  background: #f8fafc;
+  color: #64748b;
+  text-align: left;
+  padding: 14px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.my-performance-table td {
+  padding: 16px 12px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #334155;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.my-performance-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.my-performance-status {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.my-performance-status.completed {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.my-performance-status.progress {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.my-performance-view-btn {
+  border: none;
+  background: #eff6ff;
+  color: #2563eb;
+  padding: 7px 13px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Bottom Cards */
+
+.my-performance-bottom-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.my-performance-info-card {
+  background: #fff;
+  padding: 25px;
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+}
+
+.my-performance-info-card h3 {
+  color: #102a56;
+  font-size: 16px;
+  margin-bottom: 12px;
+}
+
+.my-performance-info-card p {
+  color: #64748b;
+  font-size: 12px;
+  margin-bottom: 16px;
+  line-height: 1.6;
+}
+
+.my-performance-info-card ul {
+  padding-left: 20px;
+}
+
+.my-performance-info-card li {
+  color: #334155;
+  font-size: 12px;
+  margin-bottom: 11px;
+  line-height: 1.5;
+}
+
+/* Responsive */
+
+@media (max-width: 1100px) {
+  .my-performance-sidebar {
+    width: 220px;
+    min-width: 220px;
+  }
+
+  .my-performance-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .my-performance-layout {
+    flex-direction: column;
+  }
+
+  .my-performance-sidebar {
+    width: 100%;
+    min-width: 0;
+    padding: 18px;
+  }
+
+  .my-performance-brand {
+    margin-bottom: 18px;
+  }
+
+  .my-performance-menu,
+  .my-performance-sidebar-bottom {
+    display: none;
+  }
+
+  .my-performance-topbar {
+    height: auto;
+    padding: 18px 20px;
+    gap: 15px;
+  }
+
+  .my-performance-user span {
+    display: none;
+  }
+
+  .my-performance-content {
+    padding: 20px;
+  }
+
+  .my-performance-welcome {
+    padding: 25px;
+  }
+
+  .my-performance-welcome h1 {
+    font-size: 22px;
+  }
+
+  .my-performance-welcome-icon {
+    display: none;
+  }
+
+  .my-performance-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .my-performance-section {
+    padding: 18px;
+  }
+
+  .my-performance-section-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .my-performance-bottom-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Performance Stats Layout */
+.my-performance-stat-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+}
+
+/* Stat Icons */
+.my-performance-stat-icon {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+}
+
+.my-performance-stat-icon.blue {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.my-performance-stat-icon.green {
+  background: #ecfdf5;
+  color: #16a34a;
+}
+
+.my-performance-stat-icon.orange {
+  background: #fff7ed;
+  color: #ea580c;
+}
+
+.my-performance-stat-icon.purple {
+  background: #f5f3ff;
+  color: #7c3aed;
+}
+
+/* Stat Text Alignment */
+.my-performance-stat-card > div:last-child {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* Welcome Icon */
+.my-performance-welcome-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* View Button */
+.my-performance-view-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 55px;
+  padding: 7px 12px;
+  background: #eff6ff;
+  color: #2563eb;
+  border: none;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.my-performance-view-btn:hover,
+.my-performance-view-btn:focus {
+  background: #dbeafe;
+  color: #2563eb;
+  text-decoration: none;
+}

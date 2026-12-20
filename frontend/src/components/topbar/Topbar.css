@@ -1,0 +1,172 @@
+
+.topbar {
+  height: 95px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 35px;
+  border-bottom: 1px solid #e2e8f0;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.topbar-heading h2 {
+  font-size: 21px;
+  color: #102a56;
+  margin: 0 0 6px;
+}
+
+.topbar-heading p {
+  color: #64748b;
+  font-size: 13px;
+  margin: 0;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+/* Notifications */
+
+.notification-button {
+  width: 38px;
+  height: 38px;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: 0.2s;
+}
+
+.notification-button svg {
+  width: 19px;
+  height: 19px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.notification-button:hover {
+  background: #f1f5f9;
+  color: #334155;
+}
+
+/* Profile */
+
+.topbar-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: 9px;
+  transition: 0.2s;
+}
+
+.topbar-profile:hover {
+  background: #f1f5f9;
+}
+
+.user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #dbeafe;
+  color: #2563eb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* Logout */
+
+.topbar-logout {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 8px;
+  color: #64748b;
+  background: transparent;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  transition: 0.2s;
+}
+
+.topbar-logout svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.topbar-logout:hover {
+  background: #f1f5f9;
+  color: #dc2626;
+}
+
+/* Responsive */
+
+@media (max-width: 700px) {
+  .topbar {
+    padding: 15px 20px;
+    height: auto;
+    min-height: 80px;
+  }
+
+  .topbar-heading h2 {
+    font-size: 18px;
+  }
+
+  .topbar-heading p {
+    font-size: 11px;
+  }
+
+  .topbar-actions {
+    gap: 8px;
+  }
+
+  .topbar-profile {
+    padding: 4px;
+  }
+
+  .topbar-profile span {
+    display: none;
+  }
+
+  .topbar-logout {
+    padding: 8px;
+  }
+
+  .topbar-logout span {
+    display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .topbar {
+    padding: 12px;
+  }
+
+  .topbar-heading h2 {
+    font-size: 16px;
+  }
+
+  .topbar-heading p {
+    max-width: 160px;
+  }
+}

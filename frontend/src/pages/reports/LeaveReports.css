@@ -1,0 +1,478 @@
+
+.leave-reports-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #F1F5F9;
+  font-family: Arial, sans-serif;
+}
+
+/* Sidebar */
+
+.leave-reports-layout .sidebar {
+  width: 250px;
+  min-width: 250px;
+  background: #102A56;
+  color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 18px;
+}
+
+.leave-reports-layout .sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 10px;
+  margin-bottom: 42px;
+}
+
+.leave-reports-layout .brand-icon {
+  width: 38px;
+  height: 38px;
+  background: #2563EB;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 21px;
+  font-weight: bold;
+}
+
+.leave-reports-layout .sidebar-brand h2 {
+  font-size: 21px;
+}
+
+.leave-reports-layout .menu-label {
+  color: #94A3B8;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 1.2px;
+  margin: 24px 10px 12px;
+}
+
+.leave-reports-layout .menu-item {
+  display: block;
+  text-decoration: none;
+  color: #CBD5E1;
+  padding: 13px 14px;
+  margin: 4px 0;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.leave-reports-layout .menu-item:hover,
+.leave-reports-layout .menu-item.active {
+  background: #2563EB;
+  color: #FFFFFF;
+}
+
+.leave-reports-layout .sidebar-bottom {
+  margin-top: auto;
+  padding-top: 25px;
+}
+
+.leave-reports-layout .sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 8px;
+  border-top: 1px solid rgba(255,255,255,0.15);
+}
+
+.leave-reports-layout .user-avatar {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #DBEAFE;
+  color: #1D4ED8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+}
+
+.leave-reports-layout .sidebar-user strong,
+.leave-reports-layout .sidebar-user span {
+  display: block;
+}
+
+.leave-reports-layout .sidebar-user strong {
+  font-size: 13px;
+}
+
+.leave-reports-layout .sidebar-user span {
+  color: #94A3B8;
+  font-size: 11px;
+  margin-top: 4px;
+}
+
+/* Main */
+
+.leave-reports-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.leave-reports-main .topbar {
+  height: 85px;
+  background: #FFFFFF;
+  border-bottom: 1px solid #E2E8F0;
+  padding: 0 35px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.leave-reports-main .topbar h2 {
+  color: #102A56;
+  font-size: 19px;
+}
+
+.leave-reports-main .topbar p {
+  color: #64748B;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.leave-reports-main .topbar-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #334155;
+  font-size: 13px;
+}
+
+.leave-reports-content {
+  padding: 32px 35px;
+}
+
+.leave-report-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.leave-report-heading h1 {
+  color: #102A56;
+  font-size: 25px;
+  margin-bottom: 8px;
+}
+
+.leave-report-heading p {
+  color: #64748B;
+  font-size: 13px;
+}
+
+.leave-report-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.leave-report-actions select,
+.leave-panel-heading select {
+  padding: 11px 13px;
+  border: 1px solid #CBD5E1;
+  border-radius: 7px;
+  background: #FFFFFF;
+  color: #334155;
+  outline: none;
+}
+
+.leave-report-actions button {
+  background: #2563EB;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 7px;
+  padding: 11px 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Statistics */
+
+.leave-report-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.leave-report-stat {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+  padding: 22px;
+  min-width: 0;
+}
+
+.leave-report-stat span {
+  color: #64748B;
+  font-size: 12px;
+}
+
+.leave-report-stat h2 {
+  color: #102A56;
+  font-size: 26px;
+  margin: 13px 0 9px;
+}
+
+.leave-report-stat small {
+  color: #94A3B8;
+  font-size: 11px;
+}
+
+.leave-report-stat .leave-green {
+  color: #059669;
+}
+
+.leave-report-stat .leave-orange {
+  color: #D97706;
+}
+
+/* Charts */
+
+.leave-report-charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin-bottom: 22px;
+}
+
+.leave-report-panel {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+  padding: 22px;
+  min-width: 0;
+}
+
+.leave-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.leave-panel-heading h3 {
+  color: #102A56;
+  font-size: 16px;
+  margin-bottom: 7px;
+}
+
+.leave-panel-heading p {
+  color: #94A3B8;
+  font-size: 11px;
+}
+
+.leave-report-chart {
+  width: 100%;
+  height: 280px;
+  min-width: 0;
+}
+
+.leave-monthly-panel {
+  grid-column: 1 / -1;
+}
+
+/* Table */
+
+.leave-table-panel {
+  margin-bottom: 25px;
+}
+
+.leave-report-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.leave-report-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.leave-report-table th {
+  background: #F8FAFC;
+  color: #64748B;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 15px 13px;
+}
+
+.leave-report-table td {
+  padding: 16px 13px;
+  border-bottom: 1px solid #E2E8F0;
+  color: #475569;
+  font-size: 12px;
+}
+
+.leave-report-table tbody tr:hover {
+  background: #F8FAFC;
+}
+
+.leave-report-table .leave-employee-name {
+  color: #102A56;
+  font-weight: 600;
+}
+
+.leave-status {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.leave-status.approved {
+  color: #059669;
+  background: #D1FAE5;
+}
+
+.leave-status.pending {
+  color: #B45309;
+  background: #FEF3C7;
+}
+
+.leave-status.rejected {
+  color: #DC2626;
+  background: #FEE2E2;
+}
+
+/* Responsive */
+
+@media (max-width: 1100px) {
+  .leave-reports-layout .sidebar {
+    width: 220px;
+    min-width: 220px;
+  }
+
+  .leave-report-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .leave-report-charts {
+    grid-template-columns: 1fr;
+  }
+
+  .leave-monthly-panel {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 700px) {
+  .leave-reports-layout {
+    flex-direction: column;
+  }
+
+  .leave-reports-layout .sidebar {
+    width: 100%;
+    min-width: 0;
+    min-height: auto;
+    padding: 18px;
+  }
+
+  .leave-reports-layout .sidebar-brand {
+    margin-bottom: 10px;
+  }
+
+  .leave-reports-layout .sidebar-menu,
+  .leave-reports-layout .sidebar-bottom {
+    display: none;
+  }
+
+  .leave-reports-main .topbar {
+    height: auto;
+    padding: 17px 20px;
+  }
+
+  .leave-reports-main .topbar-profile span {
+    display: none;
+  }
+
+  .leave-reports-content {
+    padding: 22px 16px;
+  }
+
+  .leave-report-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .leave-report-actions {
+    width: 100%;
+  }
+
+  .leave-report-actions select,
+  .leave-report-actions button {
+    flex: 1;
+  }
+
+  .leave-report-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .leave-report-panel {
+    padding: 16px;
+  }
+
+  .leave-panel-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+.leave-report-actions .leave-report-export-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 14px;
+  background: #fff;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.leave-report-actions .leave-report-export-button:hover {
+  background: #eff6ff;
+  color: #2563eb;
+  border-color: #bfdbfe;
+}
+
+.leave-table-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.leave-view-all-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 14px;
+  background: #eff6ff;
+  color: #2563eb;
+  border: 1px solid #dbeafe;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.leave-view-all-button:hover {
+  background: #dbeafe;
+  color: #1d4ed8;
+  text-decoration: none;
+}
