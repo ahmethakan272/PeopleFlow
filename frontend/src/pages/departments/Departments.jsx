@@ -1,5 +1,6 @@
 
 import "./Departments.css";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Sidebar from "../../components/sidebar/Sidebar";
 import Topbar from "../../components/topbar/Topbar";
@@ -7,21 +8,49 @@ import {
   Building2,
   CheckCircle2,
   Users,
-  DollarSign,
+  UserRound,
   Download,
-  Ellipsis,
 } from "lucide-react";
-
-const departments = [
-  { id: "DEP001", name: "Engineering", manager: "Michael Scott", employees: 65, budget: "$450,000", status: "Active" },
-  { id: "DEP002", name: "Human Resources", manager: "Sarah Johnson", employees: 28, budget: "$180,000", status: "Active" },
-  { id: "DEP003", name: "Marketing", manager: "David Miller", employees: 42, budget: "$320,000", status: "Active" },
-  { id: "DEP004", name: "Finance", manager: "Emily Davis", employees: 35, budget: "$290,000", status: "Active" },
-  { id: "DEP005", name: "Sales", manager: "Robert Wilson", employees: 58, budget: "$380,000", status: "Active" },
-  { id: "DEP006", name: "Operations", manager: "Jessica Brown", employees: 20, budget: "$210,000", status: "Inactive" },
-];
+import { getDepartments } from "../../api/departmentApi";
 
 function Departments() {
+  const [departments, setDepartments] = useState([]);
+  const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const fetchDepartments = async () => {
+      try {
+        setLoading(true);
+        const response = await getDepartments();
+        setDepartments(response.data);
+        setError("");
+      } catch (err) {
+        setError(
+          err.response?.data?.message ||
+            "Departments could not be loaded."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDepartments();
+  }, []);
+
+  const filteredDepartments = departments.filter((department) =>
+    department.name?.toLowerCase().includes(search.toLowerCase())
+  );
+
+  const departmentsWithManager = departments.filter(
+    (department) => department.managerId != null
+  ).length;
+
+  const departmentsWithDescription = departments.filter(
+    (department) => department.description?.trim()
+  ).length;
+
   return (
     <div className="dashboard-layout">
       <Sidebar />
@@ -56,7 +85,7 @@ function Departments() {
               </div>
               <div>
                 <span>Total Departments</span>
-                <h3>6</h3>
+                <h3>{departments.length}</h3>
               </div>
             </div>
 
@@ -65,8 +94,8 @@ function Departments() {
                 <CheckCircle2 size={21} />
               </div>
               <div>
-                <span>Active Departments</span>
-                <h3>5</h3>
+                <span>With Description</span>
+                <h3>{departmentsWithDescription}</h3>
               </div>
             </div>
 
@@ -75,18 +104,20 @@ function Departments() {
                 <Users size={21} />
               </div>
               <div>
-                <span>Total Employees</span>
-                <h3>248</h3>
+                <span>Without Description</span>
+                <h3>
+                  {departments.length - departmentsWithDescription}
+                </h3>
               </div>
             </div>
 
             <div className="department-stat-card">
               <div className="department-stat-icon purple">
-                <DollarSign size={21} />
+                <UserRound size={21} />
               </div>
               <div>
-                <span>Total Budget</span>
-                <h3>$1.83M</h3>
+                <span>Assigned Managers</span>
+                <h3>{departmentsWithManager}</h3>
               </div>
             </div>
           </div>
@@ -111,13 +142,9 @@ function Departments() {
               <input
                 type="text"
                 placeholder="Search departments..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
               />
-
-              <select defaultValue="All Status">
-                <option>All Status</option>
-                <option>Active</option>
-                <option>Inactive</option>
-              </select>
             </div>
 
             <div className="department-table-wrapper">
@@ -126,70 +153,81 @@ function Departments() {
                   <tr>
                     <th>Department</th>
                     <th>Manager</th>
-                    <th>Employees</th>
-                    <th>Annual Budget</th>
-                    <th>Status</th>
+                    <th>Description</th>
+                    <th>Created At</th>
                     <th>Actions</th>
                   </tr>
                 </thead>
 
                 <tbody>
-                  {departments.map((department) => (
-                    <tr key={department.id}>
-                      <td>
-                        <div className="department-name-cell">
-                          <div className="department-row-icon">
-                            <Building2 size={18} />
-                          </div>
-                          <div>
-                            <strong>{department.name}</strong>
-                            <span>{department.id}</span>
-                          </div>
-                        </div>
-                      </td>
-
-                      <td>{department.manager}</td>
-                      <td>{department.employees}</td>
-                      <td>{department.budget}</td>
-
-                      <td>
-                        <span
-                          className={`department-status ${
-                            department.status === "Active"
-                              ? "active"
-                              : "inactive"
-                          }`}
-                        >
-                          {department.status}
-                        </span>
-                      </td>
-
-                      <td>
-                        <Link
-                          to={`/departments/${department.id}`}
-                          className="department-action-button"
-                          aria-label={`View ${department.name} details`}
-                          title="View department details"
-                        >
-                          View
-                        </Link>
+                  {loading ? (
+                    <tr>
+                      <td colSpan="5">Loading departments...</td>
+                    </tr>
+                  ) : error ? (
+                    <tr>
+                      <td colSpan="5">{error}</td>
+                    </tr>
+                  ) : filteredDepartments.length === 0 ? (
+                    <tr>
+                      <td colSpan="5">
+                        {search
+                          ? "No matching departments found."
+                          : "No departments have been added yet."}
                       </td>
                     </tr>
-                  ))}
+                  ) : (
+                    filteredDepartments.map((department) => (
+                      <tr key={department.id}>
+                        <td>
+                          <div className="department-name-cell">
+                            <div className="department-row-icon">
+                              <Building2 size={18} />
+                            </div>
+                            <div>
+                              <strong>{department.name}</strong>
+                              <span>DEP{String(department.id).padStart(3, "0")}</span>
+                            </div>
+                          </div>
+                        </td>
+
+                        <td>
+                          {department.managerName || "Not assigned"}
+                        </td>
+
+                        <td>
+                          {department.description || "—"}
+                        </td>
+
+                        <td>
+                          {department.createdAt
+                            ? new Date(
+                                department.createdAt
+                              ).toLocaleDateString()
+                            : "—"}
+                        </td>
+
+                        <td>
+                          <Link
+                            to={`/departments/${department.id}`}
+                            className="department-action-button"
+                            aria-label={`View ${department.name} details`}
+                            title="View department details"
+                          >
+                            View
+                          </Link>
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
 
             <div className="department-table-footer">
               <span>
-                Showing 1 to 6 of 6 departments
+                Showing {filteredDepartments.length} of {departments.length} departments
               </span>
-
-              <div>
-                <button disabled>Previous</button>
-                <button className="department-current-page">1</button>
-                <button disabled>Next</button>
-              </div>
             </div>
           </div>
         </section>

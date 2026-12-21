@@ -1,5 +1,6 @@
 
 import "./Users.css";
+import { useEffect, useMemo, useState } from "react";
 import Sidebar from "../../components/sidebar/Sidebar";
 import Topbar from "../../components/topbar/Topbar";
 import { Link } from "react-router-dom";
@@ -10,15 +11,60 @@ import {
   UserX,
   Plus,
 } from "lucide-react";
+import api from "../../api/axios";
 
 function Users() {
-  const users = [
-    { id: "USR-001", name: "John Anderson", email: "john@peopleflow.com", role: "EMPLOYEE", status: "Active" },
-    { id: "USR-002", name: "Sarah Williams", email: "sarah@peopleflow.com", role: "HR", status: "Active" },
-    { id: "USR-003", name: "Michael Brown", email: "michael@peopleflow.com", role: "MANAGER", status: "Active" },
-    { id: "USR-004", name: "Emily Davis", email: "emily@peopleflow.com", role: "EMPLOYEE", status: "Inactive" },
-    { id: "USR-005", name: "David Wilson", email: "david@peopleflow.com", role: "ADMIN", status: "Active" },
-  ];
+  const [users, setUsers] = useState([]);
+  const [search, setSearch] = useState("");
+  const [roleFilter, setRoleFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const fetchUsers = async () => {
+      try {
+        setLoading(true);
+        const response = await api.get("/users");
+        setUsers(response.data);
+      } catch (err) {
+        console.error("Users could not be loaded:", err);
+        setError("Users could not be loaded.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchUsers();
+  }, []);
+
+  const filteredUsers = useMemo(() => {
+    return users.filter((user) => {
+      const searchText = search.toLowerCase();
+
+      const matchesSearch =
+        user.username?.toLowerCase().includes(searchText) ||
+        user.email?.toLowerCase().includes(searchText) ||
+        String(user.id).includes(searchText);
+
+      const roles = user.roles || [];
+      const matchesRole =
+        roleFilter === "all" || roles.includes(roleFilter);
+
+      const matchesStatus =
+        statusFilter === "all" ||
+        (statusFilter === "Active" && user.enabled) ||
+        (statusFilter === "Inactive" && !user.enabled);
+
+      return matchesSearch && matchesRole && matchesStatus;
+    });
+  }, [users, search, roleFilter, statusFilter]);
+
+  const activeCount = users.filter((user) => user.enabled).length;
+  const inactiveCount = users.length - activeCount;
+  const adminCount = users.filter((user) =>
+    user.roles?.includes("ADMIN")
+  ).length;
 
   return (
     <div className="dashboard-layout">
@@ -50,7 +96,7 @@ function Users() {
               </div>
               <div>
                 <span>Total Users</span>
-                <strong>248</strong>
+                <strong>{users.length}</strong>
                 <small>All registered accounts</small>
               </div>
             </div>
@@ -61,7 +107,7 @@ function Users() {
               </div>
               <div>
                 <span>Active Users</span>
-                <strong>231</strong>
+                <strong>{activeCount}</strong>
                 <small>Currently active</small>
               </div>
             </div>
@@ -72,7 +118,7 @@ function Users() {
               </div>
               <div>
                 <span>Administrators</span>
-                <strong>3</strong>
+                <strong>{adminCount}</strong>
                 <small>System administrators</small>
               </div>
             </div>
@@ -83,7 +129,7 @@ function Users() {
               </div>
               <div>
                 <span>Inactive Users</span>
-                <strong>17</strong>
+                <strong>{inactiveCount}</strong>
                 <small>Disabled accounts</small>
               </div>
             </div>
@@ -97,9 +143,17 @@ function Users() {
               </div>
 
               <div className="users-filters">
-                <input type="text" placeholder="Search users..." />
+                <input
+                  type="text"
+                  placeholder="Search users..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
 
-                <select defaultValue="all">
+                <select
+                  value={roleFilter}
+                  onChange={(e) => setRoleFilter(e.target.value)}
+                >
                   <option value="all">All Roles</option>
                   <option value="ADMIN">Admin</option>
                   <option value="HR">HR</option>
@@ -107,7 +161,10 @@ function Users() {
                   <option value="EMPLOYEE">Employee</option>
                 </select>
 
-                <select defaultValue="all">
+                <select
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                >
                   <option value="all">All Status</option>
                   <option value="Active">Active</option>
                   <option value="Inactive">Inactive</option>
@@ -128,56 +185,76 @@ function Users() {
                 </thead>
 
                 <tbody>
-                  {users.map((user) => (
-                    <tr key={user.id}>
-                      <td>
-                        <div className="user-name-cell">
-                          <div className="user-avatar">
-                            {user.name.charAt(0)}
-                          </div>
-                          <div>
-                            <strong>{user.name}</strong>
-                            <small>{user.email}</small>
-                          </div>
-                        </div>
-                      </td>
-
-                      <td>{user.id}</td>
-
-                      <td>
-                        <span className={`user-role ${user.role.toLowerCase()}`}>
-                          {user.role}
-                        </span>
-                      </td>
-
-                      <td>
-                        <span className={`user-status ${user.status.toLowerCase()}`}>
-                          {user.status}
-                        </span>
-                      </td>
-
-                      <td>
-                        <div className="user-actions">
-                          <Link to={`/users/${user.id}`}>View</Link>
-                          <Link to={`/users/${user.id}/edit`}>Edit</Link>
-                        </div>
-                      </td>
+                  {loading ? (
+                    <tr>
+                      <td colSpan="5">Loading users...</td>
                     </tr>
-                  ))}
+                  ) : error ? (
+                    <tr>
+                      <td colSpan="5">{error}</td>
+                    </tr>
+                  ) : filteredUsers.length === 0 ? (
+                    <tr>
+                      <td colSpan="5">No users found.</td>
+                    </tr>
+                  ) : (
+                    filteredUsers.map((user) => {
+                      const roles = user.roles || [];
+                      const status = user.enabled ? "Active" : "Inactive";
+
+                      return (
+                        <tr key={user.id}>
+                          <td>
+                            <div className="user-name-cell">
+                              <div className="user-avatar">
+                                {(user.username || "?").charAt(0).toUpperCase()}
+                              </div>
+                              <div>
+                                <strong>{user.username}</strong>
+                                <small>{user.email}</small>
+                              </div>
+                            </div>
+                          </td>
+
+                          <td>USR-{String(user.id).padStart(3, "0")}</td>
+
+                          <td>
+                            <div className="user-role-list">
+                              {roles.map((role) => (
+                                <span
+                                  key={role}
+                                  className={`user-role ${role.toLowerCase()}`}
+                                >
+                                  {role}
+                                </span>
+                              ))}
+                            </div>
+                          </td>
+
+                          <td>
+                            <span className={`user-status ${status.toLowerCase()}`}>
+                              {status}
+                            </span>
+                          </td>
+
+                          <td>
+                            <div className="user-actions">
+                              <Link to={`/users/${user.id}`}>View</Link>
+                              <Link to={`/users/${user.id}/edit`}>Edit</Link>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
                 </tbody>
               </table>
             </div>
 
             <div className="users-pagination">
-              <span>Showing 1–5 of 248 users</span>
-
-              <div>
-                <button>Previous</button>
-                <button className="selected">1</button>
-                <button>2</button>
-                <button>3</button>
-                <button>Next</button>
-              </div>
+              <span>
+                Showing {filteredUsers.length} of {users.length} users
+              </span>
             </div>
           </div>
         </section>

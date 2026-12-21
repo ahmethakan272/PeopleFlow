@@ -25,11 +25,13 @@ import LeaveApproval from "./pages/leaves/LeaveApproval";
 import LeaveRequestDetails from "./pages/leaves/LeaveRequestDetails";
 import LeaveRequests from "./pages/leaves/LeaveRequests";
 import MyLeaveRequests from "./pages/leaves/MyLeaveRequests";
+import MyLeaveDetails from "./pages/leaves/MyLeaveDetails";
 
 // Payrolls
 import CreatePayroll from "./pages/payrolls/CreatePayroll";
 import EditPayroll from "./pages/payrolls/EditPayroll";
 import MyPayrolls from "./pages/payrolls/MyPayrolls";
+import MyPayrollDetails from "./pages/payrolls/MyPayrollDetails";
 import PayrollDetails from "./pages/payrolls/PayrollDetails";
 import Payrolls from "./pages/payrolls/Payrolls";
 
@@ -66,60 +68,62 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Genel */}
+        {/* General */}
         <Route path="/" element={<Login />} />
         <Route path="/login" element={<Login />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/settings" element={<Settings />} />
 
-        {/* Çalışanlar */}
+        {/* Employees */}
         <Route path="/employees" element={<Employees />} />
         <Route path="/employees/new" element={<AddEmployee />} />
         <Route path="/employees/:id" element={<EmployeeDetails />} />
         <Route path="/employees/:id/edit" element={<EditEmployee />} />
 
-        {/* Departmanlar */}
+        {/* Departments */}
         <Route path="/departments" element={<Departments />} />
         <Route path="/departments/new" element={<AddDepartment />} />
         <Route path="/departments/:id" element={<DepartmentDetails />} />
         <Route path="/departments/:id/edit" element={<EditDepartment />} />
 
-        {/* İzinler */}
+        {/* Leaves */}
         <Route path="/leaves" element={<LeaveRequests />} />
         <Route path="/leaves/new" element={<CreateLeaveRequest />} />
         <Route path="/leaves/:id" element={<LeaveRequestDetails />} />
         <Route path="/my-leaves" element={<MyLeaveRequests />} />
+        <Route path="/my-leaves/:id" element={<MyLeaveDetails />} />
         <Route path="/leave-approval" element={<LeaveApproval />} />
 
-        {/* Maaşlar */}
+        {/* Payrolls */}
         <Route path="/payrolls" element={<Payrolls />} />
         <Route path="/payrolls/new" element={<CreatePayroll />} />
         <Route path="/payrolls/:id" element={<PayrollDetails />} />
         <Route path="/payrolls/:id/edit" element={<EditPayroll />} />
         <Route path="/my-payrolls" element={<MyPayrolls />} />
+        <Route path="/my-payrolls/:id" element={<MyPayrollDetails />} />
 
-        {/* Performans */}
+        {/* Performance */}
         <Route path="/performance" element={<Performance />} />
         <Route path="/performance/new" element={<CreateEvaluation />} />
         <Route path="/performance/:id" element={<PerformanceDetails />} />
         <Route path="/performance/:id/edit" element={<EditEvaluation />} />
         <Route path="/my-performance" element={<MyPerformance />} />
 
-        {/* Kullanıcılar */}
+        {/* Users */}
         <Route path="/users" element={<Users />} />
         <Route path="/users/new" element={<CreateUser />} />
         <Route path="/users/:id" element={<UserDetails />} />
         <Route path="/users/:id/edit" element={<EditUser />} />
 
-        {/* Raporlar */}
+        {/* Reports */}
         <Route path="/reports" element={<Reports />} />
         <Route path="/reports/employees" element={<EmployeeReports />} />
         <Route path="/reports/leaves" element={<LeaveReports />} />
         <Route path="/reports/payrolls" element={<PayrollReports />} />
         <Route path="/reports/performance" element={<PerformanceReports />} />
 
-        {/* Hata sayfaları */}
+        {/* Error Pages */}
         <Route path="/403" element={<Forbidden />} />
         <Route path="/500" element={<ServerError />} />
         <Route path="*" element={<NotFound />} />

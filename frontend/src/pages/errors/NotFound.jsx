@@ -1,9 +1,17 @@
 
 import { useNavigate } from "react-router-dom";
-import "./Forbidden.css";
+import "./NotFound.css";
 
 function NotFound() {
   const navigate = useNavigate();
+
+  const handleBack = () => {
+    if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate("/login");
+    }
+  };
 
   return (
     <div className="notfound-page">
@@ -22,14 +30,14 @@ function NotFound() {
         <div className="notfound-actions">
           <button
             className="notfound-home-btn"
-            onClick={() => navigate("/")}
+            onClick={() => navigate("/login")}
           >
             Back to Home
           </button>
 
           <button
             className="notfound-back-btn"
-            onClick={() => navigate(-1)}
+            onClick={handleBack}
           >
             Go Back
           </button>

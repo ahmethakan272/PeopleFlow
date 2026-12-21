@@ -666,3 +666,19 @@
   text-decoration: none;
 }
 
+.my-payroll-view-btn {
+  display: inline-block;
+  padding: 7px 14px;
+  border-radius: 6px;
+  background: #eef2ff;
+  color: #4f46e5;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+
+.my-payroll-view-btn:hover {
+  background: #4f46e5;
+  color: #fff;
+}

@@ -1,68 +1,125 @@
 
 import "./Employees.css";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Sidebar from "../../components/sidebar/Sidebar";
 import Topbar from "../../components/topbar/Topbar";
 import { Download } from "lucide-react";
-
-const employees = [
-  {
-    id: "EMP001",
-    name: "John Anderson",
-    email: "john.anderson@company.com",
-    department: "Engineering",
-    position: "Software Engineer",
-    status: "Active",
-    initials: "JA",
-  },
-  {
-    id: "EMP002",
-    name: "Sarah Mitchell",
-    email: "sarah.mitchell@company.com",
-    department: "Human Resources",
-    position: "HR Manager",
-    status: "Active",
-    initials: "SM",
-  },
-  {
-    id: "EMP003",
-    name: "Michael Brown",
-    email: "michael.brown@company.com",
-    department: "Marketing",
-    position: "Marketing Specialist",
-    status: "On Leave",
-    initials: "MB",
-  },
-  {
-    id: "EMP004",
-    name: "Emily Davis",
-    email: "emily.davis@company.com",
-    department: "Finance",
-    position: "Financial Analyst",
-    status: "Active",
-    initials: "ED",
-  },
-  {
-    id: "EMP005",
-    name: "David Wilson",
-    email: "david.wilson@company.com",
-    department: "Engineering",
-    position: "Backend Developer",
-    status: "Inactive",
-    initials: "DW",
-  },
-  {
-    id: "EMP006",
-    name: "Jessica Taylor",
-    email: "jessica.taylor@company.com",
-    department: "Sales",
-    position: "Sales Executive",
-    status: "Active",
-    initials: "JT",
-  },
-];
+import api from "../../api/axios";
 
 function Employees() {
+  const [employees, setEmployees] = useState([]);
+  const [search, setSearch] = useState("");
+  const [departmentFilter, setDepartmentFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const fetchEmployees = async () => {
+      try {
+        setLoading(true);
+        const response = await api.get("/employees");
+        setEmployees(response.data);
+        setError("");
+      } catch (err) {
+        setError(
+          err.response?.data?.message ||
+          "Employees could not be loaded."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchEmployees();
+  }, []);
+
+  const getFullName = (employee) =>
+    `${employee.firstName || ""} ${employee.lastName || ""}`.trim();
+
+  const getInitials = (employee) =>
+    `${employee.firstName?.[0] || ""}${employee.lastName?.[0] || ""}`.toUpperCase();
+
+  const filteredEmployees = useMemo(() => {
+    return employees.filter((employee) => {
+      const fullName = getFullName(employee).toLowerCase();
+      const email = (employee.email || "").toLowerCase();
+      const employeeId = String(employee.employeeNumber || "").toLowerCase();
+
+      const matchesSearch =
+        fullName.includes(search.toLowerCase()) ||
+        email.includes(search.toLowerCase()) ||
+        employeeId.includes(search.toLowerCase()) ||
+        String(employee.id).includes(search);
+
+      const matchesDepartment =
+        departmentFilter === "all"
+          ? true
+          : departmentFilter === "unassigned"
+            ? !employee.departmentId
+            : String(employee.departmentId) === departmentFilter;
+
+      const matchesStatus =
+        statusFilter === "all" ||
+        employee.status === statusFilter;
+
+      return matchesSearch && matchesDepartment && matchesStatus;
+    });
+  }, [employees, search, departmentFilter, statusFilter]);
+
+  const departments = useMemo(() => {
+    const uniqueDepartments = new Map();
+
+    employees.forEach((employee) => {
+      if (employee.departmentId) {
+        uniqueDepartments.set(
+          String(employee.departmentId),
+          employee.departmentName
+        );
+      }
+    });
+
+    return Array.from(uniqueDepartments, ([id, name]) => ({
+      id,
+      name,
+    }));
+  }, [employees]);
+
+  const activeCount = employees.filter(
+    (employee) => employee.status === "ACTIVE"
+  ).length;
+
+  const onLeaveCount = employees.filter(
+    (employee) => employee.status === "ON_LEAVE"
+  ).length;
+
+  const inactiveCount = employees.filter(
+    (employee) => employee.status === "INACTIVE"
+  ).length;
+
+  const getStatusLabel = (status) => {
+    const labels = {
+      ACTIVE: "Active",
+      INACTIVE: "Inactive",
+      ON_LEAVE: "On Leave",
+      TERMINATED: "Terminated",
+    };
+
+    return labels[status] || status || "Unknown";
+  };
+
+  const getStatusClass = (status) => {
+    const classes = {
+      ACTIVE: "active",
+      INACTIVE: "inactive",
+      ON_LEAVE: "on-leave",
+      TERMINATED: "terminated",
+    };
+
+    return classes[status] || "inactive";
+  };
+
   return (
     <div className="dashboard-layout">
       <Sidebar />
@@ -80,10 +137,7 @@ function Employees() {
               <p>View, manage and organize your workforce.</p>
             </div>
 
-            <Link
-              to="/employees/new"
-              className="add-employee-button"
-            >
+            <Link to="/employees/new" className="add-employee-button">
               + Add Employee
             </Link>
           </div>
@@ -91,25 +145,25 @@ function Employees() {
           <div className="employee-stats">
             <div className="employee-stat-card">
               <p>Total Employees</p>
-              <h2>248</h2>
+              <h2>{employees.length}</h2>
               <span>Across all departments</span>
             </div>
 
             <div className="employee-stat-card">
               <p>Active Employees</p>
-              <h2>221</h2>
+              <h2>{activeCount}</h2>
               <span>Currently working</span>
             </div>
 
             <div className="employee-stat-card">
               <p>On Leave</p>
-              <h2>18</h2>
+              <h2>{onLeaveCount}</h2>
               <span>Currently on leave</span>
             </div>
 
             <div className="employee-stat-card">
               <p>Inactive Employees</p>
-              <h2>9</h2>
+              <h2>{inactiveCount}</h2>
               <span>Not currently active</span>
             </div>
           </div>
@@ -121,7 +175,7 @@ function Employees() {
                 <p>Browse and manage your employees.</p>
               </div>
 
-              <button className="export-button">
+              <button className="export-button" type="button">
                 <Download size={16} />
                 Export
               </button>
@@ -131,22 +185,32 @@ function Employees() {
               <input
                 type="text"
                 placeholder="Search by name, email or ID..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
               />
 
-              <select defaultValue="all">
+              <select
+                value={departmentFilter}
+                onChange={(e) => setDepartmentFilter(e.target.value)}
+              >
                 <option value="all">All Departments</option>
-                <option value="engineering">Engineering</option>
-                <option value="hr">Human Resources</option>
-                <option value="marketing">Marketing</option>
-                <option value="finance">Finance</option>
-                <option value="sales">Sales</option>
+                {departments.map((department) => (
+                  <option key={department.id} value={department.id}>
+                    {department.name}
+                  </option>
+                ))}
+                <option value="unassigned">Unassigned</option>
               </select>
 
-              <select defaultValue="all">
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+              >
                 <option value="all">All Statuses</option>
-                <option value="active">Active</option>
-                <option value="leave">On Leave</option>
-                <option value="inactive">Inactive</option>
+                <option value="ACTIVE">Active</option>
+                <option value="ON_LEAVE">On Leave</option>
+                <option value="INACTIVE">Inactive</option>
+                <option value="TERMINATED">Terminated</option>
               </select>
             </div>
 
@@ -164,57 +228,64 @@ function Employees() {
                 </thead>
 
                 <tbody>
-                  {employees.map((employee) => (
-                    <tr key={employee.id}>
-                      <td>
-                        <div className="employee-person">
-                          <div className="employee-avatar">
-                            {employee.initials}
-                          </div>
-                          <div>
-                            <strong>{employee.name}</strong>
-                            <span>{employee.email}</span>
-                          </div>
-                        </div>
-                      </td>
-
-                      <td>{employee.id}</td>
-                      <td>{employee.department}</td>
-                      <td>{employee.position}</td>
-
-                      <td>
-                        <span
-                          className={`employee-status ${employee.status
-                            .toLowerCase()
-                            .replace(" ", "-")}`}
-                        >
-                          {employee.status}
-                        </span>
-                      </td>
-
-                      <td>
-                        <Link
-                          to={`/employees/${employee.id}`}
-                          className="employee-action-button"
-                        >
-                          View
-                        </Link>
-                      </td>
+                  {loading ? (
+                    <tr>
+                      <td colSpan="6">Loading employees...</td>
                     </tr>
-                  ))}
+                  ) : error ? (
+                    <tr>
+                      <td colSpan="6">{error}</td>
+                    </tr>
+                  ) : filteredEmployees.length === 0 ? (
+                    <tr>
+                      <td colSpan="6">No employees found.</td>
+                    </tr>
+                  ) : (
+                    filteredEmployees.map((employee) => (
+                      <tr key={employee.id}>
+                        <td>
+                          <div className="employee-person">
+                            <div className="employee-avatar">
+                              {getInitials(employee)}
+                            </div>
+                            <div>
+                              <strong>{getFullName(employee)}</strong>
+                              <span>{employee.email}</span>
+                            </div>
+                          </div>
+                        </td>
+
+                        <td>{employee.employeeNumber}</td>
+                        <td>{employee.departmentName || "Unassigned"}</td>
+                        <td>{employee.position}</td>
+
+                        <td>
+                          <span
+                            className={`employee-status ${getStatusClass(employee.status)}`}
+                          >
+                            {getStatusLabel(employee.status)}
+                          </span>
+                        </td>
+
+                        <td>
+                          <Link
+                            to={`/employees/${employee.id}`}
+                            className="employee-action-button"
+                          >
+                            View
+                          </Link>
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
 
             <div className="employee-pagination">
-              <span>Showing 1–6 of 248 employees</span>
-              <div>
-                <button disabled>Previous</button>
-                <button className="current-page">1</button>
-                <button>2</button>
-                <button>3</button>
-                <button>Next</button>
-              </div>
+              <span>
+                Showing {filteredEmployees.length} of {employees.length} employees
+              </span>
             </div>
           </div>
         </section>

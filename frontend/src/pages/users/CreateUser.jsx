@@ -1,11 +1,71 @@
-
 import "./CreateUser.css";
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import Sidebar from "../../components/sidebar/Sidebar";
 import Topbar from "../../components/topbar/Topbar";
 import { ArrowLeft } from "lucide-react";
+import api from "../../api/axios";
 
 function CreateUser() {
+  const navigate = useNavigate();
+
+  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [role, setRole] = useState("");
+  const [enabled, setEnabled] = useState(true);
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+
+    if (username.trim().length < 3) {
+      setError("Username must contain at least 3 characters.");
+      return;
+    }
+
+    if (password.length < 8 || password.length > 100) {
+      setError("Password must contain between 8 and 100 characters.");
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+
+    if (!role) {
+      setError("Please select a role.");
+      return;
+    }
+
+    const userData = {
+      username: username.trim(),
+      email: email.trim(),
+      password,
+      roles: [role],
+      enabled,
+    };
+
+    try {
+      setLoading(true);
+      await api.post("/users", userData);
+      alert("User created successfully!");
+      navigate("/users");
+    } catch (err) {
+      console.error("User creation error:", err.response || err);
+      setError(
+        err.response?.data?.message || "User could not be created."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="dashboard-layout">
       <Sidebar />
@@ -44,27 +104,24 @@ function CreateUser() {
             </div>
           </div>
 
-          <form className="create-user-form">
+          <form className="create-user-form" onSubmit={handleSubmit}>
             <div className="create-user-section">
-              <h2>Personal Information</h2>
+              <h2>Account Information</h2>
               <p className="section-description">
                 Basic information about the account holder.
               </p>
 
               <div className="create-user-grid">
                 <div className="create-user-field">
-                  <label>First Name *</label>
+                  <label>Username *</label>
                   <input
                     type="text"
-                    placeholder="Enter first name"
-                  />
-                </div>
-
-                <div className="create-user-field">
-                  <label>Last Name *</label>
-                  <input
-                    type="text"
-                    placeholder="Enter last name"
+                    placeholder="Enter username"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    minLength={3}
+                    maxLength={100}
+                    required
                   />
                 </div>
 
@@ -73,36 +130,11 @@ function CreateUser() {
                   <input
                     type="email"
                     placeholder="example@peopleflow.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    maxLength={150}
+                    required
                   />
-                </div>
-
-                <div className="create-user-field">
-                  <label>Username *</label>
-                  <input
-                    type="text"
-                    placeholder="Enter username"
-                  />
-                </div>
-
-                <div className="create-user-field">
-                  <label>Phone Number</label>
-                  <input
-                    type="tel"
-                    placeholder="+1 555 000 0000"
-                  />
-                </div>
-
-                <div className="create-user-field">
-                  <label>Linked Employee</label>
-                  <select defaultValue="">
-                    <option value="" disabled>
-                      Select employee (optional)
-                    </option>
-                    <option>John Anderson</option>
-                    <option>Sarah Williams</option>
-                    <option>Michael Brown</option>
-                    <option>Emily Davis</option>
-                  </select>
                 </div>
               </div>
             </div>
@@ -119,6 +151,11 @@ function CreateUser() {
                   <input
                     type="password"
                     placeholder="Enter password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    minLength={8}
+                    maxLength={100}
+                    required
                   />
                 </div>
 
@@ -127,37 +164,48 @@ function CreateUser() {
                   <input
                     type="password"
                     placeholder="Confirm password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    required
                   />
                 </div>
               </div>
 
               <div className="password-hint">
-                Password should contain at least 8 characters, including
-                uppercase, lowercase and a number.
+                Password must contain at least 8 characters.
               </div>
             </div>
 
             <div className="create-user-section">
               <h2>Role & Permissions</h2>
               <p className="section-description">
-                Choose the access level for this user.
+                Choose one access role for this user.
               </p>
 
               <div className="create-user-grid">
                 <div className="create-user-field">
                   <label>User Role *</label>
-                  <select defaultValue="">
-                    <option value="" disabled>Select a role</option>
-                    <option value="ADMIN">Administrator</option>
-                    <option value="HR">Human Resources</option>
-                    <option value="MANAGER">Manager</option>
-                    <option value="EMPLOYEE">Employee</option>
+                  <select
+                    value={role}
+                    onChange={(e) => setRole(e.target.value)}
+                    required
+                  >
+                    <option value="">Select a role</option>
+                    <option value="ADMIN">ADMIN</option>
+                    <option value="HR">HR</option>
+                    <option value="MANAGER">MANAGER</option>
+                    <option value="EMPLOYEE">EMPLOYEE</option>
                   </select>
                 </div>
 
                 <div className="create-user-field">
                   <label>Account Status</label>
-                  <select defaultValue="ACTIVE">
+                  <select
+                    value={enabled ? "ACTIVE" : "INACTIVE"}
+                    onChange={(e) =>
+                      setEnabled(e.target.value === "ACTIVE")
+                    }
+                  >
                     <option value="ACTIVE">Active</option>
                     <option value="INACTIVE">Inactive</option>
                   </select>
@@ -167,31 +215,29 @@ function CreateUser() {
               <div className="role-information">
                 <strong>Role Information</strong>
                 <p>Administrator: Full system access.</p>
-                <p>
-                  HR: Employee, department and HR operations access.
-                </p>
-                <p>
-                  Manager: Access to assigned team and approval functions.
-                </p>
-                <p>
-                  Employee: Access to personal information and requests.
-                </p>
+                <p>HR: Employee, department and HR operations access.</p>
+                <p>Manager: Access to assigned team and approval functions.</p>
+                <p>Employee: Access to personal information and requests.</p>
               </div>
             </div>
 
+            {error && (
+              <p style={{ color: "#dc2626", marginTop: "12px" }}>
+                {error}
+              </p>
+            )}
+
             <div className="create-user-actions">
-              <Link
-                to="/users"
-                className="create-user-cancel"
-              >
+              <Link to="/users" className="create-user-cancel">
                 Cancel
               </Link>
 
               <button
                 type="submit"
                 className="create-user-submit"
+                disabled={loading}
               >
-                Create User
+                {loading ? "Creating..." : "Create User"}
               </button>
             </div>
           </form>

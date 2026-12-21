@@ -1,11 +1,135 @@
-
 import "./EditDepartment.css";
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import Sidebar from "../../components/sidebar/Sidebar";
 import Topbar from "../../components/topbar/Topbar";
 import { ArrowLeft } from "lucide-react";
+import api from "../../api/axios";
+import {
+  getDepartmentById,
+  updateDepartment,
+} from "../../api/departmentApi";
 
 function EditDepartment() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+
+  const [department, setDepartment] = useState(null);
+  const [employees, setEmployees] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  const [formData, setFormData] = useState({
+    name: "",
+    description: "",
+    managerId: "",
+  });
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [departmentResponse, employeeResponse] = await Promise.all([
+          getDepartmentById(id),
+          api.get("/employees"),
+        ]);
+
+        const data = departmentResponse.data;
+
+        setDepartment(data);
+        setEmployees(employeeResponse.data);
+
+        setFormData({
+          name: data.name || "",
+          description: data.description || "",
+          managerId: data.managerId ? String(data.managerId) : "",
+        });
+      } catch (err) {
+        setError(
+          err.response?.data?.message ||
+            "Department information could not be loaded."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, [id]);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+
+    if (!formData.name.trim()) {
+      setError("Department name is required.");
+      return;
+    }
+
+    setSaving(true);
+
+    try {
+      await updateDepartment(id, {
+        name: formData.name.trim(),
+        description: formData.description.trim(),
+        managerId: formData.managerId
+          ? Number(formData.managerId)
+          : null,
+      });
+
+      alert("Department updated successfully.");
+      navigate(`/departments/${id}`);
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          "Department could not be updated."
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="dashboard-layout">
+        <Sidebar />
+        <main className="edit-department-main">
+          <Topbar title="Edit Department" />
+          <div className="edit-department-content">
+            <p>Loading department information...</p>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  if (!department) {
+    return (
+      <div className="dashboard-layout">
+        <Sidebar />
+        <main className="edit-department-main">
+          <Topbar title="Edit Department" />
+          <div className="edit-department-content">
+            <p>{error || "Department not found."}</p>
+            <Link to="/departments">
+              <ArrowLeft size={16} />
+              Back to Departments
+            </Link>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="dashboard-layout">
       <Sidebar />
@@ -21,17 +145,17 @@ function EditDepartment() {
             <div className="department-breadcrumb">
               <Link to="/departments">Departments</Link>
               <span>/</span>
-              <span>Engineering</span>
+              <span>{department.name}</span>
               <span>/</span>
               <strong>Edit Department</strong>
             </div>
 
             <Link
-              to="/departments"
+              to={`/departments/${id}`}
               className="edit-department-back-button"
             >
               <ArrowLeft size={16} />
-              Back to Departments
+              Back to Department
             </Link>
           </div>
 
@@ -42,7 +166,16 @@ function EditDepartment() {
             </div>
           </div>
 
-          <form className="edit-department-form">
+          <form
+            className="edit-department-form"
+            onSubmit={handleSubmit}
+          >
+            {error && (
+              <div className="form-error">
+                {error}
+              </div>
+            )}
+
             <section className="edit-department-section">
               <div className="edit-section-heading">
                 <h2>Department Information</h2>
@@ -52,46 +185,46 @@ function EditDepartment() {
               <div className="edit-department-grid">
                 <div className="edit-department-field">
                   <label>Department Name *</label>
-                  <input type="text" defaultValue="Engineering" />
+                  <input
+                    type="text"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    maxLength={100}
+                    required
+                  />
                 </div>
 
                 <div className="edit-department-field">
-                  <label>Department Code *</label>
-                  <input type="text" defaultValue="ENG" />
-                </div>
+                  <label>Department Manager</label>
+                  <select
+                    name="managerId"
+                    value={formData.managerId}
+                    onChange={handleChange}
+                  >
+                    <option value="">No Manager</option>
 
-                <div className="edit-department-field">
-                  <label>Department Manager *</label>
-                  <select defaultValue="john">
-                    <option value="john">John Anderson</option>
-                    <option value="sarah">Sarah Williams</option>
-                    <option value="michael">Michael Brown</option>
+                    {employees.map((employee) => (
+                      <option
+                        key={employee.id}
+                        value={String(employee.id)}
+                      >
+                        {employee.firstName} {employee.lastName}
+                        {" — "}
+                        {employee.employeeNumber}
+                      </option>
+                    ))}
                   </select>
-                </div>
-
-                <div className="edit-department-field">
-                  <label>Status</label>
-                  <select defaultValue="active">
-                    <option value="active">Active</option>
-                    <option value="inactive">Inactive</option>
-                  </select>
-                </div>
-
-                <div className="edit-department-field">
-                  <label>Annual Budget ($)</label>
-                  <input type="number" defaultValue="650000" />
-                </div>
-
-                <div className="edit-department-field">
-                  <label>Established Date</label>
-                  <input type="date" defaultValue="2020-01-15" />
                 </div>
 
                 <div className="edit-department-field full-width">
                   <label>Description</label>
                   <textarea
+                    name="description"
                     rows="5"
-                    defaultValue="Responsible for software development, system architecture, technical infrastructure, and engineering operations."
+                    maxLength={500}
+                    value={formData.description}
+                    onChange={handleChange}
                   />
                 </div>
               </div>
@@ -99,7 +232,7 @@ function EditDepartment() {
 
             <div className="edit-department-actions">
               <Link
-                to="/departments/1"
+                to={`/departments/${id}`}
                 className="edit-cancel-button"
               >
                 Cancel
@@ -108,8 +241,9 @@ function EditDepartment() {
               <button
                 type="submit"
                 className="edit-save-button"
+                disabled={saving}
               >
-                Save Changes
+                {saving ? "Saving..." : "Save Changes"}
               </button>
             </div>
           </form>

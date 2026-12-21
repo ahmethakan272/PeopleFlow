@@ -5,6 +5,14 @@ import "./ServerError.css";
 function ServerError() {
   const navigate = useNavigate();
 
+  const handleBack = () => {
+    if (window.history.length > 1) {
+      navigate(-2);
+    } else {
+      navigate("/login");
+    }
+  };
+
   return (
     <div className="server-error-page">
       <div className="server-error-card">
@@ -30,9 +38,9 @@ function ServerError() {
 
           <button
             className="server-error-home-btn"
-            onClick={() => navigate("/")}
+            onClick={handleBack}
           >
-            Back to Home
+            Back
           </button>
         </div>
 

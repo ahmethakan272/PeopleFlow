@@ -1,3 +1,4 @@
+
 package org.example.peopleflow.dto.request;
 
 import jakarta.validation.constraints.DecimalMin;
@@ -5,6 +6,8 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+
+import org.example.peopleflow.enums.PayrollStatus;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -61,110 +64,51 @@ public class PayrollUpdateRequestDto {
     @Size(max = 500, message = "Description cannot exceed 500 characters")
     private String description;
 
+    @NotNull(message = "Payroll status is required")
+    private PayrollStatus status;
+
     public PayrollUpdateRequestDto() {
     }
 
-    public BigDecimal getGrossSalary() {
-        return grossSalary;
-    }
+    public BigDecimal getGrossSalary() { return grossSalary; }
+    public void setGrossSalary(BigDecimal grossSalary) { this.grossSalary = grossSalary; }
 
-    public void setGrossSalary(BigDecimal grossSalary) {
-        this.grossSalary = grossSalary;
-    }
+    public BigDecimal getBonus() { return bonus; }
+    public void setBonus(BigDecimal bonus) { this.bonus = bonus; }
 
-    public BigDecimal getBonus() {
-        return bonus;
-    }
+    public BigDecimal getOvertimePay() { return overtimePay; }
+    public void setOvertimePay(BigDecimal overtimePay) { this.overtimePay = overtimePay; }
 
-    public void setBonus(BigDecimal bonus) {
-        this.bonus = bonus;
-    }
+    public BigDecimal getAdditionalPayment() { return additionalPayment; }
+    public void setAdditionalPayment(BigDecimal additionalPayment) { this.additionalPayment = additionalPayment; }
 
-    public BigDecimal getOvertimePay() {
-        return overtimePay;
-    }
+    public BigDecimal getPerformanceBonus() { return performanceBonus; }
+    public void setPerformanceBonus(BigDecimal performanceBonus) { this.performanceBonus = performanceBonus; }
 
-    public void setOvertimePay(BigDecimal overtimePay) {
-        this.overtimePay = overtimePay;
-    }
+    public BigDecimal getSocialSecurityDeduction() { return socialSecurityDeduction; }
+    public void setSocialSecurityDeduction(BigDecimal socialSecurityDeduction) { this.socialSecurityDeduction = socialSecurityDeduction; }
 
-    public BigDecimal getAdditionalPayment() {
-        return additionalPayment;
-    }
+    public BigDecimal getUnemploymentDeduction() { return unemploymentDeduction; }
+    public void setUnemploymentDeduction(BigDecimal unemploymentDeduction) { this.unemploymentDeduction = unemploymentDeduction; }
 
-    public void setAdditionalPayment(BigDecimal additionalPayment) {
-        this.additionalPayment = additionalPayment;
-    }
+    public BigDecimal getIncomeTax() { return incomeTax; }
+    public void setIncomeTax(BigDecimal incomeTax) { this.incomeTax = incomeTax; }
 
-    public BigDecimal getPerformanceBonus() {
-        return performanceBonus;
-    }
+    public BigDecimal getStampTax() { return stampTax; }
+    public void setStampTax(BigDecimal stampTax) { this.stampTax = stampTax; }
 
-    public void setPerformanceBonus(BigDecimal performanceBonus) {
-        this.performanceBonus = performanceBonus;
-    }
+    public Integer getPayrollMonth() { return payrollMonth; }
+    public void setPayrollMonth(Integer payrollMonth) { this.payrollMonth = payrollMonth; }
 
-    public BigDecimal getSocialSecurityDeduction() {
-        return socialSecurityDeduction;
-    }
+    public Integer getPayrollYear() { return payrollYear; }
+    public void setPayrollYear(Integer payrollYear) { this.payrollYear = payrollYear; }
 
-    public void setSocialSecurityDeduction(BigDecimal socialSecurityDeduction) {
-        this.socialSecurityDeduction = socialSecurityDeduction;
-    }
+    public LocalDate getPaymentDate() { return paymentDate; }
+    public void setPaymentDate(LocalDate paymentDate) { this.paymentDate = paymentDate; }
 
-    public BigDecimal getUnemploymentDeduction() {
-        return unemploymentDeduction;
-    }
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
 
-    public void setUnemploymentDeduction(BigDecimal unemploymentDeduction) {
-        this.unemploymentDeduction = unemploymentDeduction;
-    }
-
-    public BigDecimal getIncomeTax() {
-        return incomeTax;
-    }
-
-    public void setIncomeTax(BigDecimal incomeTax) {
-        this.incomeTax = incomeTax;
-    }
-
-    public BigDecimal getStampTax() {
-        return stampTax;
-    }
-
-    public void setStampTax(BigDecimal stampTax) {
-        this.stampTax = stampTax;
-    }
-
-    public Integer getPayrollMonth() {
-        return payrollMonth;
-    }
-
-    public void setPayrollMonth(Integer payrollMonth) {
-        this.payrollMonth = payrollMonth;
-    }
-
-    public Integer getPayrollYear() {
-        return payrollYear;
-    }
-
-    public void setPayrollYear(Integer payrollYear) {
-        this.payrollYear = payrollYear;
-    }
-
-    public LocalDate getPaymentDate() {
-        return paymentDate;
-    }
-
-    public void setPaymentDate(LocalDate paymentDate) {
-        this.paymentDate = paymentDate;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
+    public PayrollStatus getStatus() { return status; }
+    public void setStatus(PayrollStatus status) { this.status = status; }
 }

@@ -509,3 +509,67 @@
   align-items: center;
   width: 100%;
 }
+
+
+.user-details-header-buttons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.user-details-edit-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.2s ease;
+}
+
+.user-details-edit-button:hover {
+  background: #1d4ed8;
+}
+
+.delete-user-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.delete-user-button:hover {
+  background: #b91c1c;
+}
+
+.delete-user-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.user-details-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+
+@media (max-width: 600px) {
+  .user-details-header-buttons {
+    flex-wrap: wrap;
+  }
+}
+

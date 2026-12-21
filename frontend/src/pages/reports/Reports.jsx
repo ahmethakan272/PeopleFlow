@@ -1,4 +1,4 @@
-
+import { useEffect, useState } from "react";
 import {
   BarChart,
   Bar,
@@ -27,34 +27,258 @@ import {
 import "./Reports.css";
 import Sidebar from "../../components/sidebar/Sidebar";
 import Topbar from "../../components/topbar/Topbar";
-
-const departmentData = [
-  { department: "Engineering", employees: 65 },
-  { department: "HR", employees: 28 },
-  { department: "Marketing", employees: 42 },
-  { department: "Finance", employees: 35 },
-  { department: "Sales", employees: 58 },
-  { department: "Operations", employees: 20 },
-];
-
-const payrollData = [
-  { month: "Jan", amount: 145 },
-  { month: "Feb", amount: 152 },
-  { month: "Mar", amount: 148 },
-  { month: "Apr", amount: 165 },
-  { month: "May", amount: 172 },
-  { month: "Jun", amount: 184 },
-];
-
-const leaveData = [
-  { name: "Approved", value: 65 },
-  { name: "Pending", value: 25 },
-  { name: "Rejected", value: 10 },
-];
+import api from "../../api/axios";
 
 const COLORS = ["#10B981", "#F59E0B", "#EF4444"];
 
+const monthNames = [
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
+
+const getArray = (data) => {
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.content)) return data.content;
+  return [];
+};
+
+const getDateYear = (date) => {
+  if (!date) return null;
+  const parsed = new Date(`${date}`.slice(0, 10));
+  return Number.isNaN(parsed.getTime()) ? null : parsed.getFullYear();
+};
+
+const formatCurrency = (amount) =>
+  new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 2,
+  }).format(Number(amount) || 0);
+
+const getLeaveTypeName = (type) => {
+  const names = {
+    ANNUAL: "Annual Leave",
+    SICK: "Sick Leave",
+    MATERNITY: "Maternity Leave",
+    PATERNITY: "Paternity Leave",
+    UNPAID: "Unpaid Leave",
+    MARRIAGE: "Marriage Leave",
+    BEREAVEMENT: "Bereavement Leave",
+    OTHER: "Other",
+  };
+
+  return names[type] || type || "Other";
+};
+
 function Reports() {
+  const currentYear = new Date().getFullYear();
+
+  const [selectedYear, setSelectedYear] = useState(String(currentYear));
+  const [employees, setEmployees] = useState([]);
+  const [departments, setDepartments] = useState([]);
+  const [payrolls, setPayrolls] = useState([]);
+  const [leaveRequests, setLeaveRequests] = useState([]);
+  const [evaluations, setEvaluations] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const fetchReports = async () => {
+      setLoading(true);
+      setError("");
+
+      const results = await Promise.allSettled([
+        api.get("/employees"),
+        api.get("/departments"),
+        api.get("/payrolls"),
+        api.get("/leave-requests"),
+        api.get("/performance-evaluations"),
+      ]);
+
+      const setters = [
+        setEmployees,
+        setDepartments,
+        setPayrolls,
+        setLeaveRequests,
+        setEvaluations,
+      ];
+
+      let failedCount = 0;
+
+      results.forEach((result, index) => {
+        if (result.status === "fulfilled") {
+          setters[index](getArray(result.value.data));
+        } else {
+          failedCount++;
+        }
+      });
+
+      if (failedCount === results.length) {
+        setError("Reports could not be loaded. Please check your connection and permissions.");
+      } else if (failedCount > 0) {
+        setError("Some report data could not be loaded. Check your account permissions.");
+      }
+
+      setLoading(false);
+    };
+
+    fetchReports();
+  }, []);
+
+  const year = Number(selectedYear);
+
+  const yearlyPayrolls = payrolls.filter(
+    (payroll) => Number(payroll.payrollYear) === year
+  );
+
+  const yearlyLeaves = leaveRequests.filter(
+    (leave) => getDateYear(leave.startDate) === year
+  );
+
+  const yearlyEvaluations = evaluations.filter(
+    (evaluation) => getDateYear(evaluation.evaluationDate) === year
+  );
+
+  const totalPayroll = yearlyPayrolls.reduce(
+    (total, payroll) => total + (Number(payroll.netSalary) || 0),
+    0
+  );
+
+  const approvedLeaves = yearlyLeaves.filter(
+    (leave) => leave.status === "APPROVED"
+  ).length;
+
+  const pendingLeaves = yearlyLeaves.filter(
+    (leave) => leave.status === "PENDING"
+  ).length;
+
+  const rejectedLeaves = yearlyLeaves.filter(
+    (leave) => leave.status === "REJECTED"
+  ).length;
+
+  const averagePerformance = yearlyEvaluations.length
+    ? yearlyEvaluations.reduce(
+        (total, evaluation) =>
+          total + (Number(evaluation.averageScore) || 0),
+        0
+      ) / yearlyEvaluations.length
+    : 0;
+
+  const departmentData = departments.map((department) => ({
+    department: department.name,
+    employees: employees.filter(
+      (employee) =>
+        Number(employee.departmentId) === Number(department.id)
+    ).length,
+  }));
+
+  const payrollData = monthNames.map((month, index) => ({
+    month,
+    amount: yearlyPayrolls
+      .filter((payroll) => Number(payroll.payrollMonth) === index + 1)
+      .reduce(
+        (total, payroll) => total + (Number(payroll.netSalary) || 0),
+        0
+      ),
+  }));
+
+  const leaveData = [
+    { name: "Approved", value: approvedLeaves },
+    { name: "Pending", value: pendingLeaves },
+    { name: "Rejected", value: rejectedLeaves },
+  ];
+
+  const excellentCount = yearlyEvaluations.filter(
+    (evaluation) => Number(evaluation.averageScore) >= 8
+  ).length;
+
+  const goodCount = yearlyEvaluations.filter(
+    (evaluation) =>
+      Number(evaluation.averageScore) >= 6 &&
+      Number(evaluation.averageScore) < 8
+  ).length;
+
+  const improvementCount = yearlyEvaluations.filter(
+    (evaluation) => Number(evaluation.averageScore) < 6
+  ).length;
+
+  const getPercentage = (count) =>
+    yearlyEvaluations.length
+      ? Math.round((count / yearlyEvaluations.length) * 100)
+      : 0;
+
+  const performanceData = [
+    {
+      label: "Excellent Performance",
+      percentage: getPercentage(excellentCount),
+      className: "excellent",
+    },
+    {
+      label: "Good Performance",
+      percentage: getPercentage(goodCount),
+      className: "good",
+    },
+    {
+      label: "Needs Improvement",
+      percentage: getPercentage(improvementCount),
+      className: "improvement",
+    },
+  ];
+
+  const exportReport = () => {
+    const rows = [
+      ["PeopleFlow Reports", selectedYear],
+      [],
+      ["Metric", "Value"],
+      ["Total Employees", employees.length],
+      ["Departments", departments.length],
+      ["Total Payroll", totalPayroll],
+      ["Leave Requests", yearlyLeaves.length],
+      ["Approved Leaves", approvedLeaves],
+      ["Pending Leaves", pendingLeaves],
+      ["Rejected Leaves", rejectedLeaves],
+      ["Performance Evaluations", yearlyEvaluations.length],
+      ["Average Performance", averagePerformance.toFixed(2)],
+      [],
+      ["Employees by Department"],
+      ["Department", "Employees"],
+      ...departmentData.map((item) => [item.department, item.employees]),
+      [],
+      ["Monthly Payroll"],
+      ["Month", "Net Payroll"],
+      ...payrollData.map((item) => [item.month, item.amount]),
+      [],
+      ["Leave Overview"],
+      ["Status", "Requests"],
+      ...leaveData.map((item) => [item.name, item.value]),
+      [],
+      ["Performance Summary"],
+      ["Category", "Percentage"],
+      ...performanceData.map((item) => [item.label, `${item.percentage}%`]),
+    ];
+
+    const csvContent = rows
+      .map((row) =>
+        row
+          .map((value) => `"${String(value ?? "").replace(/"/g, '""')}"`)
+          .join(",")
+      )
+      .join("\n");
+
+    const blob = new Blob(["\uFEFF" + csvContent], {
+      type: "text/csv;charset=utf-8;",
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = `PeopleFlow-Report-${selectedYear}.csv`;
+    link.click();
+
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="dashboard-layout">
       <Sidebar />
@@ -69,22 +293,35 @@ function Reports() {
           <div className="reports-heading">
             <div>
               <h1>Reports & Analytics</h1>
-              <p>Get insights into your workforce and business performance.</p>
+              <p>
+                Get insights into your workforce and business performance.
+              </p>
             </div>
 
             <div className="report-actions">
-              <select defaultValue="2026">
-                <option value="2026">2026</option>
-                <option value="2025">2025</option>
-                <option value="2024">2024</option>
+              <select
+                value={selectedYear}
+                onChange={(event) => setSelectedYear(event.target.value)}
+              >
+                {[0, 1, 2, 3, 4].map((offset) => (
+                  <option key={offset} value={String(currentYear - offset)}>
+                    {currentYear - offset}
+                  </option>
+                ))}
               </select>
 
-              <button className="export-button">
+              <button
+                className="export-button"
+                onClick={exportReport}
+                disabled={loading}
+              >
                 <Download size={16} />
                 Export Report
               </button>
             </div>
           </div>
+
+          {error && <p className="reports-error">{error}</p>}
 
           <section className="report-stats">
             <div className="report-stat-card">
@@ -92,8 +329,8 @@ function Reports() {
                 <Users size={21} />
               </div>
               <span>Total Employees</span>
-              <h2>248</h2>
-              <small className="positive">↑ 8.5% from last year</small>
+              <h2>{loading ? "..." : employees.length}</h2>
+              <small>Current workforce</small>
             </div>
 
             <div className="report-stat-card">
@@ -101,8 +338,8 @@ function Reports() {
                 <DollarSign size={21} />
               </div>
               <span>Total Payroll</span>
-              <h2>$184,500</h2>
-              <small className="positive">↑ 5.2% from last month</small>
+              <h2>{loading ? "..." : formatCurrency(totalPayroll)}</h2>
+              <small>{selectedYear} net payroll</small>
             </div>
 
             <div className="report-stat-card">
@@ -110,8 +347,8 @@ function Reports() {
                 <CalendarDays size={21} />
               </div>
               <span>Leave Requests</span>
-              <h2>124</h2>
-              <small className="positive">↑ 3.4% from last month</small>
+              <h2>{loading ? "..." : yearlyLeaves.length}</h2>
+              <small>{selectedYear} requests</small>
             </div>
 
             <div className="report-stat-card">
@@ -119,8 +356,12 @@ function Reports() {
                 <Star size={21} />
               </div>
               <span>Average Performance</span>
-              <h2>4.6/5</h2>
-              <small className="positive">↑ 0.3 from last review</small>
+              <h2>
+                {loading
+                  ? "..."
+                  : `${averagePerformance.toFixed(1)}/10`}
+              </h2>
+              <small>{yearlyEvaluations.length} evaluations</small>
             </div>
           </section>
 
@@ -138,7 +379,7 @@ function Reports() {
                   <BarChart data={departmentData}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} />
                     <XAxis dataKey="department" tick={{ fontSize: 11 }} />
-                    <YAxis />
+                    <YAxis allowDecimals={false} />
                     <Tooltip />
                     <Bar
                       dataKey="employees"
@@ -154,7 +395,7 @@ function Reports() {
               <div className="panel-heading">
                 <div>
                   <h3>Monthly Payroll Trend</h3>
-                  <p>Payroll expenses over the year ($ thousands)</p>
+                  <p>Monthly net payroll expenses (USD)</p>
                 </div>
               </div>
 
@@ -164,7 +405,9 @@ function Reports() {
                     <CartesianGrid strokeDasharray="3 3" vertical={false} />
                     <XAxis dataKey="month" />
                     <YAxis />
-                    <Tooltip />
+                    <Tooltip
+                      formatter={(value) => formatCurrency(value)}
+                    />
                     <Line
                       type="monotone"
                       dataKey="amount"
@@ -215,44 +458,32 @@ function Reports() {
               <div className="panel-heading">
                 <div>
                   <h3>Performance Summary</h3>
-                  <p>Latest organization performance indicators</p>
+                  <p>
+                    Evaluation distribution for {selectedYear}
+                  </p>
                 </div>
               </div>
 
               <div className="performance-summary">
-                <div className="performance-item">
-                  <div>
-                    <span>Excellent Performance</span>
-                    <strong>72%</strong>
+                {performanceData.map((item) => (
+                  <div className="performance-item" key={item.label}>
+                    <div>
+                      <span>{item.label}</span>
+                      <strong>{loading ? "..." : `${item.percentage}%`}</strong>
+                    </div>
+                    <div className="progress-track">
+                      <div
+                        className={`progress-fill ${item.className}`}
+                        style={{ width: `${item.percentage}%` }}
+                      ></div>
+                    </div>
                   </div>
-                  <div className="progress-track">
-                    <div className="progress-fill excellent"></div>
-                  </div>
-                </div>
-
-                <div className="performance-item">
-                  <div>
-                    <span>Good Performance</span>
-                    <strong>20%</strong>
-                  </div>
-                  <div className="progress-track">
-                    <div className="progress-fill good"></div>
-                  </div>
-                </div>
-
-                <div className="performance-item">
-                  <div>
-                    <span>Needs Improvement</span>
-                    <strong>8%</strong>
-                  </div>
-                  <div className="progress-track">
-                    <div className="progress-fill improvement"></div>
-                  </div>
-                </div>
+                ))}
               </div>
 
               <div className="performance-note">
-                Performance results are based on the latest completed evaluations.
+                Based on evaluation scores: Excellent (8–10), Good (6–7.9),
+                Needs Improvement (below 6).
               </div>
             </div>
           </section>

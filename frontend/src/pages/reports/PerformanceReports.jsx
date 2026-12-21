@@ -1,4 +1,4 @@
-
+import { useEffect, useMemo, useState } from "react";
 import {
   BarChart,
   Bar,
@@ -20,83 +20,243 @@ import {
   Download,
   Star,
   CheckCircle2,
-  Clock3,
   TrendingUp,
 } from "lucide-react";
-import { useState } from "react";
-
-const departmentData = [
-  { department: "Engineering", score: 4.5 },
-  { department: "HR", score: 4.2 },
-  { department: "Marketing", score: 4.1 },
-  { department: "Finance", score: 4.4 },
-  { department: "Sales", score: 3.9 },
-  { department: "Operations", score: 4.3 },
-];
-
-const ratingData = [
-  { name: "Excellent", value: 35 },
-  { name: "Good", value: 40 },
-  { name: "Average", value: 18 },
-  { name: "Needs Improvement", value: 7 },
-];
+import api from "../../api/axios";
 
 const ratingColors = ["#10B981", "#2563EB", "#F59E0B", "#EF4444"];
 
-const evaluations = [
-  {
-    employee: "John Anderson",
-    department: "Engineering",
-    reviewer: "Sarah Miller",
-    score: "4.8 / 5",
-    date: "Dec 12, 2026",
-    status: "Completed",
-  },
-  {
-    employee: "Emily Davis",
-    department: "Human Resources",
-    reviewer: "Michael Brown",
-    score: "4.5 / 5",
-    date: "Dec 10, 2026",
-    status: "Completed",
-  },
-  {
-    employee: "Michael Wilson",
-    department: "Sales",
-    reviewer: "Sarah Miller",
-    score: "3.9 / 5",
-    date: "Dec 08, 2026",
-    status: "Completed",
-  },
-  {
-    employee: "Sophia Martinez",
-    department: "Marketing",
-    reviewer: "David Clark",
-    score: "-",
-    date: "Dec 15, 2026",
-    status: "In Progress",
-  },
-  {
-    employee: "James Taylor",
-    department: "Finance",
-    reviewer: "Michael Brown",
-    score: "-",
-    date: "Dec 18, 2026",
-    status: "Pending",
-  },
-];
+const getArray = (data) => {
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.content)) return data.content;
+  return [];
+};
+
+const formatDate = (date) => {
+  if (!date) return "-";
+
+  return new Date(`${date}`.slice(0, 10)).toLocaleDateString("en-US", {
+    month: "short",
+    day: "2-digit",
+    year: "numeric",
+  });
+};
 
 function PerformanceReports() {
-  const [evaluationPeriod, setEvaluationPeriod] = useState("all");
+  const currentYear = new Date().getFullYear();
 
-  const filteredEvaluations = evaluations.filter((evaluation) => {
-    if (evaluationPeriod === "all") return true;
+  const [selectedYear, setSelectedYear] = useState(String(currentYear));
+  const [evaluations, setEvaluations] = useState([]);
+  const [employees, setEmployees] = useState([]);
+  const [departments, setDepartments] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-    const month = new Date(evaluation.date).getMonth();
-    const quarter = `Q${Math.floor(month / 3) + 1}`;
+  useEffect(() => {
+    const fetchPerformanceReports = async () => {
+      setLoading(true);
+      setError("");
 
-    return quarter === evaluationPeriod;
+      const results = await Promise.allSettled([
+        api.get("/performance-evaluations"),
+        api.get("/employees"),
+        api.get("/departments"),
+      ]);
+
+      const [evaluationResult, employeeResult, departmentResult] = results;
+
+      let failedCount = 0;
+
+      if (evaluationResult.status === "fulfilled") {
+        setEvaluations(getArray(evaluationResult.value.data));
+      } else {
+        failedCount++;
+      }
+
+      if (employeeResult.status === "fulfilled") {
+        setEmployees(getArray(employeeResult.value.data));
+      } else {
+        failedCount++;
+      }
+
+      if (departmentResult.status === "fulfilled") {
+        setDepartments(getArray(departmentResult.value.data));
+      } else {
+        failedCount++;
+      }
+
+      if (failedCount === 3) {
+        setError("Performance reports could not be loaded. Please check your connection and permissions.");
+      } else if (failedCount > 0) {
+        setError("Some report data could not be loaded. Check your account permissions.");
+      }
+
+      setLoading(false);
+    };
+
+    fetchPerformanceReports();
+  }, []);
+
+  const getEmployee = (employeeId) =>
+    employees.find(
+      (employee) => Number(employee.id) === Number(employeeId)
+    );
+
+  const getDepartmentName = (employeeId) => {
+    const employee = getEmployee(employeeId);
+
+    if (!employee?.departmentId) return "Unassigned";
+
+    const department = departments.find(
+      (item) => Number(item.id) === Number(employee.departmentId)
+    );
+
+    return department?.name || "Unassigned";
+  };
+
+  const getScore = (evaluation) =>
+    Number(evaluation.averageScore) || 0;
+
+  const getRatingCategory = (score) => {
+    if (score >= 8) return "Excellent";
+    if (score >= 6) return "Good";
+    if (score >= 4) return "Average";
+    return "Needs Improvement";
+  };
+
+  const yearEvaluations = useMemo(() => {
+    return evaluations.filter((evaluation) => {
+      if (!evaluation.evaluationDate) return false;
+
+      const year = new Date(
+        `${evaluation.evaluationDate}`.slice(0, 10) + "T00:00:00"
+      ).getFullYear();
+
+      return year === Number(selectedYear);
+    });
+  }, [evaluations, selectedYear]);
+
+  const totalEvaluations = yearEvaluations.length;
+
+  const averageScore = totalEvaluations
+    ? yearEvaluations.reduce(
+        (total, evaluation) => total + getScore(evaluation),
+        0
+      ) / totalEvaluations
+    : 0;
+
+  const ratingCounts = {
+    Excellent: 0,
+    Good: 0,
+    Average: 0,
+    "Needs Improvement": 0,
+  };
+
+  yearEvaluations.forEach((evaluation) => {
+    const category = getRatingCategory(getScore(evaluation));
+    ratingCounts[category]++;
   });
+
+  const ratingData = [
+    { name: "Excellent", value: ratingCounts.Excellent },
+    { name: "Good", value: ratingCounts.Good },
+    { name: "Average", value: ratingCounts.Average },
+    {
+      name: "Needs Improvement",
+      value: ratingCounts["Needs Improvement"],
+    },
+  ];
+
+  const departmentData = departments.map((department) => {
+    const departmentEvaluations = yearEvaluations.filter(
+      (evaluation) => {
+        const employee = getEmployee(evaluation.employeeId);
+
+        return (
+          Number(employee?.departmentId) === Number(department.id)
+        );
+      }
+    );
+
+    const departmentAverage = departmentEvaluations.length
+      ? departmentEvaluations.reduce(
+          (total, evaluation) => total + getScore(evaluation),
+          0
+        ) / departmentEvaluations.length
+      : 0;
+
+    return {
+      department: department.name,
+      score: Number(departmentAverage.toFixed(2)),
+      count: departmentEvaluations.length,
+    };
+  }).filter((department) => department.count > 0);
+
+  const filteredEvaluations = [...yearEvaluations].sort(
+    (a, b) =>
+      new Date(b.evaluationDate) - new Date(a.evaluationDate)
+  );
+
+  const exportReport = () => {
+    const rows = [
+      ["Performance Reports", selectedYear],
+      [],
+      ["Total Evaluations", totalEvaluations],
+      ["Average Score", averageScore.toFixed(2) + " / 10"],
+      [],
+      ["Department Performance"],
+      ["Department", "Average Score", "Evaluation Count"],
+      ...departmentData.map((item) => [
+        item.department,
+        item.score,
+        item.count,
+      ]),
+      [],
+      ["Rating Distribution"],
+      ["Rating", "Count"],
+      ...ratingData.map((item) => [item.name, item.value]),
+      [],
+      [
+        "Employee",
+        "Department",
+        "Reviewer",
+        "Score",
+        "Evaluation Date",
+        "Evaluation Period",
+      ],
+      ...filteredEvaluations.map((evaluation) => [
+        evaluation.employeeName || "-",
+        getDepartmentName(evaluation.employeeId),
+        evaluation.evaluatorName || "-",
+        getScore(evaluation) + " / 10",
+        formatDate(evaluation.evaluationDate),
+        evaluation.evaluationPeriod || "-",
+      ]),
+    ];
+
+    const csvContent = rows
+      .map((row) =>
+        row
+          .map((value) =>
+            `"${String(value ?? "").replace(/"/g, '""')}"`
+          )
+          .join(",")
+      )
+      .join("\n");
+
+    const blob = new Blob(["\uFEFF" + csvContent], {
+      type: "text/csv;charset=utf-8;",
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = `PeopleFlow-Performance-Reports-${selectedYear}.csv`;
+    link.click();
+
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <div className="dashboard-layout">
@@ -119,14 +279,34 @@ function PerformanceReports() {
               <p>Performance insights and evaluation analytics</p>
             </div>
 
-            <button
-              className="report-export-btn"
-              onClick={() => window.print()}
-            >
-              <Download size={16} />
-              Export Report
-            </button>
+            <div className="performance-report-actions">
+              <select
+                value={selectedYear}
+                onChange={(e) => setSelectedYear(e.target.value)}
+              >
+                {[currentYear, currentYear - 1, currentYear - 2].map(
+                  (year) => (
+                    <option key={year} value={year}>
+                      {year}
+                    </option>
+                  )
+                )}
+              </select>
+
+              <button
+                className="report-export-btn"
+                onClick={exportReport}
+                disabled={loading}
+              >
+                <Download size={16} />
+                Export Report
+              </button>
+            </div>
           </div>
+
+          {error && (
+            <p className="performance-report-error">{error}</p>
+          )}
 
           <div className="performance-stats-grid">
             <div className="performance-stat-card">
@@ -135,7 +315,7 @@ function PerformanceReports() {
               </div>
               <div>
                 <p>Total Evaluations</p>
-                <h2>186</h2>
+                <h2>{loading ? "..." : totalEvaluations}</h2>
                 <span>Across all departments</span>
               </div>
             </div>
@@ -145,20 +325,9 @@ function PerformanceReports() {
                 <CheckCircle2 size={21} />
               </div>
               <div>
-                <p>Completed Reviews</p>
-                <h2>142</h2>
-                <span>76.3% completion rate</span>
-              </div>
-            </div>
-
-            <div className="performance-stat-card">
-              <div className="performance-stat-icon orange">
-                <Clock3 size={21} />
-              </div>
-              <div>
-                <p>Pending Reviews</p>
-                <h2>44</h2>
-                <span>Awaiting evaluation</span>
+                <p>Recorded Evaluations</p>
+                <h2>{loading ? "..." : totalEvaluations}</h2>
+                <span>Saved evaluation records</span>
               </div>
             </div>
 
@@ -168,8 +337,10 @@ function PerformanceReports() {
               </div>
               <div>
                 <p>Average Score</p>
-                <h2>4.3 / 5</h2>
-                <span>Strong overall performance</span>
+                <h2>
+                  {loading ? "..." : `${averageScore.toFixed(1)} / 10`}
+                </h2>
+                <span>Organization average</span>
               </div>
             </div>
           </div>
@@ -181,15 +352,21 @@ function PerformanceReports() {
                   <h3>Average Score by Department</h3>
                   <p>Department performance comparison</p>
                 </div>
-                <span className="chart-period">2026</span>
+                <span className="chart-period">{selectedYear}</span>
               </div>
 
               <div className="performance-chart-container">
                 <ResponsiveContainer width="100%" height={280}>
                   <BarChart data={departmentData}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                    <XAxis dataKey="department" tick={{ fontSize: 11 }} />
-                    <YAxis domain={[0, 5]} />
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      vertical={false}
+                    />
+                    <XAxis
+                      dataKey="department"
+                      tick={{ fontSize: 11 }}
+                    />
+                    <YAxis domain={[0, 10]} />
                     <Tooltip />
                     <Bar
                       dataKey="score"
@@ -236,16 +413,26 @@ function PerformanceReports() {
               </div>
 
               <div className="performance-chart-legend">
-                {ratingData.map((item, index) => (
-                  <div key={item.name}>
-                    <span
-                      className="legend-dot"
-                      style={{ backgroundColor: ratingColors[index] }}
-                    />
-                    <span>{item.name}</span>
-                    <strong>{item.value}%</strong>
-                  </div>
-                ))}
+                {ratingData.map((item, index) => {
+                  const percentage = totalEvaluations
+                    ? Math.round(
+                        (item.value / totalEvaluations) * 100
+                      )
+                    : 0;
+
+                  return (
+                    <div key={item.name}>
+                      <span
+                        className="legend-dot"
+                        style={{
+                          backgroundColor: ratingColors[index],
+                        }}
+                      />
+                      <span>{item.name}</span>
+                      <strong>{percentage}%</strong>
+                    </div>
+                  );
+                })}
               </div>
             </section>
           </div>
@@ -266,19 +453,26 @@ function PerformanceReports() {
                 >
                   <div className="department-score-info">
                     <span>{item.department}</span>
-                    <strong>{item.score.toFixed(1)} / 5</strong>
+                    <strong>{item.score.toFixed(1)} / 10</strong>
                   </div>
 
                   <div className="department-score-track">
                     <div
                       className="department-score-fill"
                       style={{
-                        width: `${(item.score / 5) * 100}%`,
+                        width: `${Math.min(
+                          (item.score / 10) * 100,
+                          100
+                        )}%`,
                       }}
                     />
                   </div>
                 </div>
               ))}
+
+              {!loading && departmentData.length === 0 && (
+                <p>No department evaluation data found.</p>
+              )}
             </div>
           </section>
 
@@ -290,19 +484,10 @@ function PerformanceReports() {
               </div>
 
               <div className="performance-table-actions">
-                <select
-                  value={evaluationPeriod}
-                  onChange={(e) => setEvaluationPeriod(e.target.value)}
-                  className="performance-period-filter"
+                <Link
+                  to="/performance"
+                  className="performance-view-all"
                 >
-                  <option value="all">All Periods</option>
-                  <option value="Q1">Q1</option>
-                  <option value="Q2">Q2</option>
-                  <option value="Q3">Q3</option>
-                  <option value="Q4">Q4</option>
-                </select>
-
-                <Link to="/performance" className="performance-view-all">
                   View All
                 </Link>
               </div>
@@ -317,38 +502,39 @@ function PerformanceReports() {
                     <th>Reviewer</th>
                     <th>Score</th>
                     <th>Review Date</th>
-                    <th>Status</th>
+                    <th>Period</th>
                   </tr>
                 </thead>
 
                 <tbody>
                   {filteredEvaluations.map((evaluation) => (
-                    <tr key={evaluation.employee}>
+                    <tr key={evaluation.id}>
                       <td className="performance-employee-name">
-                        {evaluation.employee}
+                        {evaluation.employeeName || "-"}
                       </td>
-                      <td>{evaluation.department}</td>
-                      <td>{evaluation.reviewer}</td>
-                      <td className="performance-score">
-                        {evaluation.score}
-                      </td>
-                      <td>{evaluation.date}</td>
                       <td>
-                        <span
-                          className={`evaluation-status ${evaluation.status
-                            .toLowerCase()
-                            .replace(" ", "-")}`}
-                        >
-                          {evaluation.status}
-                        </span>
+                        {getDepartmentName(evaluation.employeeId)}
+                      </td>
+                      <td>{evaluation.evaluatorName || "-"}</td>
+                      <td className="performance-score">
+                        {getScore(evaluation).toFixed(1)} / 10
+                      </td>
+                      <td>{formatDate(evaluation.evaluationDate)}</td>
+                      <td>
+                        {evaluation.evaluationPeriod || "-"}
                       </td>
                     </tr>
                   ))}
 
                   {filteredEvaluations.length === 0 && (
                     <tr>
-                      <td colSpan="6" className="performance-no-results">
-                        No evaluations found for this period.
+                      <td
+                        colSpan="6"
+                        className="performance-no-results"
+                      >
+                        {loading
+                          ? "Loading evaluations..."
+                          : "No evaluations found for this year."}
                       </td>
                     </tr>
                   )}

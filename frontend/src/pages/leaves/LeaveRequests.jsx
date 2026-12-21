@@ -1,8 +1,10 @@
 
+import { useEffect, useMemo, useState } from "react";
 import "./LeaveRequests.css";
 import { Link } from "react-router-dom";
 import Sidebar from "../../components/sidebar/Sidebar";
 import Topbar from "../../components/topbar/Topbar";
+import api from "../../api/axios";
 import {
   ClipboardList,
   Clock,
@@ -12,65 +14,138 @@ import {
   ClipboardCheck,
 } from "lucide-react";
 
-const leaveRequests = [
-  {
-    id: "LR-1001",
-    employee: "Sarah Williams",
-    initials: "SW",
-    department: "Human Resources",
-    type: "Annual Leave",
-    start: "Dec 22, 2026",
-    end: "Dec 26, 2026",
-    days: 5,
-    status: "Pending",
-  },
-  {
-    id: "LR-1002",
-    employee: "Michael Brown",
-    initials: "MB",
-    department: "Engineering",
-    type: "Sick Leave",
-    start: "Dec 15, 2026",
-    end: "Dec 17, 2026",
-    days: 3,
-    status: "Approved",
-  },
-  {
-    id: "LR-1003",
-    employee: "Emily Davis",
-    initials: "ED",
-    department: "Marketing",
-    type: "Personal Leave",
-    start: "Dec 20, 2026",
-    end: "Dec 20, 2026",
-    days: 1,
-    status: "Rejected",
-  },
-  {
-    id: "LR-1004",
-    employee: "James Wilson",
-    initials: "JW",
-    department: "Finance",
-    type: "Annual Leave",
-    start: "Dec 28, 2026",
-    end: "Dec 31, 2026",
-    days: 4,
-    status: "Pending",
-  },
-  {
-    id: "LR-1005",
-    employee: "Olivia Taylor",
-    initials: "OT",
-    department: "Engineering",
-    type: "Annual Leave",
-    start: "Jan 05, 2027",
-    end: "Jan 09, 2027",
-    days: 5,
-    status: "Approved",
-  },
-];
+const leaveTypeLabels = {
+  ANNUAL: "Annual Leave",
+  SICK: "Sick Leave",
+  MATERNITY: "Maternity Leave",
+  PATERNITY: "Paternity Leave",
+  UNPAID: "Unpaid Leave",
+  MARRIAGE: "Marriage Leave",
+  BEREAVEMENT: "Bereavement Leave",
+  OTHER: "Other",
+};
+
+const statusLabels = {
+  PENDING: "Pending",
+  APPROVED: "Approved",
+  REJECTED: "Rejected",
+};
+
+function formatDate(date) {
+  if (!date) return "—";
+
+  return new Date(`${date}T00:00:00`).toLocaleDateString("tr-TR");
+}
+
+function calculateDays(startDate, endDate) {
+  if (!startDate || !endDate) return 0;
+
+  const start = new Date(`${startDate}T00:00:00`);
+  const end = new Date(`${endDate}T00:00:00`);
+
+  return Math.floor((end - start) / (1000 * 60 * 60 * 24)) + 1;
+}
 
 function LeaveRequests() {
+  const [leaveRequests, setLeaveRequests] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+
+  useEffect(() => {
+    const fetchLeaveRequests = async () => {
+      try {
+        setLoading(true);
+        const response = await api.get("/leave-requests");
+        setLeaveRequests(response.data);
+        setError("");
+      } catch (err) {
+        setError(
+          err.response?.data?.message ||
+          "İzin talepleri yüklenirken bir hata oluştu."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchLeaveRequests();
+  }, []);
+
+  const filteredRequests = useMemo(() => {
+    return leaveRequests.filter((request) => {
+      const searchValue = search.toLowerCase();
+
+      const matchesSearch =
+        String(request.id).includes(searchValue) ||
+        request.employeeName?.toLowerCase().includes(searchValue) ||
+        request.employeeNumber?.toLowerCase().includes(searchValue);
+
+      const matchesStatus =
+        statusFilter === "all" || request.status === statusFilter;
+
+      return matchesSearch && matchesStatus;
+    });
+  }, [leaveRequests, search, statusFilter]);
+
+  const pendingCount = leaveRequests.filter(
+    (request) => request.status === "PENDING"
+  ).length;
+
+  const approvedCount = leaveRequests.filter(
+    (request) => request.status === "APPROVED"
+  ).length;
+
+  const rejectedCount = leaveRequests.filter(
+    (request) => request.status === "REJECTED"
+  ).length;
+
+  const handleExport = () => {
+    const headers = [
+      "Request ID",
+      "Employee",
+      "Employee Number",
+      "Leave Type",
+      "Start Date",
+      "End Date",
+      "Days",
+      "Status",
+    ];
+
+    const rows = filteredRequests.map((request) => [
+      request.id,
+      request.employeeName,
+      request.employeeNumber,
+      leaveTypeLabels[request.leaveType] || request.leaveType,
+      request.startDate,
+      request.endDate,
+      calculateDays(request.startDate, request.endDate),
+      statusLabels[request.status] || request.status,
+    ]);
+
+    const csv = [headers, ...rows]
+      .map((row) =>
+        row
+          .map((value) => `"${String(value ?? "").replace(/"/g, '""')}"`)
+          .join(";")
+      )
+      .join("\n");
+
+    const blob = new Blob(["\uFEFF" + csv], {
+      type: "text/csv;charset=utf-8;",
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "leave-requests.csv";
+    link.click();
+
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="dashboard-layout">
       <Sidebar />
@@ -100,7 +175,6 @@ function LeaveRequests() {
             </div>
           </div>
 
-          {/* STAT CARDS */}
           <div className="leave-stats-grid">
             <div className="leave-stat-card">
               <div className="leave-stat-icon blue">
@@ -108,7 +182,7 @@ function LeaveRequests() {
               </div>
               <div>
                 <span>Total Requests</span>
-                <h3>128</h3>
+                <h3>{leaveRequests.length}</h3>
               </div>
             </div>
 
@@ -118,7 +192,7 @@ function LeaveRequests() {
               </div>
               <div>
                 <span>Pending Requests</span>
-                <h3>18</h3>
+                <h3>{pendingCount}</h3>
               </div>
             </div>
 
@@ -128,7 +202,7 @@ function LeaveRequests() {
               </div>
               <div>
                 <span>Approved Requests</span>
-                <h3>96</h3>
+                <h3>{approvedCount}</h3>
               </div>
             </div>
 
@@ -138,7 +212,7 @@ function LeaveRequests() {
               </div>
               <div>
                 <span>Rejected Requests</span>
-                <h3>14</h3>
+                <h3>{rejectedCount}</h3>
               </div>
             </div>
           </div>
@@ -150,7 +224,11 @@ function LeaveRequests() {
                 <p>Recent employee leave applications</p>
               </div>
 
-              <button className="leave-export-button">
+              <button
+                className="leave-export-button"
+                onClick={handleExport}
+                disabled={filteredRequests.length === 0}
+              >
                 <Download size={16} />
                 Export
               </button>
@@ -160,21 +238,18 @@ function LeaveRequests() {
               <input
                 type="text"
                 placeholder="Search employee or request ID..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
               />
 
-              <select defaultValue="all">
-                <option value="all">All Departments</option>
-                <option value="engineering">Engineering</option>
-                <option value="hr">Human Resources</option>
-                <option value="marketing">Marketing</option>
-                <option value="finance">Finance</option>
-              </select>
-
-              <select defaultValue="all">
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+              >
                 <option value="all">All Statuses</option>
-                <option value="pending">Pending</option>
-                <option value="approved">Approved</option>
-                <option value="rejected">Rejected</option>
+                <option value="PENDING">Pending</option>
+                <option value="APPROVED">Approved</option>
+                <option value="REJECTED">Rejected</option>
               </select>
             </div>
 
@@ -194,59 +269,81 @@ function LeaveRequests() {
                 </thead>
 
                 <tbody>
-                  {leaveRequests.map((request) => (
-                    <tr key={request.id}>
-                      <td className="leave-request-id">{request.id}</td>
-
-                      <td>
-                        <div className="leave-employee">
-                          <div className="leave-avatar">
-                            {request.initials}
-                          </div>
-                          <div>
-                            <strong>{request.employee}</strong>
-                            <span>{request.department}</span>
-                          </div>
-                        </div>
-                      </td>
-
-                      <td>{request.type}</td>
-                      <td>{request.start}</td>
-                      <td>{request.end}</td>
-                      <td>{request.days}</td>
-
-                      <td>
-                        <span
-                          className={`leave-status ${request.status.toLowerCase()}`}
-                        >
-                          {request.status}
-                        </span>
-                      </td>
-
-                      <td>
-                        <Link
-                          to={`/leaves/${request.id}`}
-                          className="leave-view-button"
-                        >
-                          View
-                        </Link>
-                      </td>
+                  {loading ? (
+                    <tr>
+                      <td colSpan="8">Loading leave requests...</td>
                     </tr>
-                  ))}
+                  ) : error ? (
+                    <tr>
+                      <td colSpan="8">{error}</td>
+                    </tr>
+                  ) : filteredRequests.length === 0 ? (
+                    <tr>
+                      <td colSpan="8">No leave requests found.</td>
+                    </tr>
+                  ) : (
+                    filteredRequests.map((request) => (
+                      <tr key={request.id}>
+                        <td className="leave-request-id">
+                          LR-{String(request.id).padStart(4, "0")}
+                        </td>
+
+                        <td>
+                          <div className="leave-employee">
+                            <div className="leave-avatar">
+                              {request.employeeName
+                                ?.split(" ")
+                                .map((part) => part[0])
+                                .slice(0, 2)
+                                .join("")
+                                .toUpperCase()}
+                            </div>
+
+                            <div>
+                              <strong>{request.employeeName}</strong>
+                              <span>{request.employeeNumber}</span>
+                            </div>
+                          </div>
+                        </td>
+
+                        <td>
+                          {leaveTypeLabels[request.leaveType] ||
+                            request.leaveType}
+                        </td>
+
+                        <td>{formatDate(request.startDate)}</td>
+                        <td>{formatDate(request.endDate)}</td>
+                        <td>
+                          {calculateDays(request.startDate, request.endDate)}
+                        </td>
+
+                        <td>
+                          <span
+                            className={`leave-status ${request.status?.toLowerCase()}`}
+                          >
+                            {statusLabels[request.status] || request.status}
+                          </span>
+                        </td>
+
+                        <td>
+                          <Link
+                            to={`/leaves/${request.id}`}
+                            className="leave-view-button"
+                          >
+                            View
+                          </Link>
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
 
             <div className="leave-pagination">
-              <span>Showing 1–5 of 128 requests</span>
-
-              <div>
-                <button disabled>Previous</button>
-                <button className="current-page">1</button>
-                <button>2</button>
-                <button>3</button>
-                <button>Next</button>
-              </div>
+              <span>
+                Showing {filteredRequests.length} of {leaveRequests.length} requests
+              </span>
             </div>
           </section>
         </section>

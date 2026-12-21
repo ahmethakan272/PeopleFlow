@@ -1,4 +1,4 @@
-
+import { useEffect, useMemo, useState } from "react";
 import {
   BarChart,
   Bar,
@@ -20,41 +20,260 @@ import Sidebar from "../../components/sidebar/Sidebar";
 import Topbar from "../../components/topbar/Topbar";
 import { Link } from "react-router-dom";
 import { Download } from "lucide-react";
-
-const leaveTypeData = [
-  { type: "Annual", requests: 65 },
-  { type: "Sick", requests: 32 },
-  { type: "Personal", requests: 18 },
-  { type: "Maternity", requests: 9 },
-  { type: "Other", requests: 12 },
-];
-
-const leaveStatusData = [
-  { name: "Approved", value: 85 },
-  { name: "Pending", value: 25 },
-  { name: "Rejected", value: 26 },
-];
-
-const monthlyData = [
-  { month: "Jan", requests: 18 },
-  { month: "Feb", requests: 24 },
-  { month: "Mar", requests: 20 },
-  { month: "Apr", requests: 32 },
-  { month: "May", requests: 28 },
-  { month: "Jun", requests: 39 },
-];
+import api from "../../api/axios";
 
 const COLORS = ["#10B981", "#F59E0B", "#EF4444"];
 
-const requests = [
-  { id: "LV-001", employee: "Sarah Williams", department: "Human Resources", type: "Annual Leave", duration: "5 Days", start: "Jan 12, 2026", status: "Approved" },
-  { id: "LV-002", employee: "John Anderson", department: "Engineering", type: "Sick Leave", duration: "2 Days", start: "Jan 18, 2026", status: "Pending" },
-  { id: "LV-003", employee: "Emily Davis", department: "Marketing", type: "Personal Leave", duration: "1 Day", start: "Jan 20, 2026", status: "Approved" },
-  { id: "LV-004", employee: "Michael Brown", department: "Finance", type: "Annual Leave", duration: "7 Days", start: "Feb 02, 2026", status: "Rejected" },
-  { id: "LV-005", employee: "Daniel Wilson", department: "Sales", type: "Sick Leave", duration: "3 Days", start: "Feb 10, 2026", status: "Approved" },
-];
+const leaveTypeLabels = {
+  ANNUAL: "Annual",
+  SICK: "Sick",
+  MATERNITY: "Maternity",
+  PATERNITY: "Paternity",
+  UNPAID: "Unpaid",
+  MARRIAGE: "Marriage",
+  BEREAVEMENT: "Bereavement",
+  OTHER: "Other",
+};
+
+const statusLabels = {
+  APPROVED: "Approved",
+  PENDING: "Pending",
+  REJECTED: "Rejected",
+};
+
+const getDuration = (startDate, endDate) => {
+  if (!startDate || !endDate) return 0;
+
+  const start = new Date(`${startDate}T00:00:00`);
+  const end = new Date(`${endDate}T00:00:00`);
+
+  const difference = Math.round(
+    (end - start) / (1000 * 60 * 60 * 24)
+  );
+
+  return difference >= 0 ? difference + 1 : 0;
+};
+
+const formatDate = (date) => {
+  if (!date) return "-";
+
+  return new Date(`${date}T00:00:00`).toLocaleDateString("en-US", {
+    month: "short",
+    day: "2-digit",
+    year: "numeric",
+  });
+};
 
 function LeaveReports() {
+  const currentYear = new Date().getFullYear();
+
+  const [selectedYear, setSelectedYear] = useState(String(currentYear));
+  const [selectedStatus, setSelectedStatus] = useState("all");
+
+  const [leaveRequests, setLeaveRequests] = useState([]);
+  const [employees, setEmployees] = useState([]);
+  const [departments, setDepartments] = useState([]);
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const fetchReportData = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const [leaveResponse, employeeResponse, departmentResponse] =
+          await Promise.all([
+            api.get("/leave-requests"),
+            api.get("/employees"),
+            api.get("/departments"),
+          ]);
+
+        setLeaveRequests(
+          Array.isArray(leaveResponse.data) ? leaveResponse.data : []
+        );
+
+        setEmployees(
+          Array.isArray(employeeResponse.data) ? employeeResponse.data : []
+        );
+
+        setDepartments(
+          Array.isArray(departmentResponse.data)
+            ? departmentResponse.data
+            : []
+        );
+      } catch (err) {
+        console.error("Leave report data error:", err);
+        setError("Failed to load leave report data.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchReportData();
+  }, []);
+
+  const employeeMap = useMemo(() => {
+    return new Map(employees.map((employee) => [employee.id, employee]));
+  }, [employees]);
+
+  const departmentMap = useMemo(() => {
+    return new Map(
+      departments.map((department) => [department.id, department.name])
+    );
+  }, [departments]);
+
+  const yearRequests = useMemo(() => {
+    return leaveRequests.filter((request) => {
+      const requestYear = new Date(request.startDate).getFullYear();
+      return requestYear === Number(selectedYear);
+    });
+  }, [leaveRequests, selectedYear]);
+
+  const filteredRequests = useMemo(() => {
+    if (selectedStatus === "all") return yearRequests;
+
+    return yearRequests.filter(
+      (request) => request.status === selectedStatus.toUpperCase()
+    );
+  }, [yearRequests, selectedStatus]);
+
+  const approvedRequests = yearRequests.filter(
+    (request) => request.status === "APPROVED"
+  );
+
+  const pendingRequests = yearRequests.filter(
+    (request) => request.status === "PENDING"
+  );
+
+  const rejectedRequests = yearRequests.filter(
+    (request) => request.status === "REJECTED"
+  );
+
+  const totalRequests = yearRequests.length;
+  const approvedCount = approvedRequests.length;
+  const pendingCount = pendingRequests.length;
+
+  const approvalRate =
+    totalRequests > 0
+      ? ((approvedCount / totalRequests) * 100).toFixed(1)
+      : "0.0";
+
+  const totalApprovedDays = approvedRequests.reduce(
+    (total, request) =>
+      total + getDuration(request.startDate, request.endDate),
+    0
+  );
+
+  const averageDuration =
+    approvedCount > 0
+      ? (totalApprovedDays / approvedCount).toFixed(1)
+      : "0.0";
+
+  const leaveTypeData = Object.entries(leaveTypeLabels).map(
+    ([type, label]) => ({
+      type: label,
+      requests: yearRequests.filter((request) => request.leaveType === type)
+        .length,
+    })
+  );
+
+  const leaveStatusData = [
+    { name: "Approved", value: approvedCount },
+    { name: "Pending", value: pendingCount },
+    { name: "Rejected", value: rejectedRequests.length },
+  ];
+
+  const monthlyData = Array.from({ length: 12 }, (_, index) => {
+    const month = new Date(Number(selectedYear), index, 1).toLocaleDateString(
+      "en-US",
+      { month: "short" }
+    );
+
+    return {
+      month,
+      requests: yearRequests.filter(
+        (request) =>
+          new Date(request.startDate).getMonth() === index
+      ).length,
+    };
+  });
+
+  const recentRequests = [...filteredRequests]
+    .sort((a, b) => {
+      return new Date(b.createdAt || b.startDate) -
+        new Date(a.createdAt || a.startDate);
+    })
+    .slice(0, 10);
+
+  const getEmployeeName = (request) => {
+    if (request.employeeName) return request.employeeName;
+
+    const employee = employeeMap.get(request.employeeId);
+
+    return employee
+      ? `${employee.firstName} ${employee.lastName}`
+      : "-";
+  };
+
+  const getDepartmentName = (request) => {
+    const employee = employeeMap.get(request.employeeId);
+
+    if (!employee) return "-";
+
+    return (
+      employee.departmentName ||
+      departmentMap.get(employee.departmentId) ||
+      "-"
+    );
+  };
+
+  const exportReport = () => {
+    const headers = [
+      "Request ID",
+      "Employee",
+      "Department",
+      "Leave Type",
+      "Duration",
+      "Start Date",
+      "End Date",
+      "Status",
+    ];
+
+    const rows = filteredRequests.map((request) => [
+      request.id,
+      getEmployeeName(request),
+      getDepartmentName(request),
+      leaveTypeLabels[request.leaveType] || request.leaveType,
+      `${getDuration(request.startDate, request.endDate)} Days`,
+      request.startDate,
+      request.endDate,
+      statusLabels[request.status] || request.status,
+    ]);
+
+    const csvContent = [headers, ...rows]
+      .map((row) =>
+        row
+          .map((value) => `"${String(value ?? "").replace(/"/g, '""')}"`)
+          .join(",")
+      )
+      .join("\n");
+
+    const blob = new Blob(["\uFEFF" + csvContent], {
+      type: "text/csv;charset=utf-8;",
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = `leave-report-${selectedYear}.csv`;
+    link.click();
+
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="dashboard-layout">
       <Sidebar />
@@ -69,6 +288,7 @@ function LeaveReports() {
           <Link to="/reports" className="report-back-button">
             ← Back to Reports
           </Link>
+
           <div className="leave-report-heading">
             <div>
               <h1>Leave Reports</h1>
@@ -78,40 +298,56 @@ function LeaveReports() {
             </div>
 
             <div className="leave-report-actions">
-              <select defaultValue="2026">
-                <option value="2026">2026</option>
-                <option value="2025">2025</option>
-                <option value="2024">2024</option>
+              <select
+                value={selectedYear}
+                onChange={(e) => setSelectedYear(e.target.value)}
+              >
+                {[currentYear, currentYear - 1, currentYear - 2].map(
+                  (year) => (
+                    <option key={year} value={year}>
+                      {year}
+                    </option>
+                  )
+                )}
               </select>
-              <button className="leave-report-export-button">
+
+              <button
+                className="leave-report-export-button"
+                onClick={exportReport}
+                disabled={loading}
+              >
                 <Download size={16} />
                 Export Report
               </button>
             </div>
           </div>
 
+          {error && <p className="leave-report-error">{error}</p>}
+
           <section className="leave-report-stats">
             <div className="leave-report-stat">
               <span>Total Requests</span>
-              <h2>136</h2>
+              <h2>{loading ? "..." : totalRequests}</h2>
               <small>Current year</small>
             </div>
 
             <div className="leave-report-stat">
               <span>Approved Requests</span>
-              <h2>85</h2>
-              <small className="leave-green">62.5% approval rate</small>
+              <h2>{loading ? "..." : approvedCount}</h2>
+              <small className="leave-green">
+                {approvalRate}% approval rate
+              </small>
             </div>
 
             <div className="leave-report-stat">
               <span>Pending Requests</span>
-              <h2>25</h2>
+              <h2>{loading ? "..." : pendingCount}</h2>
               <small className="leave-orange">Awaiting review</small>
             </div>
 
             <div className="leave-report-stat">
               <span>Average Leave Duration</span>
-              <h2>4.2 Days</h2>
+              <h2>{loading ? "..." : `${averageDuration} Days`}</h2>
               <small>Per approved request</small>
             </div>
           </section>
@@ -128,7 +364,7 @@ function LeaveReports() {
                   <BarChart data={leaveTypeData}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} />
                     <XAxis dataKey="type" />
-                    <YAxis />
+                    <YAxis allowDecimals={false} />
                     <Tooltip />
                     <Bar
                       dataKey="requests"
@@ -159,10 +395,7 @@ function LeaveReports() {
                       label
                     >
                       {leaveStatusData.map((entry, index) => (
-                        <Cell
-                          key={entry.name}
-                          fill={COLORS[index]}
-                        />
+                        <Cell key={entry.name} fill={COLORS[index]} />
                       ))}
                     </Pie>
                     <Tooltip />
@@ -183,7 +416,7 @@ function LeaveReports() {
                   <LineChart data={monthlyData}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} />
                     <XAxis dataKey="month" />
-                    <YAxis />
+                    <YAxis allowDecimals={false} />
                     <Tooltip />
                     <Line
                       type="monotone"
@@ -206,7 +439,10 @@ function LeaveReports() {
               </div>
 
               <div className="leave-table-actions">
-                <select defaultValue="all">
+                <select
+                  value={selectedStatus}
+                  onChange={(e) => setSelectedStatus(e.target.value)}
+                >
                   <option value="all">All Statuses</option>
                   <option value="approved">Approved</option>
                   <option value="pending">Pending</option>
@@ -234,25 +470,42 @@ function LeaveReports() {
                 </thead>
 
                 <tbody>
-                  {requests.map((request) => (
-                    <tr key={request.id}>
-                      <td>{request.id}</td>
-                      <td className="leave-employee-name">
-                        {request.employee}
-                      </td>
-                      <td>{request.department}</td>
-                      <td>{request.type}</td>
-                      <td>{request.duration}</td>
-                      <td>{request.start}</td>
-                      <td>
-                        <span
-                          className={`leave-status ${request.status.toLowerCase()}`}
-                        >
-                          {request.status}
-                        </span>
-                      </td>
+                  {loading ? (
+                    <tr>
+                      <td colSpan="7">Loading leave requests...</td>
                     </tr>
-                  ))}
+                  ) : recentRequests.length === 0 ? (
+                    <tr>
+                      <td colSpan="7">No leave requests found.</td>
+                    </tr>
+                  ) : (
+                    recentRequests.map((request) => (
+                      <tr key={request.id}>
+                        <td>{request.id}</td>
+                        <td className="leave-employee-name">
+                          {getEmployeeName(request)}
+                        </td>
+                        <td>{getDepartmentName(request)}</td>
+                        <td>
+                          {leaveTypeLabels[request.leaveType] ||
+                            request.leaveType}
+                        </td>
+                        <td>
+                          {getDuration(request.startDate, request.endDate)} Days
+                        </td>
+                        <td>{formatDate(request.startDate)}</td>
+                        <td>
+                          <span
+                            className={`leave-status ${(
+                              statusLabels[request.status] || request.status
+                            ).toLowerCase()}`}
+                          >
+                            {statusLabels[request.status] || request.status}
+                          </span>
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>

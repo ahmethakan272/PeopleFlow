@@ -1,11 +1,105 @@
 
+import { useEffect, useState } from "react";
 import "./CreatePayroll.css";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Sidebar from "../../components/sidebar/Sidebar";
 import Topbar from "../../components/topbar/Topbar";
 import { ArrowLeft } from "lucide-react";
+import api from "../../api/axios";
+
+const initialForm = {
+  employeeId: "",
+  payrollMonth: "",
+  payrollYear: new Date().getFullYear(),
+  paymentDate: "",
+  grossSalary: "",
+  bonus: "0",
+  overtimePay: "0",
+  additionalPayment: "0",
+  performanceBonus: "0",
+  socialSecurityDeduction: "0",
+  unemploymentDeduction: "0",
+  incomeTax: "0",
+  stampTax: "0",
+  description: "",
+};
 
 function CreatePayroll() {
+  const navigate = useNavigate();
+
+  const [employees, setEmployees] = useState([]);
+  const [form, setForm] = useState(initialForm);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const fetchEmployees = async () => {
+      try {
+        const response = await api.get("/employees");
+        setEmployees(response.data);
+      } catch (err) {
+        setError(
+          err.response?.data?.message ||
+          "Employees could not be loaded."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchEmployees();
+  }, []);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    setForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+
+    if (!form.employeeId || !form.payrollMonth || !form.payrollYear || !form.grossSalary) {
+      setError("Please fill in all required fields.");
+      return;
+    }
+
+    const payload = {
+      employeeId: Number(form.employeeId),
+      payrollMonth: Number(form.payrollMonth),
+      payrollYear: Number(form.payrollYear),
+      grossSalary: Number(form.grossSalary),
+      bonus: Number(form.bonus || 0),
+      overtimePay: Number(form.overtimePay || 0),
+      additionalPayment: Number(form.additionalPayment || 0),
+      performanceBonus: Number(form.performanceBonus || 0),
+      socialSecurityDeduction: Number(form.socialSecurityDeduction || 0),
+      unemploymentDeduction: Number(form.unemploymentDeduction || 0),
+      incomeTax: Number(form.incomeTax || 0),
+      stampTax: Number(form.stampTax || 0),
+      paymentDate: form.paymentDate || null,
+      description: form.description,
+    };
+
+    try {
+      setSaving(true);
+      await api.post("/payrolls", payload);
+      navigate("/payrolls");
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+        "Payroll could not be created. Please check the information."
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <div className="dashboard-layout">
       <Sidebar />
@@ -38,7 +132,9 @@ function CreatePayroll() {
             <span className="payroll-period-badge">New Record</span>
           </div>
 
-          <form className="create-payroll-form">
+          {error && <div className="payroll-error">{error}</div>}
+
+          <form className="create-payroll-form" onSubmit={handleSubmit}>
             <section className="payroll-form-section">
               <div className="payroll-section-title">
                 <h3>Employee Information</h3>
@@ -47,35 +143,23 @@ function CreatePayroll() {
 
               <div className="payroll-form-grid">
                 <div className="payroll-form-group full-width">
-                  <label>Employee</label>
-                  <select defaultValue="">
-                    <option value="" disabled>Select employee</option>
-                    <option>John Anderson - EMP001</option>
-                    <option>Sarah Williams - EMP002</option>
-                    <option>Michael Brown - EMP003</option>
-                    <option>Emily Davis - EMP004</option>
-                    <option>David Wilson - EMP005</option>
+                  <label>Employee *</label>
+                  <select
+                    name="employeeId"
+                    value={form.employeeId}
+                    onChange={handleChange}
+                    required
+                    disabled={loading}
+                  >
+                    <option value="">
+                      {loading ? "Loading employees..." : "Select employee"}
+                    </option>
+                    {employees.map((employee) => (
+                      <option key={employee.id} value={employee.id}>
+                        {employee.firstName} {employee.lastName} - {employee.employeeNumber}
+                      </option>
+                    ))}
                   </select>
-                </div>
-
-                <div className="payroll-form-group">
-                  <label>Department</label>
-                  <select defaultValue="">
-                    <option value="" disabled>Select department</option>
-                    <option>Engineering</option>
-                    <option>Human Resources</option>
-                    <option>Marketing</option>
-                    <option>Finance</option>
-                    <option>Sales</option>
-                  </select>
-                </div>
-
-                <div className="payroll-form-group">
-                  <label>Position</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Software Engineer"
-                  />
                 </div>
               </div>
             </section>
@@ -88,44 +172,46 @@ function CreatePayroll() {
 
               <div className="payroll-form-grid">
                 <div className="payroll-form-group">
-                  <label>Payroll Month</label>
-                  <select defaultValue="">
-                    <option value="" disabled>Select month</option>
-                    <option>January</option>
-                    <option>February</option>
-                    <option>March</option>
-                    <option>April</option>
-                    <option>May</option>
-                    <option>June</option>
-                    <option>July</option>
-                    <option>August</option>
-                    <option>September</option>
-                    <option>October</option>
-                    <option>November</option>
-                    <option>December</option>
+                  <label>Payroll Month *</label>
+                  <select
+                    name="payrollMonth"
+                    value={form.payrollMonth}
+                    onChange={handleChange}
+                    required
+                  >
+                    <option value="">Select month</option>
+                    {[
+                      "January", "February", "March", "April",
+                      "May", "June", "July", "August",
+                      "September", "October", "November", "December"
+                    ].map((month, index) => (
+                      <option key={month} value={index + 1}>
+                        {month}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
                 <div className="payroll-form-group">
-                  <label>Payroll Year</label>
-                  <input type="number" placeholder="2026" />
+                  <label>Payroll Year *</label>
+                  <input
+                    type="number"
+                    name="payrollYear"
+                    value={form.payrollYear}
+                    onChange={handleChange}
+                    min="2000"
+                    required
+                  />
                 </div>
 
                 <div className="payroll-form-group">
                   <label>Payment Date</label>
-                  <input type="date" />
-                </div>
-
-                <div className="payroll-form-group">
-                  <label>Payment Method</label>
-                  <select defaultValue="">
-                    <option value="" disabled>
-                      Select payment method
-                    </option>
-                    <option>Bank Transfer</option>
-                    <option>Cash</option>
-                    <option>Other</option>
-                  </select>
+                  <input
+                    type="date"
+                    name="paymentDate"
+                    value={form.paymentDate}
+                    onChange={handleChange}
+                  />
                 </div>
               </div>
             </section>
@@ -138,38 +224,56 @@ function CreatePayroll() {
 
               <div className="payroll-form-grid">
                 <div className="payroll-form-group">
-                  <label>Base Salary ($)</label>
-                  <input type="number" placeholder="5000" />
+                  <label>Gross Salary *</label>
+                  <input
+                    type="number"
+                    name="grossSalary"
+                    value={form.grossSalary}
+                    onChange={handleChange}
+                    min="0.01"
+                    step="0.01"
+                    required
+                  />
                 </div>
 
                 <div className="payroll-form-group">
-                  <label>Bonus ($)</label>
-                  <input type="number" placeholder="500" />
+                  <label>Bonus</label>
+                  <input type="number" name="bonus" value={form.bonus} onChange={handleChange} min="0" step="0.01" />
                 </div>
 
                 <div className="payroll-form-group">
-                  <label>Overtime Pay ($)</label>
-                  <input type="number" placeholder="200" />
+                  <label>Overtime Pay</label>
+                  <input type="number" name="overtimePay" value={form.overtimePay} onChange={handleChange} min="0" step="0.01" />
                 </div>
 
                 <div className="payroll-form-group">
-                  <label>Other Earnings ($)</label>
-                  <input type="number" placeholder="0" />
+                  <label>Additional Payment</label>
+                  <input type="number" name="additionalPayment" value={form.additionalPayment} onChange={handleChange} min="0" step="0.01" />
                 </div>
 
                 <div className="payroll-form-group">
-                  <label>Tax Deduction ($)</label>
-                  <input type="number" placeholder="600" />
+                  <label>Performance Bonus</label>
+                  <input type="number" name="performanceBonus" value={form.performanceBonus} onChange={handleChange} min="0" step="0.01" />
                 </div>
 
                 <div className="payroll-form-group">
-                  <label>Insurance Deduction ($)</label>
-                  <input type="number" placeholder="250" />
+                  <label>Social Security Deduction</label>
+                  <input type="number" name="socialSecurityDeduction" value={form.socialSecurityDeduction} onChange={handleChange} min="0" step="0.01" />
                 </div>
 
                 <div className="payroll-form-group">
-                  <label>Other Deductions ($)</label>
-                  <input type="number" placeholder="0" />
+                  <label>Unemployment Deduction</label>
+                  <input type="number" name="unemploymentDeduction" value={form.unemploymentDeduction} onChange={handleChange} min="0" step="0.01" />
+                </div>
+
+                <div className="payroll-form-group">
+                  <label>Income Tax</label>
+                  <input type="number" name="incomeTax" value={form.incomeTax} onChange={handleChange} min="0" step="0.01" />
+                </div>
+
+                <div className="payroll-form-group">
+                  <label>Stamp Tax</label>
+                  <input type="number" name="stampTax" value={form.stampTax} onChange={handleChange} min="0" step="0.01" />
                 </div>
               </div>
             </section>
@@ -183,25 +287,26 @@ function CreatePayroll() {
               <div className="payroll-form-group full-width">
                 <label>Notes</label>
                 <textarea
+                  name="description"
                   rows="4"
+                  value={form.description}
+                  onChange={handleChange}
                   placeholder="Enter additional notes..."
                 />
               </div>
             </section>
 
             <div className="create-payroll-actions">
-              <Link
-                to="/payrolls"
-                className="payroll-cancel-btn"
-              >
+              <Link to="/payrolls" className="payroll-cancel-btn">
                 Cancel
               </Link>
 
               <button
                 type="submit"
                 className="payroll-submit-btn"
+                disabled={saving || loading}
               >
-                Create Payroll
+                {saving ? "Creating..." : "Create Payroll"}
               </button>
             </div>
           </form>

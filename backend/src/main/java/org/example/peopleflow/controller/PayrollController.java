@@ -55,6 +55,20 @@ public class PayrollController {
         );
     }
 
+    // GET MY PAYROLL DETAIL
+    @PreAuthorize("hasRole('EMPLOYEE')")
+    @GetMapping("/my/{id}")
+    public ResponseEntity<PayrollResponseDto> getMyPayrollById(
+            @PathVariable Long id,
+            Authentication authentication) {
+
+        return ResponseEntity.ok(
+                payrollService.getMyPayrollById(
+                        authentication.getName(), id
+                )
+        );
+    }
+
     // FIND PENDING PAYROLLS
     @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @GetMapping("/pending")

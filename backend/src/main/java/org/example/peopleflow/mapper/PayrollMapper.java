@@ -41,10 +41,7 @@ public class PayrollMapper {
 
         payroll.setEmployee(employee);
 
-        // totalIncome, totalDeduction ve netSalary
-        // Service katmanında hesaplanacak.
-
-        // status Entity içerisindeki varsayılan PENDING değerini korur.
+        // Status varsayılan olarak PENDING kalır.
 
         return payroll;
     }
@@ -73,6 +70,9 @@ public class PayrollMapper {
         payroll.setPayrollYear(dto.getPayrollYear());
         payroll.setPaymentDate(dto.getPaymentDate());
         payroll.setDescription(dto.getDescription());
+
+        // Ödeme durumunu güncelle
+        payroll.setStatus(dto.getStatus());
     }
 
     // ENTITY -> RESPONSE DTO

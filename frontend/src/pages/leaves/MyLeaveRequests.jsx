@@ -1,8 +1,10 @@
 
+import { useEffect, useMemo, useState } from "react";
 import "./MyLeaveRequests.css";
 import { Link } from "react-router-dom";
 import Sidebar from "../../components/sidebar/Sidebar";
 import Topbar from "../../components/topbar/Topbar";
+import api from "../../api/axios";
 import {
   Plus,
   ClipboardList,
@@ -11,15 +13,115 @@ import {
   CalendarDays,
 } from "lucide-react";
 
+const leaveTypeLabels = {
+  ANNUAL: "Annual Leave",
+  SICK: "Sick Leave",
+  MATERNITY: "Maternity Leave",
+  PATERNITY: "Paternity Leave",
+  UNPAID: "Unpaid Leave",
+  MARRIAGE: "Marriage Leave",
+  BEREAVEMENT: "Bereavement Leave",
+  OTHER: "Other",
+};
+
+function formatDate(date) {
+  if (!date) return "—";
+
+  return new Date(`${date}T00:00:00`).toLocaleDateString("en-US", {
+    month: "short",
+    day: "2-digit",
+    year: "numeric",
+  });
+}
+
+function calculateDays(startDate, endDate) {
+  if (!startDate || !endDate) return 0;
+
+  const start = new Date(`${startDate}T00:00:00`);
+  const end = new Date(`${endDate}T00:00:00`);
+
+  return Math.floor((end - start) / (1000 * 60 * 60 * 24)) + 1;
+}
+
 function MyLeaveRequests() {
-  const leaveRequests = [
-    { id: "LEV-2026-006", type: "Annual Leave", start: "Dec 21, 2026", end: "Dec 25, 2026", days: 5, date: "Dec 10, 2026", status: "Approved" },
-    { id: "LEV-2026-005", type: "Sick Leave", start: "Dec 14, 2026", end: "Dec 15, 2026", days: 2, date: "Dec 12, 2026", status: "Pending" },
-    { id: "LEV-2026-004", type: "Personal Leave", start: "Nov 18, 2026", end: "Nov 18, 2026", days: 1, date: "Nov 15, 2026", status: "Rejected" },
-    { id: "LEV-2026-003", type: "Annual Leave", start: "Oct 05, 2026", end: "Oct 09, 2026", days: 5, date: "Sep 20, 2026", status: "Approved" },
-    { id: "LEV-2026-002", type: "Sick Leave", start: "Aug 12, 2026", end: "Aug 12, 2026", days: 1, date: "Aug 11, 2026", status: "Approved" },
-    { id: "LEV-2026-001", type: "Annual Leave", start: "Jul 06, 2026", end: "Jul 10, 2026", days: 5, date: "Jun 20, 2026", status: "Approved" },
-  ];
+  const [leaveRequests, setLeaveRequests] = useState([]);
+  const [employee, setEmployee] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [selectedYear, setSelectedYear] = useState(
+    String(new Date().getFullYear())
+  );
+
+  useEffect(() => {
+    const fetchMyLeaveRequests = async () => {
+      try {
+        setLoading(true);
+
+        const [leaveResponse, employeeResponse] = await Promise.all([
+          api.get("/leave-requests/my"),
+          api.get("/employees/me"),
+        ]);
+
+        setLeaveRequests(leaveResponse.data);
+        setEmployee(employeeResponse.data);
+        setError("");
+      } catch (err) {
+        setError(
+          err.response?.data?.message ||
+          "An error occurred while loading your leave requests."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchMyLeaveRequests();
+  }, []);
+
+  const filteredRequests = useMemo(() => {
+    if (selectedYear === "ALL") return leaveRequests;
+
+    return leaveRequests.filter(
+      (request) =>
+        request.startDate?.slice(0, 4) === selectedYear
+    );
+  }, [leaveRequests, selectedYear]);
+
+  const totalRequests = filteredRequests.length;
+
+  const approvedRequests = filteredRequests.filter(
+    (request) => request.status === "APPROVED"
+  );
+
+  const pendingRequests = filteredRequests.filter(
+    (request) => request.status === "PENDING"
+  );
+
+  const daysUsed = approvedRequests.reduce(
+    (total, request) =>
+      total + calculateDays(request.startDate, request.endDate),
+    0
+  );
+
+  const years = [
+    ...new Set(
+      leaveRequests
+        .map((request) => request.startDate?.slice(0, 4))
+        .filter(Boolean)
+    ),
+  ].sort((a, b) => b.localeCompare(a));
+
+  const employeeName = employee
+    ? `${employee.firstName || ""} ${employee.lastName || ""}`.trim()
+    : "Employee";
+
+  const initials = employeeName
+    .split(" ")
+    .filter(Boolean)
+    .map((part) => part[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
 
   return (
     <div className="dashboard-layout">
@@ -36,7 +138,8 @@ function MyLeaveRequests() {
             <div>
               <h1>My Leave Requests</h1>
               <p>
-                View your leave history and monitor the status of your applications.
+                View your leave history and monitor the status of your
+                applications.
               </p>
             </div>
 
@@ -47,17 +150,27 @@ function MyLeaveRequests() {
           </div>
 
           <div className="my-leave-profile-card">
-            <div className="my-leave-profile-avatar">JA</div>
+            <div className="my-leave-profile-avatar">
+              {initials || "EM"}
+            </div>
 
             <div className="my-leave-employee-info">
-              <h2>John Anderson</h2>
-              <p>Senior Developer · Engineering Department</p>
-              <span>Employee ID: EMP-2024-001</span>
+              <h2>{employeeName}</h2>
+              <p>
+                {employee?.position || "Employee"}
+                {employee?.departmentName
+                  ? ` · ${employee.departmentName}`
+                  : ""}
+              </p>
+              <span>
+                Employee ID: {employee?.employeeNumber || "—"}
+              </span>
             </div>
 
             <div className="my-leave-period">
               <span>Current Leave Balance</span>
-              <strong>14 Days</strong>
+              <strong>—</strong>
+              <small>Not provided by backend</small>
             </div>
           </div>
 
@@ -68,7 +181,7 @@ function MyLeaveRequests() {
               </div>
               <div>
                 <span>Total Requests</span>
-                <h2>6</h2>
+                <h2>{totalRequests}</h2>
                 <small>All applications</small>
               </div>
             </div>
@@ -79,7 +192,7 @@ function MyLeaveRequests() {
               </div>
               <div>
                 <span>Approved</span>
-                <h2>4</h2>
+                <h2>{approvedRequests.length}</h2>
                 <small>Successfully approved</small>
               </div>
             </div>
@@ -90,7 +203,7 @@ function MyLeaveRequests() {
               </div>
               <div>
                 <span>Pending</span>
-                <h2>1</h2>
+                <h2>{pendingRequests.length}</h2>
                 <small>Waiting for approval</small>
               </div>
             </div>
@@ -101,8 +214,8 @@ function MyLeaveRequests() {
               </div>
               <div>
                 <span>Days Used</span>
-                <h2>12</h2>
-                <small>Year to date</small>
+                <h2>{daysUsed}</h2>
+                <small>Approved days in selected year</small>
               </div>
             </div>
           </div>
@@ -114,9 +227,16 @@ function MyLeaveRequests() {
                 <p>Your recent leave applications</p>
               </div>
 
-              <select defaultValue="2026">
-                <option value="2026">Year: 2026</option>
-                <option value="2025">Year: 2025</option>
+              <select
+                value={selectedYear}
+                onChange={(e) => setSelectedYear(e.target.value)}
+              >
+                <option value="ALL">All Years</option>
+                {years.map((year) => (
+                  <option key={year} value={year}>
+                    Year: {year}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -135,54 +255,77 @@ function MyLeaveRequests() {
                 </thead>
 
                 <tbody>
-                  {leaveRequests.map((request) => (
-                    <tr key={request.id}>
-                      <td>
-                        <strong className="my-leave-type">
-                          {request.type}
-                        </strong>
-                        <span className="my-leave-id">{request.id}</span>
-                      </td>
-
-                      <td>{request.start}</td>
-                      <td>{request.end}</td>
-                      <td>{request.days}</td>
-                      <td>{request.date}</td>
-
-                      <td>
-                        <span
-                          className={`my-leave-status ${request.status.toLowerCase()}`}
-                        >
-                          {request.status}
-                        </span>
-                      </td>
-
-                      <td>
-                        <Link
-                          to={`/leaves/${request.id}`}
-                          className="my-leave-view-btn"
-                        >
-                          View
-                        </Link>
+                  {loading ? (
+                    <tr>
+                      <td colSpan="7">Loading your leave requests...</td>
+                    </tr>
+                  ) : error ? (
+                    <tr>
+                      <td colSpan="7">{error}</td>
+                    </tr>
+                  ) : filteredRequests.length === 0 ? (
+                    <tr>
+                      <td colSpan="7">
+                        No leave requests found for this year.
                       </td>
                     </tr>
-                  ))}
+                  ) : (
+                    filteredRequests.map((request) => (
+                      <tr key={request.id}>
+                        <td>
+                          <strong className="my-leave-type">
+                            {leaveTypeLabels[request.leaveType] ||
+                              request.leaveType}
+                          </strong>
+                          <span className="my-leave-id">
+                            LEV-{String(request.id).padStart(4, "0")}
+                          </span>
+                        </td>
+
+                        <td>{formatDate(request.startDate)}</td>
+                        <td>{formatDate(request.endDate)}</td>
+                        <td>
+                          {calculateDays(
+                            request.startDate,
+                            request.endDate
+                          )}
+                        </td>
+                        <td>
+                          {formatDate(request.createdAt?.slice(0, 10))}
+                        </td>
+
+                        <td>
+                          <span
+                            className={`my-leave-status ${(
+                              request.status || ""
+                            ).toLowerCase()}`}
+                          >
+                            {request.status || "Unknown"}
+                          </span>
+                        </td>
+
+                        <td>
+                          <Link
+                            to={`/my-leaves/${request.id}`}
+                            className="my-leave-view-btn"
+                          >
+                            View
+                          </Link>
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
 
             <div className="my-leave-pagination">
-              <span>Showing 1–6 of 6 leave requests</span>
-
-              <div>
-                <button disabled>Previous</button>
-                <button className="selected">1</button>
-                <button disabled>Next</button>
-              </div>
+              <span>
+                Showing {filteredRequests.length} of {leaveRequests.length}{" "}
+                leave requests
+              </span>
             </div>
           </div>
-
-          
         </section>
       </main>
     </div>

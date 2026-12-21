@@ -1,11 +1,127 @@
 
+import { useEffect, useState } from "react";
 import "./EmployeeDetails.css";
-import { Link } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import Sidebar from "../../components/sidebar/Sidebar";
 import Topbar from "../../components/topbar/Topbar";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Trash2 } from "lucide-react";
+import api from "../../api/axios";
 
 function EmployeeDetails() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+
+  const [employee, setEmployee] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    const fetchEmployee = async () => {
+      try {
+        const response = await api.get(`/employees/${id}`);
+        setEmployee(response.data);
+      } catch (err) {
+        setError(
+          err.response?.data?.message ||
+          "Employee information could not be loaded."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchEmployee();
+  }, [id]);
+
+  const handleDelete = async () => {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this employee?"
+    );
+
+    if (!confirmed) return;
+
+    setDeleting(true);
+
+    try {
+      await api.delete(`/employees/${id}`);
+      alert("Employee deleted successfully.");
+      navigate("/employees");
+    } catch (err) {
+      alert(
+        err.response?.data?.message ||
+        "Employee could not be deleted."
+      );
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const formatDate = (date) => {
+    if (!date) return "Not available";
+
+    return new Date(date).toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+  };
+
+  const genderLabels = {
+    MALE: "Male",
+    FEMALE: "Female",
+    OTHER: "Other",
+    NOT_SPECIFIED: "Not specified",
+  };
+
+  const statusLabels = {
+    ACTIVE: "Active",
+    INACTIVE: "Inactive",
+    ON_LEAVE: "On Leave",
+    TERMINATED: "Terminated",
+  };
+
+  if (loading) {
+    return (
+      <div className="dashboard-layout">
+        <Sidebar />
+        <main className="dashboard-main">
+          <Topbar
+            title="Employee Details"
+            subtitle="View employee profile and employment information."
+          />
+          <section className="dashboard-content">
+            <p>Loading employee information...</p>
+          </section>
+        </main>
+      </div>
+    );
+  }
+
+  if (error || !employee) {
+    return (
+      <div className="dashboard-layout">
+        <Sidebar />
+        <main className="dashboard-main">
+          <Topbar
+            title="Employee Details"
+            subtitle="View employee profile and employment information."
+          />
+          <section className="dashboard-content">
+            <p>{error || "Employee not found."}</p>
+            <Link to="/employees" className="back-employees-button">
+              <ArrowLeft size={16} />
+              Back to Employees
+            </Link>
+          </section>
+        </main>
+      </div>
+    );
+  }
+
+  const fullName = `${employee.firstName} ${employee.lastName}`;
+  const initials = `${employee.firstName?.[0] || ""}${employee.lastName?.[0] || ""}`;
+
   return (
     <div className="dashboard-layout">
       <Sidebar />
@@ -21,13 +137,10 @@ function EmployeeDetails() {
             <div className="details-breadcrumb">
               <Link to="/employees">Employees</Link>
               <span>/</span>
-              <strong>John Anderson</strong>
+              <strong>{fullName}</strong>
             </div>
 
-            <Link
-              to="/employees"
-              className="back-employees-button"
-            >
+            <Link to="/employees" className="back-employees-button">
               <ArrowLeft size={16} />
               Back to Employees
             </Link>
@@ -35,26 +148,33 @@ function EmployeeDetails() {
 
           <div className="employee-profile-card">
             <div className="employee-profile-main">
-              <div className="employee-profile-avatar">JA</div>
+              <div className="employee-profile-avatar">
+                {initials}
+              </div>
+
               <div>
-                <h2>John Anderson</h2>
-                <p>Software Engineer · Engineering</p>
+                <h2>{fullName}</h2>
+                <p>
+                  {employee.position || "Not specified"} ·{" "}
+                  {employee.departmentName || "No Department"}
+                </p>
+
                 <span className="employee-detail-status">
-                  Active Employee
+                  {statusLabels[employee.status] || employee.status}
                 </span>
               </div>
             </div>
 
             <div className="employee-profile-actions">
               <a
-                href="mailto:john.anderson@company.com"
+                href={`mailto:${employee.email}`}
                 className="detail-secondary-button"
               >
                 Send Email
               </a>
 
               <Link
-                to="/employees/1/edit"
+                to={`/employees/${employee.id}/edit`}
                 className="detail-primary-button"
               >
                 Edit Employee
@@ -65,19 +185,22 @@ function EmployeeDetails() {
           <div className="employee-detail-stats">
             <div className="detail-stat-card">
               <span>Employee ID</span>
-              <h3>EMP001</h3>
+              <h3>{employee.employeeNumber || employee.id}</h3>
             </div>
+
             <div className="detail-stat-card">
               <span>Department</span>
-              <h3>Engineering</h3>
+              <h3>{employee.departmentName || "Unassigned"}</h3>
             </div>
+
             <div className="detail-stat-card">
               <span>Hire Date</span>
-              <h3>15 Mar 2022</h3>
+              <h3>{formatDate(employee.hireDate)}</h3>
             </div>
+
             <div className="detail-stat-card">
-              <span>Employment Type</span>
-              <h3>Full Time</h3>
+              <span>Employee Status</span>
+              <h3>{statusLabels[employee.status] || employee.status}</h3>
             </div>
           </div>
 
@@ -90,19 +213,24 @@ function EmployeeDetails() {
               <div className="detail-information-list">
                 <div>
                   <span>Full Name</span>
-                  <strong>John Anderson</strong>
+                  <strong>{fullName}</strong>
                 </div>
+
                 <div>
-                  <span>Date of Birth</span>
-                  <strong>12 August 1995</strong>
+                  <span>National ID</span>
+                  <strong>{employee.nationalId || "Not available"}</strong>
                 </div>
+
                 <div>
                   <span>Gender</span>
-                  <strong>Male</strong>
+                  <strong>
+                    {genderLabels[employee.gender] || employee.gender || "Not available"}
+                  </strong>
                 </div>
+
                 <div>
-                  <span>Nationality</span>
-                  <strong>American</strong>
+                  <span>Employee Number</span>
+                  <strong>{employee.employeeNumber || "Not available"}</strong>
                 </div>
               </div>
             </div>
@@ -115,15 +243,17 @@ function EmployeeDetails() {
               <div className="detail-information-list">
                 <div>
                   <span>Email Address</span>
-                  <strong>john.anderson@company.com</strong>
+                  <strong>{employee.email || "Not available"}</strong>
                 </div>
+
                 <div>
                   <span>Phone Number</span>
-                  <strong>+1 555 123 4567</strong>
+                  <strong>{employee.phoneNumber || "Not available"}</strong>
                 </div>
+
                 <div>
                   <span>Address</span>
-                  <strong>New York, USA</strong>
+                  <strong>{employee.address || "Not available"}</strong>
                 </div>
               </div>
             </div>
@@ -136,54 +266,72 @@ function EmployeeDetails() {
               <div className="detail-information-list">
                 <div>
                   <span>Position</span>
-                  <strong>Software Engineer</strong>
+                  <strong>{employee.position || "Not available"}</strong>
                 </div>
+
                 <div>
                   <span>Department</span>
-                  <strong>Engineering</strong>
+                  <strong>{employee.departmentName || "Unassigned"}</strong>
                 </div>
+
                 <div>
-                  <span>Monthly Salary</span>
-                  <strong>$5,500</strong>
+                  <span>Hire Date</span>
+                  <strong>{formatDate(employee.hireDate)}</strong>
                 </div>
+
+                <div>
+                  <span>Termination Date</span>
+                  <strong>{formatDate(employee.terminationDate)}</strong>
+                </div>
+
                 <div>
                   <span>Employment Status</span>
-                  <strong className="detail-active-text">Active</strong>
+                  <strong className="detail-active-text">
+                    {statusLabels[employee.status] || employee.status || "Not available"}
+                  </strong>
                 </div>
               </div>
             </div>
 
             <div className="employee-detail-panel">
               <div className="detail-panel-heading">
-                <h3>Recent Activity</h3>
+                <h3>Account Information</h3>
               </div>
 
-              <div className="employee-activity-list">
-                <div className="employee-activity-item">
-                  <span className="activity-dot activity-blue"></span>
-                  <div>
-                    <strong>Performance evaluation completed</strong>
-                    <p>15 November 2026</p>
-                  </div>
+              <div className="detail-information-list">
+                <div>
+                  <span>Linked User ID</span>
+                  <strong>{employee.userId ?? "No linked user"}</strong>
                 </div>
 
-                <div className="employee-activity-item">
-                  <span className="activity-dot activity-green"></span>
-                  <div>
-                    <strong>Annual leave approved</strong>
-                    <p>02 October 2026</p>
-                  </div>
+                <div>
+                  <span>Username</span>
+                  <strong>{employee.username || "No linked user"}</strong>
                 </div>
 
-                <div className="employee-activity-item">
-                  <span className="activity-dot activity-orange"></span>
-                  <div>
-                    <strong>Employee profile updated</strong>
-                    <p>18 September 2026</p>
-                  </div>
+                <div>
+                  <span>Created At</span>
+                  <strong>{formatDate(employee.createdAt)}</strong>
+                </div>
+
+                <div>
+                  <span>Last Updated</span>
+                  <strong>{formatDate(employee.updatedAt)}</strong>
                 </div>
               </div>
             </div>
+          </div>
+
+          <div className="employee-details-bottom-actions">
+            <button
+              type="button"
+              className="employee-delete-button"
+              onClick={handleDelete}
+              disabled={deleting}
+            >
+              <Trash2 size={16} />
+              {deleting ? "Deleting..." : "Delete Employee"}
+            </button>
           </div>
         </section>
       </main>

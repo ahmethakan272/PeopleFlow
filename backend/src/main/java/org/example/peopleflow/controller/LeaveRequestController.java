@@ -16,7 +16,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.Authentication;
 
-
 import java.time.LocalDate;
 import java.util.List;
 
@@ -43,6 +42,7 @@ public class LeaveRequestController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+    // FIND MY LEAVE REQUESTS
     @PreAuthorize("hasRole('EMPLOYEE')")
     @GetMapping("/my")
     public ResponseEntity<List<LeaveRequestResponseDto>> getMyLeaveRequests(
@@ -50,6 +50,19 @@ public class LeaveRequestController {
 
         return ResponseEntity.ok(
                 leaveRequestService.getMyLeaveRequests(authentication.getName())
+        );
+    }
+
+    // FIND MY LEAVE REQUEST BY ID
+    @PreAuthorize("hasRole('EMPLOYEE')")
+    @GetMapping("/my/{id}")
+    public ResponseEntity<LeaveRequestResponseDto> getMyLeaveRequestById(
+            @PathVariable Long id,
+            Authentication authentication) {
+
+        return ResponseEntity.ok(
+                leaveRequestService.getMyLeaveRequestById(
+                        authentication.getName(), id)
         );
     }
 

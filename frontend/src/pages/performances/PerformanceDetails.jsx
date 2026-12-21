@@ -1,18 +1,151 @@
-
 import "./PerformanceDetails.css";
-import { Link } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
 import Sidebar from "../../components/sidebar/Sidebar";
 import Topbar from "../../components/topbar/Topbar";
-import { ArrowLeft, Printer, Pencil } from "lucide-react";
+import { ArrowLeft, Printer, Pencil, Trash2 } from "lucide-react";
+import api from "../../api/axios";
+
+const criteria = [
+  { name: "Productivity", field: "productivityScore" },
+  { name: "Work Quality", field: "workQualityScore" },
+  { name: "Teamwork", field: "teamworkScore" },
+  { name: "Communication", field: "communicationScore" },
+  { name: "Responsibility", field: "responsibilityScore" },
+  { name: "Problem Solving", field: "problemSolvingScore" },
+  { name: "Discipline", field: "disciplineScore" },
+];
 
 function PerformanceDetails() {
-  const criteria = [
-    { name: "Technical Skills", score: 5, comment: "Excellent technical knowledge and problem-solving." },
-    { name: "Communication", score: 4, comment: "Communicates clearly with team members." },
-    { name: "Teamwork", score: 5, comment: "Works very well with colleagues." },
-    { name: "Time Management", score: 4, comment: "Usually delivers tasks on time." },
-    { name: "Initiative", score: 4, comment: "Shows initiative when solving problems." },
-  ];
+  const { id } = useParams();
+  const navigate = useNavigate();
+
+  const [evaluation, setEvaluation] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const fetchEvaluation = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await api.get(
+          `/performance-evaluations/${id}`
+        );
+
+        setEvaluation(response.data);
+      } catch (err) {
+        console.error("Failed to fetch performance evaluation:", err);
+
+        setError(
+          err.response?.data?.message ||
+            "Failed to load performance evaluation."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchEvaluation();
+  }, [id]);
+
+  const formatDate = (date) => {
+    if (!date) return "-";
+
+    return new Date(`${date}`.length === 10 ? `${date}T00:00:00` : date)
+      .toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      });
+  };
+
+  const formatPeriod = (period) => {
+    const periods = {
+      MONTHLY: "Monthly",
+      QUARTERLY: "Quarterly",
+      SEMI_ANNUALLY: "Semi Annually",
+      ANNUALLY: "Annually",
+    };
+
+    return periods[period] || period || "-";
+  };
+
+  const getScoreDescription = (score) => {
+    if (score >= 9) return "Excellent performance";
+    if (score >= 7) return "Good performance";
+    if (score >= 5) return "Average performance";
+    if (score >= 3) return "Needs improvement";
+    return "Poor performance";
+  };
+
+  const handleDelete = async () => {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this performance evaluation?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setDeleting(true);
+
+      await api.delete(`/performance-evaluations/${id}`);
+
+      navigate("/performance");
+    } catch (err) {
+      console.error("Failed to delete performance evaluation:", err);
+
+      setError(
+        err.response?.data?.message ||
+          "Failed to delete performance evaluation."
+      );
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="dashboard-layout">
+        <Sidebar />
+        <main className="performance-details-main">
+          <Topbar
+            title="Performance Details"
+            subtitle="Review employee evaluation results and feedback"
+          />
+          <section className="performance-details-content">
+            <p>Loading performance evaluation...</p>
+          </section>
+        </main>
+      </div>
+    );
+  }
+
+  if (!evaluation) {
+    return (
+      <div className="dashboard-layout">
+        <Sidebar />
+        <main className="performance-details-main">
+          <Topbar
+            title="Performance Details"
+            subtitle="Review employee evaluation results and feedback"
+          />
+          <section className="performance-details-content">
+            <p role="alert" style={{ color: "#dc2626" }}>
+              {error || "Performance evaluation not found."}
+            </p>
+            <Link to="/performance" className="performance-details-back">
+              Back to Performance Evaluations
+            </Link>
+          </section>
+        </main>
+      </div>
+    );
+  }
+
+  const averageScore = Number(evaluation.averageScore || 0);
 
   return (
     <div className="dashboard-layout">
@@ -44,12 +177,16 @@ function PerformanceDetails() {
           <div className="performance-details-heading">
             <div>
               <h1>Evaluation Details</h1>
-              <p>Evaluation ID: EVAL-2026-001</p>
+              <p>
+                Evaluation ID: EVAL-{evaluation.evaluationDate
+                  ? new Date(evaluation.evaluationDate).getFullYear()
+                  : "N/A"}-{String(evaluation.id).padStart(3, "0")}
+              </p>
             </div>
 
             <div className="performance-details-heading-actions">
               <Link
-                to="/performance/1/edit"
+                to={`/performance/${id}/edit`}
                 className="performance-details-edit"
               >
                 <Pencil size={15} />
@@ -63,37 +200,59 @@ function PerformanceDetails() {
           </div>
 
           <div className="performance-details-employee-card">
-            <div className="performance-details-employee-avatar">JA</div>
-            <div className="performance-details-employee-info">
-              <h2>John Anderson</h2>
-              <p>Software Engineer · Engineering Department</p>
-              <span>Employee ID: EMP-001</span>
+            <div className="performance-details-employee-avatar">
+              {(evaluation.employeeName || "E")
+                .split(" ")
+                .map((part) => part[0])
+                .slice(0, 2)
+                .join("")
+                .toUpperCase()}
             </div>
+
+            <div className="performance-details-employee-info">
+              <h2>{evaluation.employeeName || "-"}</h2>
+              <p>Employee Performance Evaluation</p>
+              <span>
+                Employee ID: {evaluation.employeeNumber || evaluation.employeeId || "-"}
+              </span>
+            </div>
+
             <div className="performance-details-period">
               <span>Review Period</span>
-              <strong>Q4 2026</strong>
+              <strong>{formatPeriod(evaluation.evaluationPeriod)}</strong>
+              <small>
+                {formatDate(evaluation.periodStartDate)} -{" "}
+                {formatDate(evaluation.periodEndDate)}
+              </small>
             </div>
           </div>
 
           <div className="performance-details-stats">
             <div className="performance-details-stat">
               <span>Overall Score</span>
-              <h2>4.8 <small>/ 5</small></h2>
-              <p>Excellent performance</p>
+              <h2>
+                {averageScore.toFixed(2)} <small>/ 10</small>
+              </h2>
+              <p>{getScoreDescription(averageScore)}</p>
             </div>
+
             <div className="performance-details-stat">
               <span>Review Date</span>
-              <h2>Dec 15</h2>
-              <p>2026</p>
+              <h2>{formatDate(evaluation.evaluationDate)}</h2>
+              <p>Evaluation date</p>
             </div>
+
             <div className="performance-details-stat">
               <span>Reviewer</span>
-              <h2>Emily Johnson</h2>
-              <p>HR Manager</p>
+              <h2>{evaluation.evaluatorName || "-"}</h2>
+              <p>
+                Reviewer ID: {evaluation.evaluatorNumber || evaluation.evaluatorId || "-"}
+              </p>
             </div>
+
             <div className="performance-details-stat">
               <span>Evaluation Type</span>
-              <h2>Quarterly</h2>
+              <h2>{formatPeriod(evaluation.evaluationPeriod)}</h2>
               <p>Performance review</p>
             </div>
           </div>
@@ -105,59 +264,69 @@ function PerformanceDetails() {
             </div>
 
             <div className="performance-details-criteria">
-              {criteria.map((item) => (
-                <div className="performance-details-criterion" key={item.name}>
-                  <div className="performance-details-criterion-top">
-                    <strong>{item.name}</strong>
-                    <span>{item.score} / 5</span>
+              {criteria.map((item) => {
+                const score = Number(evaluation[item.field] || 0);
+
+                return (
+                  <div
+                    className="performance-details-criterion"
+                    key={item.field}
+                  >
+                    <div className="performance-details-criterion-top">
+                      <strong>{item.name}</strong>
+                      <span>{score} / 10</span>
+                    </div>
+
+                    <div className="performance-details-progress">
+                      <div
+                        style={{
+                          width: `${Math.min(Math.max(score, 0), 10) * 10}%`,
+                        }}
+                      />
+                    </div>
                   </div>
-                  <div className="performance-details-progress">
-                    <div style={{ width: `${item.score * 20}%` }} />
-                  </div>
-                  <p>{item.comment}</p>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
 
           <div className="performance-details-bottom-grid">
             <div className="performance-details-feedback">
               <h3>Strengths & Achievements</h3>
-              <ul>
-                <li>Excellent technical problem-solving abilities.</li>
-                <li>Consistently delivers high-quality work.</li>
-                <li>Supports team members and shares knowledge.</li>
-              </ul>
+              <p>
+                {evaluation.strengths || "No strengths or achievements provided."}
+              </p>
             </div>
 
             <div className="performance-details-feedback">
               <h3>Areas for Improvement</h3>
-              <ul>
-                <li>Continue developing leadership skills.</li>
-                <li>Improve task prioritization.</li>
-                <li>Take more ownership of project planning.</li>
-              </ul>
+              <p>
+                {evaluation.areasForImprovement ||
+                  "No improvement areas provided."}
+              </p>
             </div>
           </div>
 
           <div className="performance-details-reviewer-comment">
             <h3>Overall Reviewer Feedback</h3>
             <p>
-              John has demonstrated excellent performance throughout this
-              quarter. His technical contributions, collaboration, and
-              commitment to quality have made a positive impact on the team.
-              Continued development in leadership and planning will support
-              his future growth.
+              {evaluation.comment || "No reviewer comments provided."}
             </p>
-            <span>Emily Johnson · HR Manager</span>
+            <span>{evaluation.evaluatorName || "Reviewer"}</span>
           </div>
+
+          {error && (
+            <p role="alert" style={{ color: "#dc2626", marginTop: "12px" }}>
+              {error}
+            </p>
+          )}
 
           <div className="performance-details-actions">
             <Link
               to="/performance"
               className="performance-details-back"
             >
-              Cancel
+              Back
             </Link>
 
             <button
@@ -167,6 +336,18 @@ function PerformanceDetails() {
             >
               <Printer size={16} />
               Print Evaluation
+            </button>
+          </div>
+
+          <div className="performance-details-bottom-actions">
+            <button
+              type="button"
+              className="performance-delete-button"
+              onClick={handleDelete}
+              disabled={deleting}
+            >
+              <Trash2 size={16} />
+              {deleting ? "Deleting..." : "Delete Evaluation"}
             </button>
           </div>
         </section>

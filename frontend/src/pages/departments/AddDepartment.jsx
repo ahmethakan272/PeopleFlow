@@ -1,11 +1,55 @@
 
 import "./AddDepartment.css";
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import Sidebar from "../../components/sidebar/Sidebar";
 import Topbar from "../../components/topbar/Topbar";
 import { ArrowLeft, Building2 } from "lucide-react";
+import { createDepartment } from "../../api/departmentApi";
 
 function AddDepartment() {
+  const navigate = useNavigate();
+
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [managerId, setManagerId] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+
+    if (!name.trim()) {
+      setError("Department name is required.");
+      return;
+    }
+
+    const departmentData = {
+      name: name.trim(),
+      description: description.trim(),
+      managerId: managerId ? Number(managerId) : null,
+    };
+
+    try {
+      setLoading(true);
+
+      await createDepartment(departmentData);
+
+      alert("Department created successfully!");
+      navigate("/departments");
+    } catch (err) {
+      console.log("Department create error:", err.response || err);
+      setError(
+        err.response?.data?.message ||
+        err.response?.data?.error ||
+        `Request failed: ${err.response?.status || "Server bağlantı hatası"}`
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="dashboard-layout">
       <Sidebar />
@@ -40,7 +84,10 @@ function AddDepartment() {
             </p>
           </div>
 
-          <form className="add-department-form">
+          <form
+            className="add-department-form"
+            onSubmit={handleSubmit}
+          >
             <div className="add-department-section">
               <div className="add-department-section-heading">
                 <div className="add-department-icon">
@@ -58,49 +105,22 @@ function AddDepartment() {
                   <input
                     type="text"
                     placeholder="e.g. Engineering"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    maxLength={100}
+                    required
                   />
                 </div>
 
                 <div className="add-department-field">
-                  <label>Department Code *</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. DEP007"
-                  />
-                </div>
-
-                <div className="add-department-field">
-                  <label>Department Manager</label>
-                  <select defaultValue="">
-                    <option value="" disabled>
-                      Select a manager
-                    </option>
-                    <option>Michael Scott</option>
-                    <option>Sarah Johnson</option>
-                    <option>David Miller</option>
-                    <option>Emily Davis</option>
-                  </select>
-                </div>
-
-                <div className="add-department-field">
-                  <label>Department Status</label>
-                  <select defaultValue="Active">
-                    <option>Active</option>
-                    <option>Inactive</option>
-                  </select>
-                </div>
-
-                <div className="add-department-field">
-                  <label>Annual Budget ($)</label>
+                  <label>Department Manager ID</label>
                   <input
                     type="number"
-                    placeholder="e.g. 250000"
+                    min="1"
+                    placeholder="Enter employee ID (optional)"
+                    value={managerId}
+                    onChange={(e) => setManagerId(e.target.value)}
                   />
-                </div>
-
-                <div className="add-department-field">
-                  <label>Established Date</label>
-                  <input type="date" />
                 </div>
 
                 <div className="add-department-field full-width">
@@ -108,10 +128,19 @@ function AddDepartment() {
                   <textarea
                     rows="4"
                     placeholder="Write a short description about this department..."
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    maxLength={500}
                   />
                 </div>
               </div>
             </div>
+
+            {error && (
+              <p style={{ color: "#dc2626", marginTop: "12px" }}>
+                {error}
+              </p>
+            )}
 
             <div className="add-department-actions">
               <Link
@@ -124,8 +153,9 @@ function AddDepartment() {
               <button
                 type="submit"
                 className="add-department-save"
+                disabled={loading}
               >
-                Create Department
+                {loading ? "Creating..." : "Create Department"}
               </button>
             </div>
           </form>

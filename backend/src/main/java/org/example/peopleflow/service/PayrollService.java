@@ -6,6 +6,7 @@ import org.example.peopleflow.dto.request.PayrollUpdateRequestDto;
 import org.example.peopleflow.dto.response.PayrollResponseDto;
 import org.example.peopleflow.entity.Employee;
 import org.example.peopleflow.entity.Payroll;
+import org.example.peopleflow.entity.User;
 import org.example.peopleflow.enums.PayrollStatus;
 import org.example.peopleflow.exception.BusinessRuleException;
 import org.example.peopleflow.exception.DuplicateResourceException;
@@ -13,7 +14,6 @@ import org.example.peopleflow.exception.ResourceNotFoundException;
 import org.example.peopleflow.mapper.PayrollMapper;
 import org.example.peopleflow.repository.EmployeeRepository;
 import org.example.peopleflow.repository.PayrollRepository;
-import org.example.peopleflow.entity.User;
 import org.example.peopleflow.repository.UserRepository;
 
 import org.springframework.stereotype.Service;
@@ -98,20 +98,17 @@ public class PayrollService {
         BigDecimal stampTax = requireNonNegative(
                 payroll.getStampTax(), "Stamp tax");
 
-        // Total Income
         BigDecimal totalIncome = grossSalary
                 .add(bonus)
                 .add(overtimePay)
                 .add(additionalPayment)
                 .add(performanceBonus);
 
-        // Total Deduction
         BigDecimal totalDeduction = socialSecurityDeduction
                 .add(unemploymentDeduction)
                 .add(incomeTax)
                 .add(stampTax);
 
-        // Net Salary
         BigDecimal netSalary = totalIncome.subtract(totalDeduction);
 
         if (netSalary.compareTo(BigDecimal.ZERO) < 0) {
@@ -191,7 +188,7 @@ public class PayrollService {
                 .toList();
     }
 
-    // FIND MY PAYROLLS -User bilgisi Üzerinden yap
+    // FIND MY PAYROLLS
     @Transactional(readOnly = true)
     public List<PayrollResponseDto> getMyPayrolls(String username) {
 
@@ -207,6 +204,32 @@ public class PayrollService {
                 .stream()
                 .map(PayrollMapper::toResponseDto)
                 .toList();
+    }
+
+    // FIND MY PAYROLL BY ID
+    @Transactional(readOnly = true)
+    public PayrollResponseDto getMyPayrollById(String username, Long payrollId) {
+
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("User not found"));
+
+        Employee employee = employeeRepository.findByUserId(user.getId())
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Employee profile not found"));
+
+        Payroll payroll = payrollRepository.findById(payrollId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Payroll not found"));
+
+        if (!Objects.equals(
+                payroll.getEmployee().getId(),
+                employee.getId())) {
+
+            throw new ResourceNotFoundException("Payroll not found");
+        }
+
+        return PayrollMapper.toResponseDto(payroll);
     }
 
     // FIND BY ID
@@ -243,8 +266,7 @@ public class PayrollService {
 
     // FIND BY STATUS
     @Transactional(readOnly = true)
-    public List<PayrollResponseDto> getPayrollsByStatus(
-            PayrollStatus status) {
+    public List<PayrollResponseDto> getPayrollsByStatus(PayrollStatus status) {
 
         return payrollRepository.findByStatus(status)
                 .stream()
@@ -392,14 +414,12 @@ public class PayrollService {
 
     // DELETE ALL
     public void deleteAllPayrolls() {
-
         payrollRepository.deleteAll();
     }
 
     // EXISTS BY ID
     @Transactional(readOnly = true)
     public boolean existsById(Long id) {
-
         return payrollRepository.existsById(id);
     }
 
@@ -417,14 +437,12 @@ public class PayrollService {
     // COUNT
     @Transactional(readOnly = true)
     public long countPayrolls() {
-
         return payrollRepository.count();
     }
 
     // COUNT BY STATUS
     @Transactional(readOnly = true)
     public long countByStatus(PayrollStatus status) {
-
         return payrollRepository.countByStatus(status);
     }
 }

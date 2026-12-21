@@ -1,9 +1,17 @@
 
-import "./NotFound.css";
+import "./Forbidden.css";
 import { useNavigate } from "react-router-dom";
 
 function Forbidden() {
   const navigate = useNavigate();
+
+  const handleBack = () => {
+    if (window.history.length > 2) {
+      navigate(-2);
+    } else {
+      navigate("/login");
+    }
+  };
 
   return (
     <div className="forbidden-page">
@@ -23,14 +31,14 @@ function Forbidden() {
         <div className="forbidden-actions">
           <button
             className="forbidden-home-btn"
-            onClick={() => navigate("/")}
+            onClick={() => navigate("/login")}
           >
             Back to Home
           </button>
 
           <button
             className="forbidden-back-btn"
-            onClick={() => navigate(-1)}
+            onClick={handleBack}
           >
             Go Back
           </button>

@@ -1,3 +1,4 @@
+
 package org.example.peopleflow.service;
 
 import org.example.peopleflow.dto.request.LeaveRequestCreateRequestDto;
@@ -6,6 +7,7 @@ import org.example.peopleflow.dto.request.LeaveRequestUpdateRequestDto;
 import org.example.peopleflow.dto.response.LeaveRequestResponseDto;
 import org.example.peopleflow.entity.Employee;
 import org.example.peopleflow.entity.LeaveRequest;
+import org.example.peopleflow.entity.User;
 import org.example.peopleflow.enums.LeaveStatus;
 import org.example.peopleflow.enums.LeaveType;
 import org.example.peopleflow.exception.BusinessRuleException;
@@ -13,12 +15,8 @@ import org.example.peopleflow.exception.ResourceNotFoundException;
 import org.example.peopleflow.mapper.LeaveRequestMapper;
 import org.example.peopleflow.repository.EmployeeRepository;
 import org.example.peopleflow.repository.LeaveRequestRepository;
-
-import org.example.peopleflow.entity.User;
 import org.example.peopleflow.repository.UserRepository;
-
 import org.springframework.security.core.Authentication;
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -56,7 +54,6 @@ public class LeaveRequestService {
                         new ResourceNotFoundException("Employee profile not found"));
     }
 
-    // CREATE
     // CREATE
     public LeaveRequestResponseDto createLeaveRequest(
             LeaveRequestCreateRequestDto dto,
@@ -101,6 +98,25 @@ public class LeaveRequestService {
                 .stream()
                 .map(LeaveRequestMapper::toResponseDto)
                 .toList();
+    }
+
+    // FIND MY LEAVE REQUEST BY ID
+    @Transactional(readOnly = true)
+    public LeaveRequestResponseDto getMyLeaveRequestById(
+            String username,
+            Long leaveRequestId) {
+
+        Employee employee = getAuthenticatedEmployee(username);
+
+        LeaveRequest leaveRequest = leaveRequestRepository.findById(leaveRequestId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Leave request not found"));
+
+        if (!leaveRequest.getEmployee().getId().equals(employee.getId())) {
+            throw new ResourceNotFoundException("Leave request not found");
+        }
+
+        return LeaveRequestMapper.toResponseDto(leaveRequest);
     }
 
     // FIND ALL
@@ -209,7 +225,6 @@ public class LeaveRequestService {
     }
 
     // UPDATE
-    // UPDATE
     public LeaveRequestResponseDto updateLeaveRequest(
             Long id,
             LeaveRequestUpdateRequestDto dto,
@@ -263,18 +278,15 @@ public class LeaveRequestService {
 
     // DELETE
     public void deleteLeaveRequest(LeaveRequest leaveRequest) {
-
         leaveRequestRepository.delete(leaveRequest);
     }
 
     // DELETE ALL
     public void deleteAllLeaveRequests() {
-
         leaveRequestRepository.deleteAll();
     }
 
-
-    // Approve
+    // APPROVE
     public LeaveRequestResponseDto approveLeaveRequest(Long id) {
 
         LeaveRequest leaveRequest = leaveRequestRepository.findById(id)
@@ -296,11 +308,11 @@ public class LeaveRequestService {
         return LeaveRequestMapper.toResponseDto(updatedRequest);
     }
 
-    // Reject
+    // REJECT
     public LeaveRequestResponseDto rejectLeaveRequest(
             Long id,
-            LeaveRequestRejectionRequestDto dto
-    ) {
+            LeaveRequestRejectionRequestDto dto) {
+
         LeaveRequest leaveRequest = leaveRequestRepository.findById(id)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Leave request not found"));
@@ -320,32 +332,27 @@ public class LeaveRequestService {
         return LeaveRequestMapper.toResponseDto(updatedRequest);
     }
 
-
     // EXISTS BY ID
     @Transactional(readOnly = true)
     public boolean existsById(Long id) {
-
         return leaveRequestRepository.existsById(id);
     }
 
     // EXISTS BY EMPLOYEE ID
     @Transactional(readOnly = true)
     public boolean existsByEmployeeId(Long employeeId) {
-
         return leaveRequestRepository.existsByEmployeeId(employeeId);
     }
 
     // COUNT
     @Transactional(readOnly = true)
     public long countLeaveRequests() {
-
         return leaveRequestRepository.count();
     }
 
     // COUNT BY STATUS
     @Transactional(readOnly = true)
     public long countByStatus(LeaveStatus status) {
-
         return leaveRequestRepository.countByStatus(status);
     }
 }

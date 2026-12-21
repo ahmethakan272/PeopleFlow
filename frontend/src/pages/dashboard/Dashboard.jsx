@@ -1,4 +1,4 @@
-
+import { useEffect, useState } from "react";
 import {
   BarChart,
   Bar,
@@ -27,35 +27,182 @@ import "./Dashboard.css";
 import Sidebar from "../../components/sidebar/Sidebar";
 import Topbar from "../../components/topbar/Topbar";
 import { Link } from "react-router-dom";
-
-const employeeData = [
-  { department: "Engineering", employees: 65 },
-  { department: "HR", employees: 28 },
-  { department: "Marketing", employees: 42 },
-  { department: "Finance", employees: 35 },
-  { department: "Sales", employees: 58 },
-  { department: "Operations", employees: 20 },
-];
-
-const hiringData = [
-  { month: "Jan", employees: 12 },
-  { month: "Feb", employees: 18 },
-  { month: "Mar", employees: 15 },
-  { month: "Apr", employees: 24 },
-  { month: "May", employees: 20 },
-  { month: "Jun", employees: 30 },
-];
-
-const leaveData = [
-  { name: "Annual Leave", value: 45 },
-  { name: "Sick Leave", value: 25 },
-  { name: "Personal Leave", value: 20 },
-  { name: "Other", value: 10 },
-];
+import api from "../../api/axios";
 
 const leaveColors = ["#2563EB", "#10B981", "#F59E0B", "#94A3B8"];
 
+const monthNames = [
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
+
+const getArray = (data) => {
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.content)) return data.content;
+  return [];
+};
+
+const getLeaveTypeName = (type) => {
+  const names = {
+    ANNUAL: "Annual Leave",
+    SICK: "Sick Leave",
+    MATERNITY: "Maternity Leave",
+    PATERNITY: "Paternity Leave",
+    UNPAID: "Unpaid Leave",
+    MARRIAGE: "Marriage Leave",
+    BEREAVEMENT: "Bereavement Leave",
+    OTHER: "Other",
+  };
+
+  return names[type] || type || "Other";
+};
+
+const getStatusName = (status) => {
+  if (!status) return "Unknown";
+
+  return status.charAt(0) + status.slice(1).toLowerCase();
+};
+
+const getDuration = (startDate, endDate) => {
+  if (!startDate || !endDate) return "-";
+
+  const start = new Date(`${startDate}T00:00:00`);
+  const end = new Date(`${endDate}T00:00:00`);
+
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+    return "-";
+  }
+
+  const days = Math.round((end - start) / (1000 * 60 * 60 * 24)) + 1;
+
+  return `${Math.max(days, 0)} Days`;
+};
+
 function Dashboard() {
+  const [employees, setEmployees] = useState([]);
+  const [departments, setDepartments] = useState([]);
+  const [leaveRequests, setLeaveRequests] = useState([]);
+  const [evaluations, setEvaluations] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const fetchDashboardData = async () => {
+      setLoading(true);
+      setError("");
+
+      const results = await Promise.allSettled([
+        api.get("/employees"),
+        api.get("/departments"),
+        api.get("/leave-requests"),
+        api.get("/performance-evaluations"),
+      ]);
+
+      const [employeeResult, departmentResult, leaveResult, evaluationResult] =
+        results;
+
+      let failedRequests = 0;
+
+      if (employeeResult.status === "fulfilled") {
+        setEmployees(getArray(employeeResult.value.data));
+      } else {
+        failedRequests++;
+      }
+
+      if (departmentResult.status === "fulfilled") {
+        setDepartments(getArray(departmentResult.value.data));
+      } else {
+        failedRequests++;
+      }
+
+      if (leaveResult.status === "fulfilled") {
+        setLeaveRequests(getArray(leaveResult.value.data));
+      } else {
+        failedRequests++;
+      }
+
+      if (evaluationResult.status === "fulfilled") {
+        setEvaluations(getArray(evaluationResult.value.data));
+      } else {
+        failedRequests++;
+      }
+
+      if (failedRequests === 4) {
+        setError("Dashboard data could not be loaded. Please check your connection and permissions.");
+      } else if (failedRequests > 0) {
+        setError("Some dashboard data could not be loaded. Check your account permissions.");
+      }
+
+      setLoading(false);
+    };
+
+    fetchDashboardData();
+  }, []);
+
+  const currentDate = new Date();
+  const currentYear = currentDate.getFullYear();
+  const currentMonth = currentDate.getMonth();
+
+  const pendingLeaves = leaveRequests.filter(
+    (request) => request.status === "PENDING"
+  ).length;
+
+  const newEmployeesThisMonth = employees.filter((employee) => {
+    if (!employee.hireDate) return false;
+
+    const hireDate = new Date(`${employee.hireDate}T00:00:00`);
+
+    return (
+      hireDate.getFullYear() === currentYear &&
+      hireDate.getMonth() === currentMonth
+    );
+  }).length;
+
+  const approvedLeaves = leaveRequests.filter(
+    (request) => request.status === "APPROVED"
+  ).length;
+
+  const employeeData = departments.map((department) => ({
+    department: department.name,
+    employees: employees.filter(
+      (employee) =>
+        Number(employee.departmentId) === Number(department.id)
+    ).length,
+  }));
+
+  const hiringData = monthNames.map((month, index) => ({
+    month,
+    employees: employees.filter((employee) => {
+      if (!employee.hireDate) return false;
+
+      const hireDate = new Date(`${employee.hireDate}T00:00:00`);
+
+      return (
+        hireDate.getFullYear() === currentYear &&
+        hireDate.getMonth() === index
+      );
+    }).length,
+  }));
+
+  const leaveTypeCounts = leaveRequests.reduce((counts, request) => {
+    const type = request.leaveType || "OTHER";
+    counts[type] = (counts[type] || 0) + 1;
+    return counts;
+  }, {});
+
+  const leaveData = Object.entries(leaveTypeCounts).map(([type, value]) => ({
+    name: getLeaveTypeName(type),
+    value,
+  }));
+
+  const recentLeaves = [...leaveRequests]
+    .sort((a, b) => {
+      const dateA = new Date(a.createdAt || a.startDate || 0);
+      const dateB = new Date(b.createdAt || b.startDate || 0);
+      return dateB - dateA;
+    })
+    .slice(0, 5);
+
   return (
     <div className="dashboard-layout">
       <Sidebar />
@@ -81,13 +228,19 @@ function Dashboard() {
             </div>
           </div>
 
+          {error && (
+            <p className="dashboard-error">
+              {error}
+            </p>
+          )}
+
           <div className="stats-grid">
             <div className="stat-card">
               <div className="stat-icon employees-icon">
                 <Users size={22} />
               </div>
               <p>Total Employees</p>
-              <h2>248</h2>
+              <h2>{loading ? "..." : employees.length}</h2>
               <span className="stat-description">Active workforce</span>
             </div>
 
@@ -96,7 +249,7 @@ function Dashboard() {
                 <Building2 size={22} />
               </div>
               <p>Departments</p>
-              <h2>12</h2>
+              <h2>{loading ? "..." : departments.length}</h2>
               <span className="stat-description">Organization units</span>
             </div>
 
@@ -105,7 +258,7 @@ function Dashboard() {
                 <CalendarClock size={22} />
               </div>
               <p>Pending Leaves</p>
-              <h2>18</h2>
+              <h2>{loading ? "..." : pendingLeaves}</h2>
               <span className="stat-description">Awaiting approval</span>
             </div>
 
@@ -114,12 +267,10 @@ function Dashboard() {
                 <Star size={22} />
               </div>
               <p>Evaluations</p>
-              <h2>86</h2>
-              <span className="stat-description">Completed evaluations</span>
+              <h2>{loading ? "..." : evaluations.length}</h2>
+              <span className="stat-description">Recorded evaluations</span>
             </div>
           </div>
-
-          {/* CHARTS */}
 
           <div className="charts-grid">
             <div className="dashboard-panel chart-panel">
@@ -132,7 +283,7 @@ function Dashboard() {
                   <BarChart data={employeeData}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} />
                     <XAxis dataKey="department" tick={{ fontSize: 11 }} />
-                    <YAxis />
+                    <YAxis allowDecimals={false} />
                     <Tooltip />
                     <Bar
                       dataKey="employees"
@@ -146,7 +297,7 @@ function Dashboard() {
 
             <div className="dashboard-panel chart-panel">
               <div className="panel-header">
-                <h3>Monthly Hiring</h3>
+                <h3>Monthly Hiring ({currentYear})</h3>
               </div>
 
               <div className="chart-container">
@@ -154,7 +305,7 @@ function Dashboard() {
                   <LineChart data={hiringData}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} />
                     <XAxis dataKey="month" />
-                    <YAxis />
+                    <YAxis allowDecimals={false} />
                     <Tooltip />
                     <Line
                       type="monotone"
@@ -191,7 +342,7 @@ function Dashboard() {
                       {leaveData.map((entry, index) => (
                         <Cell
                           key={entry.name}
-                          fill={leaveColors[index]}
+                          fill={leaveColors[index % leaveColors.length]}
                         />
                       ))}
                     </Pie>
@@ -220,24 +371,30 @@ function Dashboard() {
                   </thead>
 
                   <tbody>
-                    <tr>
-                      <td>John Smith</td>
-                      <td>Annual Leave</td>
-                      <td>5 Days</td>
-                      <td><span className="status pending">Pending</span></td>
-                    </tr>
-                    <tr>
-                      <td>Emily Johnson</td>
-                      <td>Sick Leave</td>
-                      <td>2 Days</td>
-                      <td><span className="status approved">Approved</span></td>
-                    </tr>
-                    <tr>
-                      <td>Michael Brown</td>
-                      <td>Annual Leave</td>
-                      <td>3 Days</td>
-                      <td><span className="status pending">Pending</span></td>
-                    </tr>
+                    {recentLeaves.length > 0 ? (
+                      recentLeaves.map((request) => (
+                        <tr key={request.id}>
+                          <td>{request.employeeName || "-"}</td>
+                          <td>{getLeaveTypeName(request.leaveType)}</td>
+                          <td>
+                            {getDuration(request.startDate, request.endDate)}
+                          </td>
+                          <td>
+                            <span
+                              className={`status ${(request.status || "").toLowerCase()}`}
+                            >
+                              {getStatusName(request.status)}
+                            </span>
+                          </td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan="4">
+                          {loading ? "Loading..." : "No leave requests found."}
+                        </td>
+                      </tr>
+                    )}
                   </tbody>
                 </table>
               </div>
@@ -252,8 +409,8 @@ function Dashboard() {
             <div className="overview-item">
               <div className="overview-dot blue-dot"></div>
               <div>
-                <h4>New Employees</h4>
-                <p>8 employees this month</p>
+                <h4>New Employees This Month</h4>
+                <p>{loading ? "..." : `${newEmployeesThisMonth} employees`}</p>
               </div>
             </div>
 
@@ -261,15 +418,15 @@ function Dashboard() {
               <div className="overview-dot green-dot"></div>
               <div>
                 <h4>Approved Leaves</h4>
-                <p>24 requests approved</p>
+                <p>{loading ? "..." : `${approvedLeaves} requests approved`}</p>
               </div>
             </div>
 
             <div className="overview-item">
               <div className="overview-dot orange-dot"></div>
               <div>
-                <h4>Pending Evaluations</h4>
-                <p>12 evaluations remaining</p>
+                <h4>Recorded Evaluations</h4>
+                <p>{loading ? "..." : `${evaluations.length} evaluations`}</p>
               </div>
             </div>
           </div>

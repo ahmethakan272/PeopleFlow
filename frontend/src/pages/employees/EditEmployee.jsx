@@ -1,6 +1,6 @@
-
+import { useEffect, useState } from "react";
 import "./EditEmployee.css";
-import { Link } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import Sidebar from "../../components/sidebar/Sidebar";
 import Topbar from "../../components/topbar/Topbar";
 import {
@@ -9,8 +9,182 @@ import {
   Mail,
   Building2,
 } from "lucide-react";
+import api from "../../api/axios";
 
 function EditEmployee() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+
+  const [employee, setEmployee] = useState(null);
+  const [departments, setDepartments] = useState([]);
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  const [formData, setFormData] = useState({
+    firstName: "",
+    lastName: "",
+    nationalId: "",
+    employeeNumber: "",
+    email: "",
+    phoneNumber: "",
+    address: "",
+    gender: "NOT_SPECIFIED",
+    departmentId: "",
+    position: "",
+    hireDate: "",
+    terminationDate: "",
+    status: "ACTIVE",
+    userId: "",
+  });
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [employeeResponse, departmentResponse, userResponse] =
+          await Promise.all([
+            api.get(`/employees/${id}`),
+            api.get("/departments"),
+            api.get("/users"),
+          ]);
+
+        const data = employeeResponse.data;
+
+        setEmployee(data);
+        setDepartments(departmentResponse.data);
+
+        // Aktif kullanıcıları getir; mevcut bağlı kullanıcıyı da listede tut.
+        setUsers(
+          userResponse.data.filter(
+            (user) => user.enabled || user.id === data.userId
+          )
+        );
+
+        setFormData({
+          firstName: data.firstName || "",
+          lastName: data.lastName || "",
+          nationalId: data.nationalId || "",
+          employeeNumber: data.employeeNumber || "",
+          email: data.email || "",
+          phoneNumber: data.phoneNumber || "",
+          address: data.address || "",
+          gender: data.gender || "NOT_SPECIFIED",
+          departmentId: data.departmentId
+            ? String(data.departmentId)
+            : "",
+          position: data.position || "",
+          hireDate: data.hireDate || "",
+          terminationDate: data.terminationDate || "",
+          status: data.status || "ACTIVE",
+          userId: data.userId ? String(data.userId) : "",
+        });
+      } catch (err) {
+        setError(
+          err.response?.data?.message ||
+            "Employee information could not be loaded."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, [id]);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+
+    if (!/^\d{11}$/.test(formData.nationalId)) {
+      setError("National ID must contain exactly 11 digits.");
+      return;
+    }
+
+    if (formData.hireDate > new Date().toISOString().split("T")[0]) {
+      setError("Hire date cannot be in the future.");
+      return;
+    }
+
+    if (
+      formData.terminationDate &&
+      formData.terminationDate < formData.hireDate
+    ) {
+      setError("Termination date cannot be before hire date.");
+      return;
+    }
+
+    const payload = {
+      ...formData,
+      departmentId: formData.departmentId
+        ? Number(formData.departmentId)
+        : null,
+      userId: formData.userId ? Number(formData.userId) : null,
+    };
+
+    setSaving(true);
+
+    try {
+      await api.put(`/employees/${id}`, payload);
+      alert("Employee updated successfully.");
+      navigate(`/employees/${id}`);
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          "Employee could not be updated. Please check the information."
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="dashboard-layout">
+        <Sidebar />
+        <main className="dashboard-main">
+          <Topbar
+            title="Edit Employee"
+            subtitle="Update employee information and employment details."
+          />
+          <section className="dashboard-content">
+            <p>Loading employee information...</p>
+          </section>
+        </main>
+      </div>
+    );
+  }
+
+  if (error && !employee) {
+    return (
+      <div className="dashboard-layout">
+        <Sidebar />
+        <main className="dashboard-main">
+          <Topbar
+            title="Edit Employee"
+            subtitle="Update employee information and employment details."
+          />
+          <section className="dashboard-content">
+            <p>{error}</p>
+            <Link to="/employees" className="edit-back-employees-button">
+              <ArrowLeft size={16} />
+              Back to Employees
+            </Link>
+          </section>
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="dashboard-layout">
       <Sidebar />
@@ -26,13 +200,15 @@ function EditEmployee() {
             <div className="edit-employee-breadcrumb">
               <Link to="/employees">Employees</Link>
               <span>/</span>
-              <span>John Anderson</span>
+              <span>
+                {employee.firstName} {employee.lastName}
+              </span>
               <span>/</span>
               <strong>Edit Employee</strong>
             </div>
 
             <Link
-              to="/employees/1"
+              to={`/employees/${id}`}
               className="edit-back-employees-button"
             >
               <ArrowLeft size={16} />
@@ -47,10 +223,15 @@ function EditEmployee() {
                 Modify the employee's personal and professional details.
               </p>
             </div>
-            <span className="edit-employee-id">EMP001</span>
+
+            <span className="edit-employee-id">
+              {employee.employeeNumber || `EMP${employee.id}`}
+            </span>
           </div>
 
-          <form className="edit-employee-form">
+          <form className="edit-employee-form" onSubmit={handleSubmit}>
+            {error && <div className="form-error">{error}</div>}
+
             <div className="edit-form-section">
               <div className="edit-form-section-heading">
                 <div className="edit-section-icon">
@@ -64,26 +245,66 @@ function EditEmployee() {
 
               <div className="edit-form-grid">
                 <div className="edit-form-group">
-                  <label>First Name</label>
-                  <input type="text" defaultValue="John" />
+                  <label>First Name *</label>
+                  <input
+                    type="text"
+                    name="firstName"
+                    value={formData.firstName}
+                    onChange={handleChange}
+                    maxLength={50}
+                    required
+                  />
                 </div>
 
                 <div className="edit-form-group">
-                  <label>Last Name</label>
-                  <input type="text" defaultValue="Anderson" />
+                  <label>Last Name *</label>
+                  <input
+                    type="text"
+                    name="lastName"
+                    value={formData.lastName}
+                    onChange={handleChange}
+                    maxLength={50}
+                    required
+                  />
                 </div>
 
                 <div className="edit-form-group">
-                  <label>Date of Birth</label>
-                  <input type="date" defaultValue="1995-08-12" />
+                  <label>National ID *</label>
+                  <input
+                    type="text"
+                    name="nationalId"
+                    value={formData.nationalId}
+                    onChange={handleChange}
+                    maxLength={11}
+                    inputMode="numeric"
+                    required
+                  />
                 </div>
 
                 <div className="edit-form-group">
-                  <label>Gender</label>
-                  <select defaultValue="Male">
-                    <option>Male</option>
-                    <option>Female</option>
-                    <option>Other</option>
+                  <label>Employee Number *</label>
+                  <input
+                    type="text"
+                    name="employeeNumber"
+                    value={formData.employeeNumber}
+                    onChange={handleChange}
+                    maxLength={20}
+                    required
+                  />
+                </div>
+
+                <div className="edit-form-group">
+                  <label>Gender *</label>
+                  <select
+                    name="gender"
+                    value={formData.gender}
+                    onChange={handleChange}
+                    required
+                  >
+                    <option value="NOT_SPECIFIED">Not Specified</option>
+                    <option value="MALE">Male</option>
+                    <option value="FEMALE">Female</option>
+                    <option value="OTHER">Other</option>
                   </select>
                 </div>
               </div>
@@ -102,26 +323,38 @@ function EditEmployee() {
 
               <div className="edit-form-grid">
                 <div className="edit-form-group">
-                  <label>Email Address</label>
+                  <label>Email Address *</label>
                   <input
                     type="email"
-                    defaultValue="john.anderson@company.com"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    maxLength={100}
+                    required
                   />
                 </div>
 
                 <div className="edit-form-group">
-                  <label>Phone Number</label>
+                  <label>Phone Number *</label>
                   <input
                     type="tel"
-                    defaultValue="+1 555 123 4567"
+                    name="phoneNumber"
+                    value={formData.phoneNumber}
+                    onChange={handleChange}
+                    maxLength={20}
+                    required
                   />
                 </div>
 
                 <div className="edit-form-group full-width">
-                  <label>Address</label>
+                  <label>Address *</label>
                   <input
                     type="text"
-                    defaultValue="New York, USA"
+                    name="address"
+                    value={formData.address}
+                    onChange={handleChange}
+                    maxLength={250}
+                    required
                   />
                 </div>
               </div>
@@ -134,75 +367,107 @@ function EditEmployee() {
                 </div>
                 <div>
                   <h3>Employment Information</h3>
-                  <p>Department, position and salary information.</p>
+                  <p>Department, position and employment details.</p>
                 </div>
               </div>
 
               <div className="edit-form-grid">
                 <div className="edit-form-group">
                   <label>Department</label>
-                  <select defaultValue="Engineering">
-                    <option>Engineering</option>
-                    <option>Human Resources</option>
-                    <option>Marketing</option>
-                    <option>Finance</option>
-                    <option>Sales</option>
-                    <option>Operations</option>
+                  <select
+                    name="departmentId"
+                    value={formData.departmentId}
+                    onChange={handleChange}
+                  >
+                    <option value="">No Department</option>
+                    {departments.map((department) => (
+                      <option
+                        key={department.id}
+                        value={String(department.id)}
+                      >
+                        {department.name}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
                 <div className="edit-form-group">
-                  <label>Position</label>
+                  <label>Position *</label>
                   <input
                     type="text"
-                    defaultValue="Software Engineer"
+                    name="position"
+                    value={formData.position}
+                    onChange={handleChange}
+                    maxLength={100}
+                    required
                   />
                 </div>
 
                 <div className="edit-form-group">
-                  <label>Hire Date</label>
-                  <input type="date" defaultValue="2022-03-15" />
+                  <label>Hire Date *</label>
+                  <input
+                    type="date"
+                    name="hireDate"
+                    value={formData.hireDate}
+                    onChange={handleChange}
+                    max={new Date().toISOString().split("T")[0]}
+                    required
+                  />
                 </div>
 
                 <div className="edit-form-group">
-                  <label>Employment Type</label>
-                  <select defaultValue="Full Time">
-                    <option>Full Time</option>
-                    <option>Part Time</option>
-                    <option>Contract</option>
-                    <option>Internship</option>
-                  </select>
-                </div>
-
-                <div className="edit-form-group">
-                  <label>Monthly Salary ($)</label>
-                  <input type="number" defaultValue="5500" />
+                  <label>Termination Date</label>
+                  <input
+                    type="date"
+                    name="terminationDate"
+                    value={formData.terminationDate}
+                    onChange={handleChange}
+                  />
                 </div>
 
                 <div className="edit-form-group">
                   <label>Employment Status</label>
-                  <select defaultValue="Active">
-                    <option>Active</option>
-                    <option>On Leave</option>
-                    <option>Inactive</option>
+                  <select
+                    name="status"
+                    value={formData.status}
+                    onChange={handleChange}
+                  >
+                    <option value="ACTIVE">Active</option>
+                    <option value="INACTIVE">Inactive</option>
+                    <option value="ON_LEAVE">On Leave</option>
+                    <option value="TERMINATED">Terminated</option>
+                  </select>
+                </div>
+
+                <div className="edit-form-group">
+                  <label>Linked User Account</label>
+                  <select
+                    name="userId"
+                    value={formData.userId}
+                    onChange={handleChange}
+                  >
+                    <option value="">No User Account</option>
+                    {users.map((user) => (
+                      <option key={user.id} value={String(user.id)}>
+                        {user.username} ({user.email})
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>
             </div>
 
             <div className="edit-form-actions">
-              <Link
-                to="/employees/1"
-                className="edit-cancel-button"
-              >
+              <Link to={`/employees/${id}`} className="edit-cancel-button">
                 Cancel
               </Link>
 
               <button
                 type="submit"
                 className="edit-save-button"
+                disabled={saving}
               >
-                Save Changes
+                {saving ? "Saving..." : "Save Changes"}
               </button>
             </div>
           </form>

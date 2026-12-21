@@ -1,6 +1,6 @@
-
 import "./DepartmentDetails.css";
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import Sidebar from "../../components/sidebar/Sidebar";
 import Topbar from "../../components/topbar/Topbar";
 import {
@@ -13,9 +13,121 @@ import {
   CalendarDays,
   Pencil,
   ArrowRight,
+  Trash2,
 } from "lucide-react";
+import {
+  getDepartmentById,
+  deleteDepartment,
+} from "../../api/departmentApi";
+import api from "../../api/axios";
 
 function DepartmentDetails() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+
+  const [department, setDepartment] = useState(null);
+  const [employees, setEmployees] = useState([]);
+  const [employeesLoading, setEmployeesLoading] = useState(true);
+  const [employeesError, setEmployeesError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const fetchDepartment = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await getDepartmentById(id);
+        setDepartment(response.data);
+      } catch (err) {
+        setError(
+          err.response?.data?.message ||
+            "Department information could not be loaded."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDepartment();
+  }, [id]);
+
+  useEffect(() => {
+    const fetchEmployees = async () => {
+      try {
+        setEmployeesLoading(true);
+        setEmployeesError("");
+
+        const response = await api.get(`/employees/department/${id}`);
+        setEmployees(response.data);
+      } catch (err) {
+        setEmployeesError(
+          err.response?.data?.message ||
+            "Employee information could not be loaded."
+        );
+      } finally {
+        setEmployeesLoading(false);
+      }
+    };
+
+    fetchEmployees();
+  }, [id]);
+
+  const handleDelete = async () => {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this department?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+      await deleteDepartment(id);
+      alert("Department deleted successfully.");
+      navigate("/departments");
+    } catch (err) {
+      alert(
+        err.response?.data?.message ||
+          "Department could not be deleted."
+      );
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="dashboard-layout">
+        <Sidebar />
+        <main className="dashboard-main">
+          <Topbar title="Department Details" />
+          <section className="dashboard-content">
+            <p>Loading department information...</p>
+          </section>
+        </main>
+      </div>
+    );
+  }
+
+  if (error || !department) {
+    return (
+      <div className="dashboard-layout">
+        <Sidebar />
+        <main className="dashboard-main">
+          <Topbar title="Department Details" />
+          <section className="dashboard-content">
+            <p>{error || "Department not found."}</p>
+            <Link to="/departments">Back to Departments</Link>
+          </section>
+        </main>
+      </div>
+    );
+  }
+
+  const managerName = department.managerName || "Not assigned";
+
+  const createdDate = department.createdAt
+    ? new Date(department.createdAt).toLocaleDateString()
+    : "—";
+
   return (
     <div className="dashboard-layout">
       <Sidebar />
@@ -31,7 +143,7 @@ function DepartmentDetails() {
             <div className="department-details-breadcrumb">
               <Link to="/departments">Departments</Link>
               <span>/</span>
-              <strong>Engineering</strong>
+              <strong>{department.name}</strong>
             </div>
 
             <Link
@@ -49,8 +161,8 @@ function DepartmentDetails() {
                 <Building2 size={26} />
               </div>
               <div>
-                <h2>Engineering</h2>
-                <p>DEP001 · Technology and Software Development</p>
+                <h2>{department.name}</h2>
+                <p>Department ID: {department.id}</p>
                 <span className="department-detail-status">
                   Active Department
                 </span>
@@ -64,7 +176,7 @@ function DepartmentDetails() {
               </button>
 
               <Link
-                to="/departments/1/edit"
+                to={`/departments/${id}/edit`}
                 className="department-detail-primary"
               >
                 <Pencil size={16} />
@@ -79,8 +191,18 @@ function DepartmentDetails() {
                 <Users size={20} />
               </div>
               <span>Total Employees</span>
-              <h3>65</h3>
-              <p>Currently assigned</p>
+              <h3>
+                {employeesLoading
+                  ? "..."
+                  : employeesError
+                    ? "—"
+                    : employees.length}
+              </h3>
+              <p>
+                {employeesError
+                  ? "Employee count unavailable"
+                  : "Employees in this department"}
+              </p>
             </div>
 
             <div className="department-detail-stat">
@@ -88,7 +210,7 @@ function DepartmentDetails() {
                 <UserRound size={20} />
               </div>
               <span>Department Manager</span>
-              <h3>Michael Scott</h3>
+              <h3>{managerName}</h3>
               <p>Department Head</p>
             </div>
 
@@ -97,8 +219,8 @@ function DepartmentDetails() {
                 <Wallet size={20} />
               </div>
               <span>Annual Budget</span>
-              <h3>$450,000</h3>
-              <p>Allocated budget</p>
+              <h3>—</h3>
+              <p>Not provided by backend</p>
             </div>
 
             <div className="department-detail-stat">
@@ -106,7 +228,7 @@ function DepartmentDetails() {
                 <CalendarDays size={20} />
               </div>
               <span>Established Date</span>
-              <h3>15 Jan 2018</h3>
+              <h3>{createdDate}</h3>
               <p>Department creation</p>
             </div>
           </div>
@@ -120,24 +242,28 @@ function DepartmentDetails() {
               <div className="department-information-list">
                 <div>
                   <span>Department Name</span>
-                  <strong>Engineering</strong>
+                  <strong>{department.name}</strong>
                 </div>
                 <div>
-                  <span>Department Code</span>
-                  <strong>DEP001</strong>
+                  <span>Department ID</span>
+                  <strong>{department.id}</strong>
                 </div>
                 <div>
                   <span>Department Manager</span>
-                  <strong>Michael Scott</strong>
+                  <strong>{managerName}</strong>
                 </div>
                 <div>
-                  <span>Annual Budget</span>
-                  <strong>$450,000</strong>
+                  <span>Created At</span>
+                  <strong>{createdDate}</strong>
                 </div>
                 <div>
-                  <span>Status</span>
-                  <strong className="department-active-text">
-                    Active
+                  <span>Updated At</span>
+                  <strong>
+                    {department.updatedAt
+                      ? new Date(
+                          department.updatedAt
+                        ).toLocaleDateString()
+                      : "—"}
                   </strong>
                 </div>
               </div>
@@ -149,18 +275,24 @@ function DepartmentDetails() {
               </div>
 
               <p className="department-description">
-                The Engineering department is responsible for designing,
-                developing, maintaining and improving the company's software
-                systems and technology infrastructure. The team focuses on
-                delivering reliable and scalable solutions.
+                {department.description || "No description provided."}
               </p>
 
               <div className="department-manager-card">
-                <div className="department-manager-avatar">MS</div>
+                <div className="department-manager-avatar">
+                  {department.managerName
+                    ? department.managerName
+                        .split(" ")
+                        .map((part) => part[0])
+                        .join("")
+                        .slice(0, 2)
+                        .toUpperCase()
+                    : "—"}
+                </div>
                 <div>
                   <span>Department Manager</span>
-                  <strong>Michael Scott</strong>
-                  <p>Engineering Manager</p>
+                  <strong>{managerName}</strong>
+                  <p>Department Head</p>
                 </div>
               </div>
             </div>
@@ -171,56 +303,61 @@ function DepartmentDetails() {
               <div>
                 <h3>Department Employees</h3>
                 <p>
-                  Employees currently assigned to Engineering.
+                  {employeesLoading
+                    ? "Loading employees..."
+                    : employeesError
+                      ? employeesError
+                      : `${employees.length} employee(s) in this department`}
                 </p>
               </div>
 
-              <Link
-                to="/employees"
-                className="department-view-all"
-              >
+              <Link to="/employees" className="department-view-all">
                 View All
                 <ArrowRight size={15} />
               </Link>
             </div>
 
             <div className="department-employees-list">
-              <div className="department-employee-row">
-                <div className="department-employee-avatar blue">JA</div>
-                <div className="department-employee-info">
-                  <strong>John Anderson</strong>
-                  <span>Software Engineer</span>
-                </div>
-                <span className="department-employee-email">
-                  john.anderson@company.com
-                </span>
-                <span className="department-employee-status">Active</span>
-              </div>
+              {employeesLoading ? (
+                <p>Loading employee list...</p>
+              ) : employeesError ? (
+                <p>{employeesError}</p>
+              ) : employees.length === 0 ? (
+                <p>No employees assigned to this department.</p>
+              ) : (
+                employees.map((employee) => (
+                  <div
+                    className="department-employee-item"
+                    key={employee.id}
+                  >
+                    <div>
+                      <strong>
+                        {employee.firstName} {employee.lastName}
+                      </strong>
+                      <p>
+                        {employee.position || "Position not specified"}
+                      </p>
+                    </div>
 
-              <div className="department-employee-row">
-                <div className="department-employee-avatar purple">EW</div>
-                <div className="department-employee-info">
-                  <strong>Emma Wilson</strong>
-                  <span>Frontend Developer</span>
-                </div>
-                <span className="department-employee-email">
-                  emma.wilson@company.com
-                </span>
-                <span className="department-employee-status">Active</span>
-              </div>
-
-              <div className="department-employee-row">
-                <div className="department-employee-avatar orange">DL</div>
-                <div className="department-employee-info">
-                  <strong>Daniel Lee</strong>
-                  <span>Backend Developer</span>
-                </div>
-                <span className="department-employee-email">
-                  daniel.lee@company.com
-                </span>
-                <span className="department-employee-status">Active</span>
-              </div>
+                    <Link to={`/employees/${employee.id}`}>
+                      View Details
+                      <ArrowRight size={14} />
+                    </Link>
+                  </div>
+                ))
+              )}
             </div>
+          </div>
+
+          <div className="department-details-bottom-actions">
+            <button
+              type="button"
+              className="department-delete-button"
+              onClick={handleDelete}
+            >
+              <Trash2 size={16} />
+              Delete Department
+            </button>
           </div>
         </section>
       </main>

@@ -374,3 +374,52 @@
     flex-direction: column;
   }
 }
+
+
+.create-user-roles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.create-user-role-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 15px;
+  border: 1px solid #dce3ed;
+  border-radius: 9px;
+  background: #ffffff;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.create-user-role-option:hover {
+  border-color: #93b4f5;
+  background: #f8faff;
+}
+
+.create-user-role-option.selected {
+  border-color: #3978e8;
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.create-user-role-option input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #3978e8;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .create-user-roles {
+    grid-template-columns: 1fr;
+  }
+}
+

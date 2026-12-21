@@ -671,3 +671,31 @@
     flex-direction: column;
   }
 }
+
+.performance-details-bottom-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+
+.performance-delete-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: #fff;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.performance-delete-button:hover {
+  background: #fef2f2;
+  color: #b91c1c;
+  border-color: #f87171;
+}

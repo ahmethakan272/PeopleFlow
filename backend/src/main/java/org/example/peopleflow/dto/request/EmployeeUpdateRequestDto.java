@@ -57,14 +57,13 @@ public class EmployeeUpdateRequestDto {
 
     private EmployeeStatus status;
 
-    @NotNull(message = "Department ID is required")
+    // Department assignment is optional
     private Long departmentId;
 
+    // User account assignment is optional
     private Long userId;
 
     public EmployeeUpdateRequestDto() {}
-
-    // Getters and Setters
 
     public String getFirstName() { return firstName; }
     public void setFirstName(String firstName) { this.firstName = firstName; }
