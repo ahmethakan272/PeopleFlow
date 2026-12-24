@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from "react";
 import "./LeaveRequests.css";
 import { Link } from "react-router-dom";
@@ -52,6 +51,9 @@ function LeaveRequests() {
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const requestsPerPage = 10;
 
   useEffect(() => {
     const fetchLeaveRequests = async () => {
@@ -88,6 +90,31 @@ function LeaveRequests() {
       return matchesSearch && matchesStatus;
     });
   }, [leaveRequests, search, statusFilter]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, statusFilter]);
+
+  const totalPages = Math.ceil(filteredRequests.length / requestsPerPage);
+  const startIndex = (currentPage - 1) * requestsPerPage;
+  const paginatedRequests = filteredRequests.slice(
+    startIndex,
+    startIndex + requestsPerPage
+  );
+
+  const startItem =
+    filteredRequests.length === 0 ? 0 : startIndex + 1;
+
+  const endItem = Math.min(
+    startIndex + requestsPerPage,
+    filteredRequests.length
+  );
+
+  const goToPage = (page) => {
+    if (page >= 1 && page <= totalPages) {
+      setCurrentPage(page);
+    }
+  };
 
   const pendingCount = leaveRequests.filter(
     (request) => request.status === "PENDING"
@@ -282,7 +309,7 @@ function LeaveRequests() {
                       <td colSpan="8">No leave requests found.</td>
                     </tr>
                   ) : (
-                    filteredRequests.map((request) => (
+                    paginatedRequests.map((request) => (
                       <tr key={request.id}>
                         <td className="leave-request-id">
                           LR-{String(request.id).padStart(4, "0")}
@@ -342,8 +369,36 @@ function LeaveRequests() {
 
             <div className="leave-pagination">
               <span>
-                Showing {filteredRequests.length} of {leaveRequests.length} requests
+                Showing {startItem}-{endItem} of {filteredRequests.length} requests
               </span>
+
+              {totalPages > 1 && (
+                <div className="pagination-controls">
+                  <button
+                    onClick={() => goToPage(currentPage - 1)}
+                    disabled={currentPage === 1}
+                  >
+                    Previous
+                  </button>
+
+                  {Array.from({ length: totalPages }, (_, index) => (
+                    <button
+                      key={index + 1}
+                      className={currentPage === index + 1 ? "active" : ""}
+                      onClick={() => goToPage(index + 1)}
+                    >
+                      {index + 1}
+                    </button>
+                  ))}
+
+                  <button
+                    onClick={() => goToPage(currentPage + 1)}
+                    disabled={currentPage === totalPages}
+                  >
+                    Next
+                  </button>
+                </div>
+              )}
             </div>
           </section>
         </section>

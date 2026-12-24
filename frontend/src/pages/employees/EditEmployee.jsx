@@ -1,19 +1,29 @@
 import { useEffect, useState } from "react";
+
 import "./EditEmployee.css";
+
 import { Link, useNavigate, useParams } from "react-router-dom";
+
 import Sidebar from "../../components/sidebar/Sidebar";
+
 import Topbar from "../../components/topbar/Topbar";
+
 import {
   ArrowLeft,
   UserRound,
   Mail,
   Building2,
 } from "lucide-react";
+
 import api from "../../api/axios";
 
 function EditEmployee() {
   const { id } = useParams();
   const navigate = useNavigate();
+
+  const storedRoles = JSON.parse(localStorage.getItem("roles") || "[]");
+  const roles = Array.isArray(storedRoles) ? storedRoles : [storedRoles];
+  const isAdmin = roles.includes("ADMIN");
 
   const [employee, setEmployee] = useState(null);
   const [departments, setDepartments] = useState([]);
@@ -42,11 +52,10 @@ function EditEmployee() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [employeeResponse, departmentResponse, userResponse] =
+        const [employeeResponse, departmentResponse] =
           await Promise.all([
             api.get(`/employees/${id}`),
             api.get("/departments"),
-            api.get("/users"),
           ]);
 
         const data = employeeResponse.data;
@@ -54,12 +63,15 @@ function EditEmployee() {
         setEmployee(data);
         setDepartments(departmentResponse.data);
 
-        // Aktif kullanıcıları getir; mevcut bağlı kullanıcıyı da listede tut.
-        setUsers(
-          userResponse.data.filter(
-            (user) => user.enabled || user.id === data.userId
-          )
-        );
+        if (isAdmin) {
+          const userResponse = await api.get("/users");
+
+          setUsers(
+            userResponse.data.filter(
+              (user) => user.enabled || user.id === data.userId
+            )
+          );
+        }
 
         setFormData({
           firstName: data.firstName || "",
@@ -77,7 +89,9 @@ function EditEmployee() {
           hireDate: data.hireDate || "",
           terminationDate: data.terminationDate || "",
           status: data.status || "ACTIVE",
-          userId: data.userId ? String(data.userId) : "",
+          userId: isAdmin && data.userId
+            ? String(data.userId)
+            : "",
         });
       } catch (err) {
         setError(
@@ -90,7 +104,7 @@ function EditEmployee() {
     };
 
     fetchData();
-  }, [id]);
+  }, [id, isAdmin]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -128,7 +142,9 @@ function EditEmployee() {
       departmentId: formData.departmentId
         ? Number(formData.departmentId)
         : null,
-      userId: formData.userId ? Number(formData.userId) : null,
+      userId: isAdmin && formData.userId
+        ? Number(formData.userId)
+        : null,
     };
 
     setSaving(true);
@@ -439,21 +455,23 @@ function EditEmployee() {
                   </select>
                 </div>
 
-                <div className="edit-form-group">
-                  <label>Linked User Account</label>
-                  <select
-                    name="userId"
-                    value={formData.userId}
-                    onChange={handleChange}
-                  >
-                    <option value="">No User Account</option>
-                    {users.map((user) => (
-                      <option key={user.id} value={String(user.id)}>
-                        {user.username} ({user.email})
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                {isAdmin && (
+                  <div className="edit-form-group">
+                    <label>Linked User Account</label>
+                    <select
+                      name="userId"
+                      value={formData.userId}
+                      onChange={handleChange}
+                    >
+                      <option value="">No User Account</option>
+                      {users.map((user) => (
+                        <option key={user.id} value={String(user.id)}>
+                          {user.username} ({user.email})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
               </div>
             </div>
 

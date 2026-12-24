@@ -1,3 +1,4 @@
+
 package org.example.peopleflow.mapper;
 
 import org.example.peopleflow.dto.request.UserCreateRequestDto;
@@ -47,6 +48,14 @@ public class UserMapper {
         dto.setEnabled(user.isEnabled());
         dto.setCreatedAt(user.getCreatedAt());
         dto.setUpdatedAt(user.getUpdatedAt());
+
+        if (user.getEmployee() != null) {
+            dto.setEmployee(
+                    EmployeeMapper.toResponseDto(user.getEmployee())
+            );
+        } else {
+            dto.setEmployee(null);
+        }
 
         return dto;
     }

@@ -1,4 +1,3 @@
-
 import "./Employees.css";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
@@ -14,6 +13,9 @@ function Employees() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const employeesPerPage = 10;
 
   useEffect(() => {
     const fetchEmployees = async () => {
@@ -119,6 +121,37 @@ function Employees() {
 
     return classes[status] || "inactive";
   };
+
+  // Pagination
+  const totalPages = Math.ceil(
+    filteredEmployees.length / employeesPerPage
+  );
+
+  const startIndex = (currentPage - 1) * employeesPerPage;
+
+  const paginatedEmployees = filteredEmployees.slice(
+    startIndex,
+    startIndex + employeesPerPage
+  );
+
+  const startItem =
+    filteredEmployees.length === 0 ? 0 : startIndex + 1;
+
+  const endItem = Math.min(
+    startIndex + employeesPerPage,
+    filteredEmployees.length
+  );
+
+  const goToPage = (page) => {
+    if (page >= 1 && page <= totalPages) {
+      setCurrentPage(page);
+    }
+  };
+
+  // Return to first page when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, departmentFilter, statusFilter]);
 
   return (
     <div className="dashboard-layout">
@@ -241,7 +274,7 @@ function Employees() {
                       <td colSpan="6">No employees found.</td>
                     </tr>
                   ) : (
-                    filteredEmployees.map((employee) => (
+                    paginatedEmployees.map((employee) => (
                       <tr key={employee.id}>
                         <td>
                           <div className="employee-person">
@@ -282,11 +315,45 @@ function Employees() {
               </table>
             </div>
 
-            <div className="employee-pagination">
-              <span>
-                Showing {filteredEmployees.length} of {employees.length} employees
-              </span>
-            </div>
+            {!loading && !error && filteredEmployees.length > 0 && (
+              <div className="employee-pagination">
+                <span>
+                  Showing {startItem}-{endItem} of {filteredEmployees.length} employees
+                </span>
+
+                <div className="pagination-controls">
+                  <button
+                    type="button"
+                    onClick={() => goToPage(currentPage - 1)}
+                    disabled={currentPage === 1}
+                  >
+                    Previous
+                  </button>
+
+                  {Array.from(
+                    { length: totalPages },
+                    (_, index) => index + 1
+                  ).map((page) => (
+                    <button
+                      key={page}
+                      type="button"
+                      className={currentPage === page ? "active" : ""}
+                      onClick={() => goToPage(page)}
+                    >
+                      {page}
+                    </button>
+                  ))}
+
+                  <button
+                    type="button"
+                    onClick={() => goToPage(currentPage + 1)}
+                    disabled={currentPage === totalPages}
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </section>
       </main>

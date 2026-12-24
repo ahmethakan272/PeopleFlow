@@ -27,13 +27,11 @@ const statusLabels = {
 
 function formatDate(date) {
   if (!date) return "-";
-
   return new Date(`${date}T00:00:00`).toLocaleDateString("tr-TR");
 }
 
 function formatDateTime(date) {
   if (!date) return "-";
-
   return new Date(date).toLocaleString("tr-TR");
 }
 
@@ -49,6 +47,16 @@ function calculateDays(startDate, endDate) {
 function LeaveRequestDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
+
+  const storedRoles = JSON.parse(localStorage.getItem("roles") || "[]");
+  const roles = Array.isArray(storedRoles) ? storedRoles : [storedRoles];
+
+  const backPath = roles.includes("MANAGER")
+    ? "/manager/leave-approval"
+    : "/leaves";
+
+  const canDelete =
+    roles.includes("ADMIN") || roles.includes("HR");
 
   const [request, setRequest] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -146,7 +154,7 @@ function LeaveRequestDetails() {
       await api.delete(`/leave-requests/${id}`);
 
       alert("İzin talebi silindi.");
-      navigate("/leaves");
+      navigate(backPath);
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -184,7 +192,7 @@ function LeaveRequestDetails() {
           />
           <div className="leave-details-content">
             <p>{error}</p>
-            <Link to="/leaves">Back to Leave Requests</Link>
+            <Link to={backPath}>Back to Leave Requests</Link>
           </div>
         </main>
       </div>
@@ -221,12 +229,12 @@ function LeaveRequestDetails() {
         <div className="leave-details-content">
           <div className="leave-details-top-actions">
             <div className="leave-details-breadcrumb">
-              <Link to="/leaves">Leave Requests</Link>
+              <Link to={backPath}>Leave Requests</Link>
               <span>/</span>
               <strong>{requestNumber}</strong>
             </div>
 
-            <Link to="/leaves" className="leave-details-back-button">
+            <Link to={backPath} className="leave-details-back-button">
               <ArrowLeft size={16} />
               Back to Leave Requests
             </Link>
@@ -445,17 +453,19 @@ function LeaveRequestDetails() {
             </div>
           )}
 
-          <div className="leave-details-bottom-actions">
-            <button
-              type="button"
-              className="leave-delete-button"
-              onClick={handleDelete}
-              disabled={actionLoading}
-            >
-              <Trash2 size={16} />
-              Delete Leave Request
-            </button>
-          </div>
+          {canDelete && (
+            <div className="leave-details-bottom-actions">
+              <button
+                type="button"
+                className="leave-delete-button"
+                onClick={handleDelete}
+                disabled={actionLoading}
+              >
+                <Trash2 size={16} />
+                Delete Leave Request
+              </button>
+            </div>
+          )}
         </div>
       </main>
     </div>

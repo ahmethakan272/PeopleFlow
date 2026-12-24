@@ -1,3 +1,4 @@
+
 import "./CreateEvaluation.css";
 import { Link, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
@@ -45,45 +46,83 @@ function CreateEvaluation() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
+  const storedRoles = localStorage.getItem("roles");
+  let roles = [];
+
+  try {
+    roles = JSON.parse(storedRoles || "[]");
+  } catch {
+    roles = [];
+  }
+
+  const isHR = Array.isArray(roles) && roles.includes("HR");
+
   useEffect(() => {
     const fetchData = async () => {
       try {
         setLoadingEmployees(true);
 
-        const [employeesResponse, usersResponse] = await Promise.all([
-          api.get("/employees"),
-          api.get("/users"),
-        ]);
+        if (isHR) {
+          const [employeesResponse, currentEmployeeResponse] =
+            await Promise.all([
+              api.get("/employees"),
+              api.get("/employees/me"),
+            ]);
 
-        const employeeList = Array.isArray(employeesResponse.data)
-          ? employeesResponse.data
-          : [];
+          const employeeList = Array.isArray(employeesResponse.data)
+            ? employeesResponse.data
+            : [];
 
-        const userList = Array.isArray(usersResponse.data)
-          ? usersResponse.data
-          : [];
+          const currentEmployee = currentEmployeeResponse.data;
 
-        setEmployees(employeeList);
+          if (!currentEmployee?.id) {
+            throw new Error("Your employee record could not be found.");
+          }
 
-        const eligibleReviewers = employeeList.filter((employee) => {
-          if (!employee.userId) return false;
+          setEmployees(employeeList);
 
-          const user = userList.find(
-            (item) => Number(item.id) === Number(employee.userId)
-          );
+          setForm((previous) => ({
+            ...previous,
+            evaluatorId: String(currentEmployee.id),
+          }));
+        } else {
+          const [employeesResponse, usersResponse] = await Promise.all([
+            api.get("/employees"),
+            api.get("/users"),
+          ]);
 
-          return (
-            Array.isArray(user?.roles) &&
-            user.roles.some((role) => role !== "EMPLOYEE")
-          );
-        });
+          const employeeList = Array.isArray(employeesResponse.data)
+            ? employeesResponse.data
+            : [];
 
-        setReviewers(eligibleReviewers);
+          const userList = Array.isArray(usersResponse.data)
+            ? usersResponse.data
+            : [];
+
+          setEmployees(employeeList);
+
+          const eligibleReviewers = employeeList.filter((employee) => {
+            if (!employee.userId) return false;
+
+            const user = userList.find(
+              (item) => Number(item.id) === Number(employee.userId)
+            );
+
+            return (
+              Array.isArray(user?.roles) &&
+              user.roles.some((role) => role !== "EMPLOYEE")
+            );
+          });
+
+          setReviewers(eligibleReviewers);
+        }
       } catch (err) {
         console.error("Failed to fetch evaluation data:", err);
+
         setError(
           err.response?.data?.message ||
-            "Failed to load employees or reviewers. Please check your permissions."
+            err.message ||
+            "Failed to load evaluation data. Please check your permissions."
         );
       } finally {
         setLoadingEmployees(false);
@@ -91,7 +130,7 @@ function CreateEvaluation() {
     };
 
     fetchData();
-  }, []);
+  }, [isHR]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -243,32 +282,34 @@ function CreateEvaluation() {
                   </select>
                 </div>
 
-                <div className="create-evaluation-field">
-                  <label htmlFor="evaluatorId">Reviewer</label>
-                  <select
-                    id="evaluatorId"
-                    name="evaluatorId"
-                    value={form.evaluatorId}
-                    onChange={handleChange}
-                    required
-                    disabled={loadingEmployees}
-                  >
-                    <option value="">
-                      {loadingEmployees
-                        ? "Loading reviewers..."
-                        : reviewers.length === 0
-                          ? "No eligible reviewers found"
-                          : "Select reviewer"}
-                    </option>
-
-                    {reviewers.map((employee) => (
-                      <option key={employee.id} value={employee.id}>
-                        {employee.firstName} {employee.lastName} (
-                        {employee.employeeNumber})
+                {!isHR && (
+                  <div className="create-evaluation-field">
+                    <label htmlFor="evaluatorId">Reviewer</label>
+                    <select
+                      id="evaluatorId"
+                      name="evaluatorId"
+                      value={form.evaluatorId}
+                      onChange={handleChange}
+                      required
+                      disabled={loadingEmployees}
+                    >
+                      <option value="">
+                        {loadingEmployees
+                          ? "Loading reviewers..."
+                          : reviewers.length === 0
+                            ? "No eligible reviewers found"
+                            : "Select reviewer"}
                       </option>
-                    ))}
-                  </select>
-                </div>
+
+                      {reviewers.map((employee) => (
+                        <option key={employee.id} value={employee.id}>
+                          {employee.firstName} {employee.lastName} (
+                          {employee.employeeNumber})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
 
                 <div className="create-evaluation-field">
                   <label htmlFor="evaluationPeriod">Evaluation Period</label>

@@ -192,12 +192,14 @@ function PayrollDetails() {
                 Download Payslip
               </button>
 
-              <Link
-                to={`/payrolls/${id}/edit`}
-                className="payroll-details-primary-btn"
-              >
-                Edit Payroll
-              </Link>
+              {status !== "PAID" && (
+                <Link
+                  to={`/payrolls/${id}/edit`}
+                  className="payroll-details-primary-btn"
+                >
+                  Edit Payroll
+                </Link>
+              )}
             </div>
           </div>
 
@@ -428,16 +430,18 @@ function PayrollDetails() {
             </div>
           )}
 
-          <div className="payroll-details-bottom-actions">
-            <button
-              type="button"
-              className="payroll-delete-button"
-              onClick={handleDelete}
-            >
-              <Trash2 size={16} />
-              Delete Payroll
-            </button>
-          </div>
+          {JSON.parse(localStorage.getItem("roles") || "[]").includes("ADMIN") && (
+            <div className="payroll-details-bottom-actions">
+              <button
+                type="button"
+                className="payroll-delete-button"
+                onClick={handleDelete}
+              >
+                <Trash2 size={16} />
+                Delete Payroll
+              </button>
+            </div>
+          )}
         </section>
       </main>
     </div>

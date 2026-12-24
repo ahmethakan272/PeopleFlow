@@ -45,7 +45,7 @@ public class EmployeeController {
     }
 
     // GET MY PROFILE
-    @PreAuthorize("hasRole('EMPLOYEE')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER', 'EMPLOYEE')")
     @GetMapping("/me")
     public ResponseEntity<EmployeeResponseDto> getMyProfile(
             Authentication authentication) {
@@ -164,6 +164,19 @@ public class EmployeeController {
                 employeeService.getEmployeesByDepartmentName(departmentName)
         );
     }
+
+
+    // manager ın çalışanlarını getirir
+    @PreAuthorize("hasRole('MANAGER')")
+    @GetMapping("/manager")
+    public ResponseEntity<List<EmployeeResponseDto>> getEmployeesByManager(
+            Authentication authentication) {
+
+        return ResponseEntity.ok(
+                employeeService.getEmployeesByManager(authentication.getName())
+        );
+    }
+
 
     // SEARCH BY FULL NAME
     @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER')")

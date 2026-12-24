@@ -476,3 +476,60 @@
   color: #1d4ed8;
   text-decoration: none;
 }
+
+.leave-report-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  border-top: 1px solid #E5E7EB;
+  color: #64748B;
+  font-size: 13px;
+}
+
+.leave-report-pagination .pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.leave-report-pagination .pagination-controls button {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid #E2E8F0;
+  border-radius: 7px;
+  background: #FFFFFF;
+  color: #475569;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.leave-report-pagination .pagination-controls button:hover:not(:disabled) {
+  border-color: #2563EB;
+  color: #2563EB;
+}
+
+.leave-report-pagination .pagination-controls button.active {
+  background: #2563EB;
+  border-color: #2563EB;
+  color: #FFFFFF;
+}
+
+.leave-report-pagination .pagination-controls button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .leave-report-pagination {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .leave-report-pagination .pagination-controls {
+    flex-wrap: wrap;
+  }
+}

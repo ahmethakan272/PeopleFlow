@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from "react";
 import "./MyLeaveRequests.css";
 import { Link } from "react-router-dom";
@@ -48,9 +47,10 @@ function MyLeaveRequests() {
   const [employee, setEmployee] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [selectedYear, setSelectedYear] = useState(
-    String(new Date().getFullYear())
-  );
+  const [selectedYear, setSelectedYear] = useState("ALL");
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const requestsPerPage = 10;
 
   useEffect(() => {
     const fetchMyLeaveRequests = async () => {
@@ -68,7 +68,7 @@ function MyLeaveRequests() {
       } catch (err) {
         setError(
           err.response?.data?.message ||
-          "An error occurred while loading your leave requests."
+            "An error occurred while loading your leave requests."
         );
       } finally {
         setLoading(false);
@@ -82,10 +82,35 @@ function MyLeaveRequests() {
     if (selectedYear === "ALL") return leaveRequests;
 
     return leaveRequests.filter(
-      (request) =>
-        request.startDate?.slice(0, 4) === selectedYear
+      (request) => request.startDate?.slice(0, 4) === selectedYear
     );
   }, [leaveRequests, selectedYear]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedYear]);
+
+  const totalPages = Math.ceil(filteredRequests.length / requestsPerPage);
+  const startIndex = (currentPage - 1) * requestsPerPage;
+
+  const paginatedRequests = filteredRequests.slice(
+    startIndex,
+    startIndex + requestsPerPage
+  );
+
+  const startItem =
+    filteredRequests.length === 0 ? 0 : startIndex + 1;
+
+  const endItem = Math.min(
+    startIndex + requestsPerPage,
+    filteredRequests.length
+  );
+
+  const goToPage = (page) => {
+    if (page >= 1 && page <= totalPages) {
+      setCurrentPage(page);
+    }
+  };
 
   const totalRequests = filteredRequests.length;
 
@@ -270,7 +295,7 @@ function MyLeaveRequests() {
                       </td>
                     </tr>
                   ) : (
-                    filteredRequests.map((request) => (
+                    paginatedRequests.map((request) => (
                       <tr key={request.id}>
                         <td>
                           <strong className="my-leave-type">
@@ -321,9 +346,39 @@ function MyLeaveRequests() {
 
             <div className="my-leave-pagination">
               <span>
-                Showing {filteredRequests.length} of {leaveRequests.length}{" "}
+                Showing {startItem}-{endItem} of {filteredRequests.length}{" "}
                 leave requests
               </span>
+
+              {!loading && !error && (
+                <div className="pagination-controls">
+                  <button
+                    onClick={() => goToPage(currentPage - 1)}
+                    disabled={currentPage === 1 || totalPages === 0}
+                  >
+                    Previous
+                  </button>
+
+                  {Array.from({ length: totalPages }, (_, index) => (
+                    <button
+                      key={index + 1}
+                      className={currentPage === index + 1 ? "active" : ""}
+                      onClick={() => goToPage(index + 1)}
+                    >
+                      {index + 1}
+                    </button>
+                  ))}
+
+                  <button
+                    onClick={() => goToPage(currentPage + 1)}
+                    disabled={
+                      currentPage === totalPages || totalPages === 0
+                    }
+                  >
+                    Next
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </section>

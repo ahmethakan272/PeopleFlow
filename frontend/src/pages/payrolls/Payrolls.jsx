@@ -1,4 +1,3 @@
-
 import "./Payrolls.css";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
@@ -41,6 +40,9 @@ function Payrolls() {
   const [selectedStatus, setSelectedStatus] = useState("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const payrollsPerPage = 10;
 
   useEffect(() => {
     const fetchPayrolls = async () => {
@@ -83,6 +85,32 @@ function Payrolls() {
       return matchesSearch && matchesStatus;
     });
   }, [payrolls, search, selectedStatus]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, selectedStatus]);
+
+  const totalPages = Math.ceil(filteredPayrolls.length / payrollsPerPage);
+  const startIndex = (currentPage - 1) * payrollsPerPage;
+
+  const paginatedPayrolls = filteredPayrolls.slice(
+    startIndex,
+    startIndex + payrollsPerPage
+  );
+
+  const startItem =
+    filteredPayrolls.length === 0 ? 0 : startIndex + 1;
+
+  const endItem = Math.min(
+    startIndex + payrollsPerPage,
+    filteredPayrolls.length
+  );
+
+  const goToPage = (page) => {
+    if (page >= 1 && page <= totalPages) {
+      setCurrentPage(page);
+    }
+  };
 
   const totalPayroll = payrolls.reduce(
     (total, payroll) => total + Number(payroll.netSalary || 0),
@@ -294,7 +322,7 @@ function Payrolls() {
                       <td colSpan="7">No payroll records found.</td>
                     </tr>
                   ) : (
-                    filteredPayrolls.map((payroll) => (
+                    paginatedPayrolls.map((payroll) => (
                       <tr key={payroll.id}>
                         <td className="payroll-id">
                           {getPayrollNumber(payroll)}
@@ -355,9 +383,37 @@ function Payrolls() {
 
             <div className="payroll-pagination">
               <span>
-                Showing {filteredPayrolls.length} of {payrolls.length} payroll
+                Showing {startItem}-{endItem} of {filteredPayrolls.length} payroll
                 records
               </span>
+
+              {totalPages > 1 && (
+                <div className="pagination-controls">
+                  <button
+                    onClick={() => goToPage(currentPage - 1)}
+                    disabled={currentPage === 1}
+                  >
+                    Previous
+                  </button>
+
+                  {Array.from({ length: totalPages }, (_, index) => (
+                    <button
+                      key={index + 1}
+                      className={currentPage === index + 1 ? "active" : ""}
+                      onClick={() => goToPage(index + 1)}
+                    >
+                      {index + 1}
+                    </button>
+                  ))}
+
+                  <button
+                    onClick={() => goToPage(currentPage + 1)}
+                    disabled={currentPage === totalPages}
+                  >
+                    Next
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </section>

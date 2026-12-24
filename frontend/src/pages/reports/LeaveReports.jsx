@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from "react";
 import {
   BarChart,
@@ -69,6 +70,8 @@ function LeaveReports() {
 
   const [selectedYear, setSelectedYear] = useState(String(currentYear));
   const [selectedStatus, setSelectedStatus] = useState("all");
+  const [currentPage, setCurrentPage] = useState(1);
+  const requestsPerPage = 10;
 
   const [leaveRequests, setLeaveRequests] = useState([]);
   const [employees, setEmployees] = useState([]);
@@ -200,12 +203,30 @@ function LeaveReports() {
     };
   });
 
-  const recentRequests = [...filteredRequests]
-    .sort((a, b) => {
-      return new Date(b.createdAt || b.startDate) -
-        new Date(a.createdAt || a.startDate);
-    })
-    .slice(0, 10);
+  const recentRequests = [...filteredRequests].sort((a, b) => {
+    return (
+      new Date(b.createdAt || b.startDate) -
+      new Date(a.createdAt || a.startDate)
+    );
+  });
+
+  const totalPages = Math.ceil(recentRequests.length / requestsPerPage);
+  const startIndex = (currentPage - 1) * requestsPerPage;
+  const paginatedRequests = recentRequests.slice(
+    startIndex,
+    startIndex + requestsPerPage
+  );
+  const startItem = recentRequests.length === 0 ? 0 : startIndex + 1;
+  const endItem = Math.min(
+    startIndex + requestsPerPage,
+    recentRequests.length
+  );
+
+  const goToPage = (page) => {
+    if (page >= 1 && page <= totalPages) {
+      setCurrentPage(page);
+    }
+  };
 
   const getEmployeeName = (request) => {
     if (request.employeeName) return request.employeeName;
@@ -300,7 +321,10 @@ function LeaveReports() {
             <div className="leave-report-actions">
               <select
                 value={selectedYear}
-                onChange={(e) => setSelectedYear(e.target.value)}
+                onChange={(e) => {
+                  setSelectedYear(e.target.value);
+                  setCurrentPage(1);
+                }}
               >
                 {[currentYear, currentYear - 1, currentYear - 2].map(
                   (year) => (
@@ -441,7 +465,10 @@ function LeaveReports() {
               <div className="leave-table-actions">
                 <select
                   value={selectedStatus}
-                  onChange={(e) => setSelectedStatus(e.target.value)}
+                  onChange={(e) => {
+                    setSelectedStatus(e.target.value);
+                    setCurrentPage(1);
+                  }}
                 >
                   <option value="all">All Statuses</option>
                   <option value="approved">Approved</option>
@@ -479,7 +506,7 @@ function LeaveReports() {
                       <td colSpan="7">No leave requests found.</td>
                     </tr>
                   ) : (
-                    recentRequests.map((request) => (
+                    paginatedRequests.map((request) => (
                       <tr key={request.id}>
                         <td>{request.id}</td>
                         <td className="leave-employee-name">
@@ -509,6 +536,40 @@ function LeaveReports() {
                 </tbody>
               </table>
             </div>
+
+            {!loading && !error && (
+              <div className="leave-report-pagination">
+                <span>
+                  Showing {startItem}-{endItem} of {recentRequests.length} requests
+                </span>
+
+                <div className="pagination-controls">
+                  <button
+                    onClick={() => goToPage(currentPage - 1)}
+                    disabled={currentPage === 1}
+                  >
+                    Previous
+                  </button>
+
+                  {Array.from({ length: totalPages }, (_, index) => (
+                    <button
+                      key={index + 1}
+                      className={currentPage === index + 1 ? "active" : ""}
+                      onClick={() => goToPage(index + 1)}
+                    >
+                      {index + 1}
+                    </button>
+                  ))}
+
+                  <button
+                    onClick={() => goToPage(currentPage + 1)}
+                    disabled={currentPage === totalPages || totalPages === 0}
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            )}
           </section>
         </div>
       </main>

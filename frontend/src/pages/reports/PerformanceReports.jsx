@@ -46,6 +46,10 @@ function PerformanceReports() {
   const currentYear = new Date().getFullYear();
 
   const [selectedYear, setSelectedYear] = useState(String(currentYear));
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const evaluationsPerPage = 10;
+
   const [evaluations, setEvaluations] = useState([]);
   const [employees, setEmployees] = useState([]);
   const [departments, setDepartments] = useState([]);
@@ -197,6 +201,32 @@ function PerformanceReports() {
       new Date(b.evaluationDate) - new Date(a.evaluationDate)
   );
 
+  // Pagination
+  const totalPages = Math.ceil(
+    filteredEvaluations.length / evaluationsPerPage
+  );
+
+  const startIndex = (currentPage - 1) * evaluationsPerPage;
+
+  const paginatedEvaluations = filteredEvaluations.slice(
+    startIndex,
+    startIndex + evaluationsPerPage
+  );
+
+  const startItem =
+    filteredEvaluations.length === 0 ? 0 : startIndex + 1;
+
+  const endItem = Math.min(
+    startIndex + evaluationsPerPage,
+    filteredEvaluations.length
+  );
+
+  const goToPage = (page) => {
+    if (page >= 1 && page <= totalPages) {
+      setCurrentPage(page);
+    }
+  };
+
   const exportReport = () => {
     const rows = [
       ["Performance Reports", selectedYear],
@@ -282,7 +312,10 @@ function PerformanceReports() {
             <div className="performance-report-actions">
               <select
                 value={selectedYear}
-                onChange={(e) => setSelectedYear(e.target.value)}
+                onChange={(e) => {
+                  setSelectedYear(e.target.value);
+                  setCurrentPage(1);
+                }}
               >
                 {[currentYear, currentYear - 1, currentYear - 2].map(
                   (year) => (
@@ -507,40 +540,81 @@ function PerformanceReports() {
                 </thead>
 
                 <tbody>
-                  {filteredEvaluations.map((evaluation) => (
-                    <tr key={evaluation.id}>
-                      <td className="performance-employee-name">
-                        {evaluation.employeeName || "-"}
-                      </td>
-                      <td>
-                        {getDepartmentName(evaluation.employeeId)}
-                      </td>
-                      <td>{evaluation.evaluatorName || "-"}</td>
-                      <td className="performance-score">
-                        {getScore(evaluation).toFixed(1)} / 10
-                      </td>
-                      <td>{formatDate(evaluation.evaluationDate)}</td>
-                      <td>
-                        {evaluation.evaluationPeriod || "-"}
-                      </td>
-                    </tr>
-                  ))}
-
-                  {filteredEvaluations.length === 0 && (
+                  {loading ? (
                     <tr>
                       <td
                         colSpan="6"
                         className="performance-no-results"
                       >
-                        {loading
-                          ? "Loading evaluations..."
-                          : "No evaluations found for this year."}
+                        Loading evaluations...
                       </td>
                     </tr>
+                  ) : filteredEvaluations.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan="6"
+                        className="performance-no-results"
+                      >
+                        No evaluations found for this year.
+                      </td>
+                    </tr>
+                  ) : (
+                    paginatedEvaluations.map((evaluation) => (
+                      <tr key={evaluation.id}>
+                        <td className="performance-employee-name">
+                          {evaluation.employeeName || "-"}
+                        </td>
+                        <td>
+                          {getDepartmentName(evaluation.employeeId)}
+                        </td>
+                        <td>{evaluation.evaluatorName || "-"}</td>
+                        <td className="performance-score">
+                          {getScore(evaluation).toFixed(1)} / 10
+                        </td>
+                        <td>{formatDate(evaluation.evaluationDate)}</td>
+                        <td>
+                          {evaluation.evaluationPeriod || "-"}
+                        </td>
+                      </tr>
+                    ))
                   )}
                 </tbody>
               </table>
             </div>
+
+            {!loading && !error && (
+              <div className="performance-report-pagination">
+                <span>
+                  Showing {startItem}-{endItem} of {filteredEvaluations.length} evaluations
+                </span>
+
+                <div className="pagination-controls">
+                  <button
+                    onClick={() => goToPage(currentPage - 1)}
+                    disabled={currentPage === 1}
+                  >
+                    Previous
+                  </button>
+
+                  {Array.from({ length: totalPages }, (_, index) => (
+                    <button
+                      key={index + 1}
+                      className={currentPage === index + 1 ? "active" : ""}
+                      onClick={() => goToPage(index + 1)}
+                    >
+                      {index + 1}
+                    </button>
+                  ))}
+
+                  <button
+                    onClick={() => goToPage(currentPage + 1)}
+                    disabled={currentPage === totalPages || totalPages === 0}
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            )}
           </section>
         </div>
       </main>

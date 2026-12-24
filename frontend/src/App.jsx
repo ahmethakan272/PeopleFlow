@@ -1,5 +1,4 @@
-
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 // Auth
 import Login from "./pages/auth/Login";
@@ -12,6 +11,8 @@ import AddEmployee from "./pages/employees/AddEmployee";
 import EditEmployee from "./pages/employees/EditEmployee";
 import EmployeeDetails from "./pages/employees/EmployeeDetails";
 import Employees from "./pages/employees/Employees";
+import ManagerEmployees from "./pages/manager/ManagerEmployees";
+import ManagerLeaveApproval from "./pages/manager/ManagerLeaveApproval";
 
 // Departments
 import AddDepartment from "./pages/departments/AddDepartment";
@@ -39,6 +40,7 @@ import Payrolls from "./pages/payrolls/Payrolls";
 import CreateEvaluation from "./pages/performances/CreateEvaluation";
 import EditEvaluation from "./pages/performances/EditEvaluation";
 import MyPerformance from "./pages/performances/MyPerformance";
+import MyPerformanceDetails from "./pages/performances/MyPerformanceDetails";
 import Performance from "./pages/performances/Performance";
 import PerformanceDetails from "./pages/performances/PerformanceDetails";
 
@@ -55,14 +57,49 @@ import PayrollReports from "./pages/reports/PayrollReports";
 import PerformanceReports from "./pages/reports/PerformanceReports";
 import Reports from "./pages/reports/Reports";
 
-// Profile and Settings
+// Profile
 import Profile from "./pages/profile/Profile";
-import Settings from "./pages/settings/Settings";
 
 // Errors
 import Forbidden from "./pages/errors/Forbidden";
 import NotFound from "./pages/errors/NotFound";
 import ServerError from "./pages/errors/ServerError";
+
+function DashboardRoute() {
+  const storedRoles = JSON.parse(localStorage.getItem("roles") || "[]");
+  const roles = Array.isArray(storedRoles) ? storedRoles : [storedRoles];
+
+  const canAccessDashboard =
+    roles.includes("ADMIN") || roles.includes("HR");
+
+  if (!canAccessDashboard) {
+    return <Navigate to="/403" replace />;
+  }
+
+  return <Dashboard />;
+}
+
+function ManagerEmployeesRoute() {
+  const storedRoles = JSON.parse(localStorage.getItem("roles") || "[]");
+  const roles = Array.isArray(storedRoles) ? storedRoles : [storedRoles];
+
+  if (!roles.includes("MANAGER")) {
+    return <Navigate to="/403" replace />;
+  }
+
+  return <ManagerEmployees />;
+}
+
+function ManagerLeaveApprovalRoute() {
+  const storedRoles = JSON.parse(localStorage.getItem("roles") || "[]");
+  const roles = Array.isArray(storedRoles) ? storedRoles : [storedRoles];
+
+  if (!roles.includes("MANAGER")) {
+    return <Navigate to="/403" replace />;
+  }
+
+  return <ManagerLeaveApproval />;
+}
 
 function App() {
   return (
@@ -71,15 +108,24 @@ function App() {
         {/* General */}
         <Route path="/" element={<Login />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/dashboard" element={<DashboardRoute />} />
         <Route path="/profile" element={<Profile />} />
-        <Route path="/settings" element={<Settings />} />
 
         {/* Employees */}
         <Route path="/employees" element={<Employees />} />
         <Route path="/employees/new" element={<AddEmployee />} />
         <Route path="/employees/:id" element={<EmployeeDetails />} />
         <Route path="/employees/:id/edit" element={<EditEmployee />} />
+
+        {/* Manager */}
+        <Route
+          path="/manager/employees"
+          element={<ManagerEmployeesRoute />}
+        />
+        <Route
+          path="/manager/leave-approval"
+          element={<ManagerLeaveApprovalRoute />}
+        />
 
         {/* Departments */}
         <Route path="/departments" element={<Departments />} />
@@ -109,6 +155,10 @@ function App() {
         <Route path="/performance/:id" element={<PerformanceDetails />} />
         <Route path="/performance/:id/edit" element={<EditEvaluation />} />
         <Route path="/my-performance" element={<MyPerformance />} />
+        <Route
+          path="/my-performance/:id"
+          element={<MyPerformanceDetails />}
+        />
 
         {/* Users */}
         <Route path="/users" element={<Users />} />

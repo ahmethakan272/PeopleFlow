@@ -1,83 +1,11 @@
 
-.my-payroll-layout {
+/* Main Layout */
+.dashboard-layout {
   display: flex;
   min-height: 100vh;
   background: #F1F5F9;
   color: #1E293B;
   font-family: Arial, sans-serif;
-}
-
-/* Sidebar */
-.my-payroll-layout .sidebar {
-  width: 250px;
-  min-width: 250px;
-  min-height: 100vh;
-  padding: 28px 18px;
-  background: #102A56;
-  color: white;
-  display: flex;
-  flex-direction: column;
-}
-
-.my-payroll-layout .sidebar-brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 48px;
-  padding: 0 8px;
-}
-
-.my-payroll-layout .brand-icon {
-  width: 38px;
-  height: 38px;
-  display: grid;
-  place-items: center;
-  background: #2563EB;
-  border-radius: 10px;
-  font-size: 22px;
-  font-weight: bold;
-}
-
-.my-payroll-layout .sidebar-brand h2 {
-  font-size: 21px;
-}
-
-.my-payroll-layout .sidebar-section-title {
-  color: #94A3B8;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  padding: 0 12px;
-  margin-bottom: 15px;
-}
-
-.my-payroll-layout .sidebar-menu,
-.my-payroll-layout .sidebar-bottom {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.my-payroll-layout .sidebar-link {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  padding: 13px 14px;
-  color: #CBD5E1;
-  text-decoration: none;
-  font-size: 14px;
-  border-radius: 8px;
-  transition: 0.2s;
-}
-
-.my-payroll-layout .sidebar-link:hover,
-.my-payroll-layout .sidebar-link.active {
-  color: white;
-  background: #2563EB;
-}
-
-.my-payroll-layout .sidebar-bottom {
-  margin-top: auto;
 }
 
 /* Main */
@@ -86,7 +14,8 @@
   min-width: 0;
 }
 
-.my-payroll-layout .topbar {
+/* Topbar */
+.dashboard-layout .topbar {
   height: 82px;
   padding: 0 35px;
   background: white;
@@ -96,29 +25,29 @@
   justify-content: space-between;
 }
 
-.my-payroll-layout .topbar h3 {
+.dashboard-layout .topbar h3 {
   font-size: 17px;
   margin-bottom: 4px;
 }
 
-.my-payroll-layout .topbar p {
+.dashboard-layout .topbar p {
   color: #64748B;
   font-size: 12px;
 }
 
-.my-payroll-layout .topbar-profile {
+.dashboard-layout .topbar-profile {
   display: flex;
   align-items: center;
   gap: 13px;
 }
 
-.my-payroll-layout .notification-icon {
+.dashboard-layout .notification-icon {
   font-size: 22px;
   color: #64748B;
   margin-right: 8px;
 }
 
-.my-payroll-layout .profile-avatar {
+.dashboard-layout .profile-avatar {
   width: 38px;
   height: 38px;
   border-radius: 50%;
@@ -130,16 +59,16 @@
   font-weight: bold;
 }
 
-.my-payroll-layout .topbar-profile strong,
-.my-payroll-layout .topbar-profile span {
+.dashboard-layout .topbar-profile strong,
+.dashboard-layout .topbar-profile span {
   display: block;
 }
 
-.my-payroll-layout .topbar-profile strong {
+.dashboard-layout .topbar-profile strong {
   font-size: 13px;
 }
 
-.my-payroll-layout .topbar-profile span {
+.dashboard-layout .topbar-profile span {
   color: #64748B;
   font-size: 11px;
   margin-top: 3px;
@@ -172,21 +101,28 @@
 }
 
 .my-payroll-download-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 14px;
   background: white;
-  color: #2563EB;
-  border: 1px solid #2563EB;
-  border-radius: 8px;
-  padding: 11px 16px;
+  color: #475569;
+  border: 1px solid #E2E8F0;
+  border-radius: 7px;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
+  transition: all 0.2s ease;
 }
 
 .my-payroll-download-btn:hover {
   background: #EFF6FF;
+  color: #2563EB;
+  border-color: #BFDBFE;
 }
 
-/* Employee profile */
+/* Employee Profile */
 .my-payroll-profile-card {
   display: flex;
   align-items: center;
@@ -315,7 +251,7 @@
   font-size: 10px;
 }
 
-/* Payment history */
+/* Payment History */
 .my-payroll-table-panel {
   background: white;
   border: 1px solid #E2E8F0;
@@ -428,18 +364,31 @@
   font-weight: 600;
 }
 
+/* View Button */
 .my-payroll-view-btn {
-  padding: 6px 12px;
-  border: 1px solid #CBD5E1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 55px;
+  padding: 7px 14px;
+  background: #EEF2FF;
+  color: #4F46E5;
+  border: none;
   border-radius: 6px;
-  background: white;
-  color: #2563EB;
-  font-size: 11px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
+  transition: 0.2s ease;
 }
 
-.my-payroll-view-btn:hover {
-  background: #EFF6FF;
+.my-payroll-view-btn:hover,
+.my-payroll-view-btn:focus {
+  background: #4F46E5;
+  color: white;
+  text-decoration: none;
 }
 
 /* Pagination */
@@ -473,7 +422,7 @@
   cursor: pointer;
 }
 
-.my-payroll-pagination button.selected {
+.my-payroll-pagination button.active {
   color: white;
   background: #2563EB;
   border-color: #2563EB;
@@ -484,7 +433,7 @@
   cursor: not-allowed;
 }
 
-/* Help note */
+/* Help Note */
 .my-payroll-note {
   display: flex;
   align-items: flex-start;
@@ -524,45 +473,23 @@
 
 /* Responsive */
 @media (max-width: 1100px) {
-  .my-payroll-layout .sidebar {
-    width: 220px;
-    min-width: 220px;
-  }
-
   .my-payroll-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 750px) {
-  .my-payroll-layout {
+  .dashboard-layout {
     flex-direction: column;
   }
 
-  .my-payroll-layout .sidebar {
-    width: 100%;
-    min-width: 0;
-    min-height: auto;
-    padding: 18px;
-  }
-
-  .my-payroll-layout .sidebar-brand {
-    margin-bottom: 15px;
-  }
-
-  .my-payroll-layout .sidebar-menu,
-  .my-payroll-layout .sidebar-bottom,
-  .my-payroll-layout .sidebar-section-title {
-    display: none;
-  }
-
-  .my-payroll-layout .topbar {
+  .dashboard-layout .topbar {
     height: auto;
     padding: 15px 20px;
   }
 
-  .my-payroll-layout .topbar-profile span,
-  .my-payroll-layout .notification-icon {
+  .dashboard-layout .topbar-profile span,
+  .dashboard-layout .notification-icon {
     display: none;
   }
 
@@ -596,11 +523,11 @@
 }
 
 @media (max-width: 420px) {
-  .my-payroll-layout .topbar-profile {
+  .dashboard-layout .topbar-profile {
     gap: 7px;
   }
 
-  .my-payroll-layout .topbar-profile strong {
+  .dashboard-layout .topbar-profile strong {
     font-size: 11px;
   }
 
@@ -611,74 +538,4 @@
   .my-payroll-stat-card h2 {
     font-size: 19px;
   }
-}
-
-
-/* DOWNLOAD STATEMENT BUTTON */
-
-.my-payroll-download-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 9px 14px;
-  background: #ffffff;
-  color: #475569;
-  border: 1px solid #e2e8f0;
-  border-radius: 7px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.my-payroll-download-btn:hover {
-  background: #eff6ff;
-  color: #2563eb;
-  border-color: #bfdbfe;
-}
-
-/* VIEW BUTTON */
-
-.my-payroll-view-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 55px;
-  padding: 7px 12px;
-  background: #eff6ff;
-  color: #2563eb;
-  border: none;
-  border-radius: 5px;
-  font-size: 12px;
-  font-weight: 600;
-  text-align: center;
-  text-decoration: none;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-
-.my-payroll-view-btn:hover,
-.my-payroll-view-btn:focus {
-  background: #dbeafe;
-  color: #2563eb;
-  text-decoration: none;
-}
-
-.my-payroll-view-btn {
-  display: inline-block;
-  padding: 7px 14px;
-  border-radius: 6px;
-  background: #eef2ff;
-  color: #4f46e5;
-  text-decoration: none;
-  font-size: 13px;
-  font-weight: 600;
-  transition: 0.2s ease;
-}
-
-.my-payroll-view-btn:hover {
-  background: #4f46e5;
-  color: #fff;
 }

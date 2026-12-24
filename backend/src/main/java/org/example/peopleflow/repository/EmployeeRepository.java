@@ -13,6 +13,9 @@ public interface EmployeeRepository {
     // Read
     List<Employee> findAll();
 
+    // manager bul adına göre
+    List<Employee> findByManagerUsername(String username);
+
     Optional<Employee> findById(Long id);
 
     // Giriş Yapan kullanıcı için

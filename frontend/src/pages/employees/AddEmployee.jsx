@@ -1,11 +1,9 @@
-
 import { useEffect, useState } from "react";
 import {
   UserRound,
   Mail,
   Building2,
   ArrowLeft,
-  UserCircle,
 } from "lucide-react";
 
 import "./AddEmployee.css";
@@ -16,6 +14,10 @@ import api from "../../api/axios";
 
 function AddEmployee() {
   const navigate = useNavigate();
+
+  const storedRoles = JSON.parse(localStorage.getItem("roles") || "[]");
+  const roles = Array.isArray(storedRoles) ? storedRoles : [storedRoles];
+  const isAdmin = roles.includes("ADMIN");
 
   const [departments, setDepartments] = useState([]);
   const [users, setUsers] = useState([]);
@@ -41,22 +43,20 @@ function AddEmployee() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [departmentResponse, userResponse] = await Promise.all([
-          api.get("/departments"),
-          api.get("/users"),
-        ]);
-
+        const departmentResponse = await api.get("/departments");
         setDepartments(departmentResponse.data);
-        setUsers(
-          userResponse.data.filter((user) => user.enabled)
-        );
+
+        if (isAdmin) {
+          const userResponse = await api.get("/users");
+          setUsers(userResponse.data.filter((user) => user.enabled));
+        }
       } catch (err) {
         setError("Departments or users could not be loaded.");
       }
     };
 
     fetchData();
-  }, []);
+  }, [isAdmin]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -86,7 +86,7 @@ function AddEmployee() {
       departmentId: formData.departmentId
         ? Number(formData.departmentId)
         : null,
-      userId: formData.userId
+      userId: isAdmin && formData.userId
         ? Number(formData.userId)
         : null,
     };
@@ -351,25 +351,27 @@ function AddEmployee() {
                   </select>
                 </div>
 
-                <div className="employee-form-group">
-                  <label>Linked User Account</label>
-                  <select
-                    name="userId"
-                    value={formData.userId}
-                    onChange={handleChange}
-                  >
-                    <option value="">No User Account</option>
+                {isAdmin && (
+                  <div className="employee-form-group">
+                    <label>Linked User Account</label>
+                    <select
+                      name="userId"
+                      value={formData.userId}
+                      onChange={handleChange}
+                    >
+                      <option value="">No User Account</option>
 
-                    {users.map((user) => (
-                      <option
-                        key={user.id}
-                        value={user.id}
-                      >
-                        {user.username} ({user.email})
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                      {users.map((user) => (
+                        <option
+                          key={user.id}
+                          value={user.id}
+                        >
+                          {user.username} ({user.email})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
               </div>
             </div>
 

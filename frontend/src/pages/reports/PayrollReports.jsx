@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+
 import {
   BarChart,
   Bar,
@@ -73,6 +74,9 @@ function PayrollReports() {
     String(currentYear)
   );
   const [selectedStatus, setSelectedStatus] = useState("all");
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const payrollsPerPage = 10;
 
   const [payrolls, setPayrolls] = useState([]);
   const [employees, setEmployees] = useState([]);
@@ -250,6 +254,32 @@ function PayrollReports() {
       return dateB - dateA;
     });
 
+  // Pagination
+  const totalPages = Math.ceil(
+    filteredPayrolls.length / payrollsPerPage
+  );
+
+  const startIndex = (currentPage - 1) * payrollsPerPage;
+
+  const paginatedPayrolls = filteredPayrolls.slice(
+    startIndex,
+    startIndex + payrollsPerPage
+  );
+
+  const startItem =
+    filteredPayrolls.length === 0 ? 0 : startIndex + 1;
+
+  const endItem = Math.min(
+    startIndex + payrollsPerPage,
+    filteredPayrolls.length
+  );
+
+  const goToPage = (page) => {
+    if (page >= 1 && page <= totalPages) {
+      setCurrentPage(page);
+    }
+  };
+
   const exportReport = () => {
     const rows = [
       ["Payroll Reports"],
@@ -363,7 +393,10 @@ function PayrollReports() {
             <div className="payroll-report-actions">
               <select
                 value={selectedYear}
-                onChange={(e) => setSelectedYear(e.target.value)}
+                onChange={(e) => {
+                  setSelectedYear(e.target.value);
+                  setCurrentPage(1);
+                }}
               >
                 {Array.from({ length: 5 }, (_, index) => (
                   <option
@@ -546,13 +579,14 @@ function PayrollReports() {
                     <div
                       className="breakdown-fill base"
                       style={{
-                        width: totalPayroll > 0
-                          ? `${(yearPayrolls.reduce(
-                              (total, payroll) =>
-                                total + (Number(payroll.grossSalary) || 0),
-                              0
-                            ) / totalPayroll) * 100}%`
-                          : "0%",
+                        width:
+                          totalPayroll > 0
+                            ? `${(yearPayrolls.reduce(
+                                (total, payroll) =>
+                                  total + (Number(payroll.grossSalary) || 0),
+                                0
+                              ) / totalPayroll) * 100}%`
+                            : "0%",
                       }}
                     />
                   </div>
@@ -575,13 +609,14 @@ function PayrollReports() {
                     <div
                       className="breakdown-fill bonus"
                       style={{
-                        width: totalPayroll > 0
-                          ? `${(yearPayrolls.reduce(
-                              (total, payroll) =>
-                                total + getTotalDeduction(payroll),
-                              0
-                            ) / totalPayroll) * 100}%`
-                          : "0%",
+                        width:
+                          totalPayroll > 0
+                            ? `${(yearPayrolls.reduce(
+                                (total, payroll) =>
+                                  total + getTotalDeduction(payroll),
+                                0
+                              ) / totalPayroll) * 100}%`
+                            : "0%",
                       }}
                     />
                   </div>
@@ -613,7 +648,10 @@ function PayrollReports() {
               <div className="payroll-table-actions">
                 <select
                   value={selectedStatus}
-                  onChange={(e) => setSelectedStatus(e.target.value)}
+                  onChange={(e) => {
+                    setSelectedStatus(e.target.value);
+                    setCurrentPage(1);
+                  }}
                 >
                   <option value="all">All Statuses</option>
                   <option value="PAID">Paid</option>
@@ -643,73 +681,102 @@ function PayrollReports() {
                 </thead>
 
                 <tbody>
-                  {filteredPayrolls.map((payroll) => {
-                    const employee = getEmployee(payroll.employeeId);
-
-                    const department = departments.find(
-                      (item) =>
-                        Number(item.id) ===
-                        Number(employee?.departmentId)
-                    );
-
-                    const payrollNumber = `PAY-${payroll.payrollYear}-${String(
-                      payroll.id
-                    ).padStart(4, "0")}`;
-
-                    return (
-                      <tr key={payroll.id}>
-                        <td>{payrollNumber}</td>
-                        <td className="payroll-employee-name">
-                          {payroll.employeeName || "-"}
-                        </td>
-                        <td>{department?.name || "Unassigned"}</td>
-                        <td>{formatCurrency(payroll.grossSalary)}</td>
-                        <td>
-                          {formatCurrency(
-                            (Number(payroll.bonus) || 0) +
-                              (Number(payroll.performanceBonus) || 0)
-                          )}
-                        </td>
-                        <td>
-                          {formatCurrency(getTotalDeduction(payroll))}
-                        </td>
-                        <td className="payroll-net">
-                          {formatCurrency(getNetSalary(payroll))}
-                        </td>
-                        <td>
-                          <span
-                            className={`payroll-status ${String(
-                              payroll.status || ""
-                            ).toLowerCase()}`}
-                          >
-                            {getPayrollStatus(payroll.status)}
-                          </span>
-                        </td>
-                      </tr>
-                    );
-                  })}
-
-                  {!loading && filteredPayrolls.length === 0 && (
-                    <tr>
-                      <td
-                        colSpan="8"
-                        className="payroll-no-results"
-                      >
-                        No payroll records found for this year and status.
-                      </td>
-                    </tr>
-                  )}
-
-                  {loading && (
+                  {loading ? (
                     <tr>
                       <td colSpan="8" className="payroll-no-results">
                         Loading payroll records...
                       </td>
                     </tr>
+                  ) : filteredPayrolls.length === 0 ? (
+                    <tr>
+                      <td colSpan="8" className="payroll-no-results">
+                        No payroll records found for this year and status.
+                      </td>
+                    </tr>
+                  ) : (
+                    paginatedPayrolls.map((payroll) => {
+                      const employee = getEmployee(payroll.employeeId);
+
+                      const department = departments.find(
+                        (item) =>
+                          Number(item.id) ===
+                          Number(employee?.departmentId)
+                      );
+
+                      const payrollNumber = `PAY-${payroll.payrollYear}-${String(
+                        payroll.id
+                      ).padStart(4, "0")}`;
+
+                      return (
+                        <tr key={payroll.id}>
+                          <td>{payrollNumber}</td>
+                          <td className="payroll-employee-name">
+                            {payroll.employeeName || "-"}
+                          </td>
+                          <td>{department?.name || "Unassigned"}</td>
+                          <td>{formatCurrency(payroll.grossSalary)}</td>
+                          <td>
+                            {formatCurrency(
+                              (Number(payroll.bonus) || 0) +
+                                (Number(payroll.performanceBonus) || 0)
+                            )}
+                          </td>
+                          <td>
+                            {formatCurrency(getTotalDeduction(payroll))}
+                          </td>
+                          <td className="payroll-net">
+                            {formatCurrency(getNetSalary(payroll))}
+                          </td>
+                          <td>
+                            <span
+                              className={`payroll-status ${String(
+                                payroll.status || ""
+                              ).toLowerCase()}`}
+                            >
+                              {getPayrollStatus(payroll.status)}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })
                   )}
                 </tbody>
               </table>
             </div>
+
+            {!loading && !error && (
+              <div className="payroll-report-pagination">
+                <span>
+                  Showing {startItem}-{endItem} of {filteredPayrolls.length} payroll records
+                </span>
+
+                <div className="pagination-controls">
+                  <button
+                    onClick={() => goToPage(currentPage - 1)}
+                    disabled={currentPage === 1}
+                  >
+                    Previous
+                  </button>
+
+                  {Array.from({ length: totalPages }, (_, index) => (
+                    <button
+                      key={index + 1}
+                      className={currentPage === index + 1 ? "active" : ""}
+                      onClick={() => goToPage(index + 1)}
+                    >
+                      {index + 1}
+                    </button>
+                  ))}
+
+                  <button
+                    onClick={() => goToPage(currentPage + 1)}
+                    disabled={currentPage === totalPages || totalPages === 0}
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            )}
           </section>
         </div>
       </main>

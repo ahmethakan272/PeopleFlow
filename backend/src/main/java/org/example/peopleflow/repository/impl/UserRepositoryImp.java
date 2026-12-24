@@ -47,7 +47,9 @@ public class UserRepositoryImp implements UserRepository {
     @Transactional(readOnly = true)
     public Optional<User> findByUsername(String username) {
         return entityManager.createQuery(
-                        "SELECT u FROM User u WHERE u.username = :username",
+                        "SELECT u FROM User u " +
+                                "LEFT JOIN FETCH u.employee " +
+                                "WHERE u.username = :username",
                         User.class
                 ).setParameter("username", username)
                 .getResultStream()

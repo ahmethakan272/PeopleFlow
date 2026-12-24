@@ -1,6 +1,5 @@
-
 .topbar {
-  height: 95px;
+  min-height: 95px;
   background: #ffffff;
   display: flex;
   align-items: center;
@@ -9,6 +8,11 @@
   border-bottom: 1px solid #e2e8f0;
   box-sizing: border-box;
   flex-shrink: 0;
+  gap: 20px;
+}
+
+.topbar-heading {
+  min-width: 0;
 }
 
 .topbar-heading h2 {
@@ -26,23 +30,27 @@
 .topbar-actions {
   display: flex;
   align-items: center;
-  gap: 18px;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-shrink: 0;
 }
 
 /* Notifications */
 
 .notification-button {
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
   border: none;
   background: transparent;
-  border-radius: 8px;
+  border-radius: 9px;
   cursor: pointer;
   color: #64748b;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: 0.2s;
+  transition: background 0.2s, color 0.2s;
+  flex-shrink: 0;
 }
 
 .notification-button svg {
@@ -60,25 +68,29 @@
 /* Profile */
 
 .topbar-profile {
+  min-height: 44px;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
   font-size: 13px;
   font-weight: 600;
   color: #334155;
   text-decoration: none;
-  padding: 6px 10px;
+  padding: 4px 10px;
   border-radius: 9px;
-  transition: 0.2s;
+  transition: background 0.2s;
+  white-space: nowrap;
 }
 
 .topbar-profile:hover {
   background: #f1f5f9;
 }
 
-.user-avatar {
+.topbar-profile .user-avatar {
   width: 36px;
   height: 36px;
+  min-width: 36px;
   border-radius: 50%;
   background: #dbeafe;
   color: #2563eb;
@@ -93,18 +105,20 @@
 /* Logout */
 
 .topbar-logout {
+  min-height: 40px;
   display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 8px 10px;
-  border: none;
-  border-radius: 8px;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-radius: 9px;
   color: #64748b;
   background: transparent;
   text-decoration: none;
   font-size: 13px;
   font-weight: 500;
-  transition: 0.2s;
+  transition: background 0.2s, color 0.2s;
+  white-space: nowrap;
 }
 
 .topbar-logout svg {
@@ -115,7 +129,7 @@
 }
 
 .topbar-logout:hover {
-  background: #f1f5f9;
+  background: #fef2f2;
   color: #dc2626;
 }
 
@@ -124,8 +138,8 @@
 @media (max-width: 700px) {
   .topbar {
     padding: 15px 20px;
-    height: auto;
     min-height: 80px;
+    gap: 10px;
   }
 
   .topbar-heading h2 {
@@ -137,7 +151,7 @@
   }
 
   .topbar-actions {
-    gap: 8px;
+    gap: 6px;
   }
 
   .topbar-profile {

@@ -36,7 +36,7 @@ public class DepartmentController {
     }
 
     // GET ALL
-    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER', 'EMPLOYEE')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @GetMapping
     public ResponseEntity<List<DepartmentResponseDto>> getAllDepartments() {
 
@@ -46,7 +46,7 @@ public class DepartmentController {
     }
 
     // GET BY ID
-    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER', 'EMPLOYEE')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @GetMapping("/{id}")
     public ResponseEntity<DepartmentResponseDto> getDepartmentById(
             @PathVariable Long id) {
@@ -57,7 +57,7 @@ public class DepartmentController {
     }
 
     // GET BY NAME
-    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER', 'EMPLOYEE')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @GetMapping("/name/{name}")
     public ResponseEntity<DepartmentResponseDto> getDepartmentByName(
             @PathVariable String name) {
@@ -68,7 +68,7 @@ public class DepartmentController {
     }
 
     // GET BY NAME CONTAINING
-    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER', 'EMPLOYEE')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @GetMapping("/search")
     public ResponseEntity<List<DepartmentResponseDto>> searchDepartments(
             @RequestParam String name) {
@@ -78,8 +78,8 @@ public class DepartmentController {
         );
     }
 
-    // GET BY MANAGER ID
-    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER', 'EMPLOYEE')")
+    // GET BY MANAGER ID kullanmadık sil
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER')")
     @GetMapping("/manager/{managerId}")
     public ResponseEntity<DepartmentResponseDto> getDepartmentByManagerId(
             @PathVariable Long managerId) {

@@ -41,6 +41,23 @@ public class EmployeeRepositoryImp implements EmployeeRepository {
         );
     }
 
+    //
+    @Override
+    @Transactional(readOnly = true)
+    public List<Employee> findByManagerUsername(String username) {
+        return entityManager.createQuery(
+                        "SELECT e FROM Employee e " +
+                                "WHERE e.department.id = (" +
+                                "SELECT manager.department.id " +
+                                "FROM Employee manager " +
+                                "WHERE manager.user.username = :username" +
+                                ")",
+                        Employee.class
+                )
+                .setParameter("username", username)
+                .getResultList();
+    }
+
     // Giriş Yapan kullanıcı bilgisi almak için
     @Override
     @Transactional(readOnly = true)

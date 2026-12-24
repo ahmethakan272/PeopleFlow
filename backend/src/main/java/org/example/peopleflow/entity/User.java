@@ -1,3 +1,4 @@
+
 package org.example.peopleflow.entity;
 
 import jakarta.persistence.*;
@@ -40,6 +41,10 @@ public class User {
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;
+
+    // Employee relationship (inverse side)
+    @OneToOne(mappedBy = "user", fetch = FetchType.LAZY)
+    private Employee employee;
 
     public User() {
     }
@@ -115,5 +120,13 @@ public class User {
 
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    public Employee getEmployee() {
+        return employee;
+    }
+
+    public void setEmployee(Employee employee) {
+        this.employee = employee;
     }
 }

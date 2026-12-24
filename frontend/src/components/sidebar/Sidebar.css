@@ -4,7 +4,10 @@
 .sidebar {
   width: 260px;
   min-width: 260px;
-  min-height: 100vh;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
   background: #102a56;
   color: #ffffff;
   display: flex;
@@ -14,10 +17,10 @@
   font-family: "Inter", Arial, sans-serif;
   font-weight: 300;
   flex-shrink: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
   transition: width 0.25s ease, min-width 0.25s ease;
 }
-
-/* COLLAPSED SIDEBAR */
 
 .sidebar.collapsed {
   width: 75px;

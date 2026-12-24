@@ -1,3 +1,4 @@
+
 package org.example.peopleflow.dto.response;
 
 import org.example.peopleflow.enums.RoleName;
@@ -14,6 +15,8 @@ public class UserResponseDto {
     private boolean enabled;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+
+    private EmployeeResponseDto employee;
 
     public Long getId() {
         return id;
@@ -69,5 +72,13 @@ public class UserResponseDto {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public EmployeeResponseDto getEmployee() {
+        return employee;
+    }
+
+    public void setEmployee(EmployeeResponseDto employee) {
+        this.employee = employee;
     }
 }

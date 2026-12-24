@@ -664,3 +664,63 @@
     gap: 12px;
   }
 }
+
+.department-employee-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+  flex-wrap: wrap;
+}
+
+.department-employee-pagination > span {
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.department-employee-pagination .pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.department-employee-pagination .pagination-controls button {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #fff;
+  color: #374151;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.department-employee-pagination .pagination-controls button:hover:not(:disabled) {
+  background: #f3f4f6;
+}
+
+.department-employee-pagination .pagination-controls button.active {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+}
+
+.department-employee-pagination .pagination-controls button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .department-employee-pagination {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .department-employee-pagination .pagination-controls {
+    flex-wrap: wrap;
+  }
+}

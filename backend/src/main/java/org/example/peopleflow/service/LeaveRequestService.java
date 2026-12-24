@@ -88,6 +88,22 @@ public class LeaveRequestService {
         return LeaveRequestMapper.toResponseDto(savedLeaveRequest);
     }
 
+    // FIND DEPARTMENT LEAVE REQUESTS Manager için izinlere erişme
+    @Transactional(readOnly = true)
+    public List<LeaveRequestResponseDto> getDepartmentLeaveRequests(
+            Authentication authentication) {
+
+        Employee manager = getAuthenticatedEmployee(authentication.getName());
+        Long departmentId = manager.getDepartment().getId();
+
+        return leaveRequestRepository.findAll()
+                .stream()
+                .filter(request -> request.getEmployee()
+                        .getDepartment().getId().equals(departmentId))
+                .map(LeaveRequestMapper::toResponseDto)
+                .toList();
+    }
+
     // FIND MY LEAVE REQUESTS
     @Transactional(readOnly = true)
     public List<LeaveRequestResponseDto> getMyLeaveRequests(String username) {

@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import {
   BarChart,
@@ -85,6 +86,9 @@ function Dashboard() {
   const [evaluations, setEvaluations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const roles = JSON.parse(localStorage.getItem("roles") || "[]");
+  const greetingRole = roles.includes("HR") ? "HR" : "Admin";
 
   useEffect(() => {
     const fetchDashboardData = async () => {
@@ -216,7 +220,7 @@ function Dashboard() {
         <section className="dashboard-content">
           <div className="welcome-banner">
             <div>
-              <h2>Good Morning, Admin!</h2>
+              <h2>Good Morning, {greetingRole}!</h2>
               <p>
                 Here's an overview of your organization's
                 workforce and activities.

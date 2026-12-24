@@ -9,7 +9,6 @@ function Login() {
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -57,13 +56,12 @@ function Login() {
       localStorage.setItem("token", token);
       localStorage.setItem("roles", JSON.stringify(roles));
 
-      if (rememberMe) {
-        localStorage.setItem("rememberMe", "true");
+      // Sadece ADMIN ve HR Dashboard'a gidebilir
+      if (roles.includes("ADMIN") || roles.includes("HR")) {
+        navigate("/dashboard");
       } else {
-        localStorage.removeItem("rememberMe");
+        navigate("/profile");
       }
-
-      navigate("/dashboard");
     } catch (err) {
       console.error("Login error:", err.response || err);
 
@@ -127,25 +125,6 @@ function Login() {
                 onChange={(e) => setPassword(e.target.value)}
                 required
               />
-            </div>
-
-            <div className="login-options">
-              <label className="remember-me">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                />
-                Remember me
-              </label>
-
-              <a
-                href="#"
-                className="forgot-password"
-                onClick={(e) => e.preventDefault()}
-              >
-                Forgot password?
-              </a>
             </div>
 
             {error && (

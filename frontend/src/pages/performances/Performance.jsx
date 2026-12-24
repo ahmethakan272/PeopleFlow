@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import api from "../../api/axios";
 
-const PAGE_SIZE = 6;
+const PAGE_SIZE = 10;
 
 const periodLabels = {
   MONTHLY: "Monthly",

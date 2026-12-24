@@ -76,6 +76,17 @@ public class LeaveRequestController {
         );
     }
 
+    // Managerin erişmesi için
+    @PreAuthorize("hasRole('MANAGER')")
+    @GetMapping("/department")
+    public ResponseEntity<List<LeaveRequestResponseDto>> getDepartmentLeaveRequests(
+            Authentication authentication) {
+
+        return ResponseEntity.ok(
+                leaveRequestService.getDepartmentLeaveRequests(authentication)
+        );
+    }
+
     // FIND PENDING
     @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER')")
     @GetMapping("/pending")

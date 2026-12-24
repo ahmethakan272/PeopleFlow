@@ -75,6 +75,15 @@ public class EmployeeService {
         return EmployeeMapper.toResponseDto(savedEmployee);
     }
 
+    // manager ı bul adı ile sonra departman id buluyo sonra bu depatmandaki çalışanları getiriyo
+    @Transactional(readOnly = true)
+    public List<EmployeeResponseDto> getEmployeesByManager(String username) {
+        return employeeRepository.findByManagerUsername(username)
+                .stream()
+                .map(EmployeeMapper::toResponseDto)
+                .toList();
+    }
+
     // GET ALL
     @Transactional(readOnly = true)
     public List<EmployeeResponseDto> getAllEmployees() {

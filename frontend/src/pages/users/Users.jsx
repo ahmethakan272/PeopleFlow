@@ -1,4 +1,3 @@
-
 import "./Users.css";
 import { useEffect, useMemo, useState } from "react";
 import Sidebar from "../../components/sidebar/Sidebar";
@@ -20,6 +19,9 @@ function Users() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const usersPerPage = 10;
 
   useEffect(() => {
     const fetchUsers = async () => {
@@ -65,6 +67,32 @@ function Users() {
   const adminCount = users.filter((user) =>
     user.roles?.includes("ADMIN")
   ).length;
+
+  const totalPages = Math.ceil(filteredUsers.length / usersPerPage);
+  const startIndex = (currentPage - 1) * usersPerPage;
+  const paginatedUsers = filteredUsers.slice(
+    startIndex,
+    startIndex + usersPerPage
+  );
+
+  const startItem = filteredUsers.length === 0 ? 0 : startIndex + 1;
+  const endItem = Math.min(startIndex + usersPerPage, filteredUsers.length);
+
+  const goToPage = (page) => {
+    if (page >= 1 && page <= totalPages) {
+      setCurrentPage(page);
+    }
+  };
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, roleFilter, statusFilter]);
+
+  useEffect(() => {
+    if (currentPage > totalPages && totalPages > 0) {
+      setCurrentPage(totalPages);
+    }
+  }, [currentPage, totalPages]);
 
   return (
     <div className="dashboard-layout">
@@ -198,7 +226,7 @@ function Users() {
                       <td colSpan="5">No users found.</td>
                     </tr>
                   ) : (
-                    filteredUsers.map((user) => {
+                    paginatedUsers.map((user) => {
                       const roles = user.roles || [];
                       const status = user.enabled ? "Active" : "Inactive";
 
@@ -251,11 +279,42 @@ function Users() {
               </table>
             </div>
 
-            <div className="users-pagination">
-              <span>
-                Showing {filteredUsers.length} of {users.length} users
-              </span>
-            </div>
+            {!loading && !error && filteredUsers.length > 0 && (
+              <div className="users-pagination">
+                <span>
+                  Showing {startItem}-{endItem} of {filteredUsers.length} users
+                </span>
+
+                <div className="pagination-controls">
+                  <button
+                    type="button"
+                    onClick={() => goToPage(currentPage - 1)}
+                    disabled={currentPage === 1}
+                  >
+                    Previous
+                  </button>
+
+                  {Array.from({ length: totalPages }, (_, index) => (
+                    <button
+                      type="button"
+                      key={index + 1}
+                      className={currentPage === index + 1 ? "active" : ""}
+                      onClick={() => goToPage(index + 1)}
+                    >
+                      {index + 1}
+                    </button>
+                  ))}
+
+                  <button
+                    type="button"
+                    onClick={() => goToPage(currentPage + 1)}
+                    disabled={currentPage === totalPages}
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </section>
       </main>

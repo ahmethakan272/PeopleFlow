@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import "./EmployeeDetails.css";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -10,6 +9,13 @@ import api from "../../api/axios";
 function EmployeeDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
+
+  const storedRoles = JSON.parse(localStorage.getItem("roles") || "[]");
+  const roles = Array.isArray(storedRoles) ? storedRoles : [storedRoles];
+
+  const backPath = roles.includes("MANAGER")
+    ? "/manager/employees"
+    : "/employees";
 
   const [employee, setEmployee] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -46,7 +52,7 @@ function EmployeeDetails() {
     try {
       await api.delete(`/employees/${id}`);
       alert("Employee deleted successfully.");
-      navigate("/employees");
+      navigate(backPath);
     } catch (err) {
       alert(
         err.response?.data?.message ||
@@ -109,7 +115,7 @@ function EmployeeDetails() {
           />
           <section className="dashboard-content">
             <p>{error || "Employee not found."}</p>
-            <Link to="/employees" className="back-employees-button">
+            <Link to={backPath} className="back-employees-button">
               <ArrowLeft size={16} />
               Back to Employees
             </Link>
@@ -135,12 +141,12 @@ function EmployeeDetails() {
         <section className="dashboard-content">
           <div className="details-top-actions">
             <div className="details-breadcrumb">
-              <Link to="/employees">Employees</Link>
+              <Link to={backPath}>Employees</Link>
               <span>/</span>
               <strong>{fullName}</strong>
             </div>
 
-            <Link to="/employees" className="back-employees-button">
+            <Link to={backPath} className="back-employees-button">
               <ArrowLeft size={16} />
               Back to Employees
             </Link>
@@ -173,12 +179,14 @@ function EmployeeDetails() {
                 Send Email
               </a>
 
-              <Link
-                to={`/employees/${employee.id}/edit`}
-                className="detail-primary-button"
-              >
-                Edit Employee
-              </Link>
+              {(roles.includes("ADMIN") || roles.includes("HR")) && (
+                <Link
+                  to={`/employees/${employee.id}/edit`}
+                  className="detail-primary-button"
+                >
+                  Edit Employee
+                </Link>
+              )}
             </div>
           </div>
 
@@ -322,17 +330,19 @@ function EmployeeDetails() {
             </div>
           </div>
 
-          <div className="employee-details-bottom-actions">
-            <button
-              type="button"
-              className="employee-delete-button"
-              onClick={handleDelete}
-              disabled={deleting}
-            >
-              <Trash2 size={16} />
-              {deleting ? "Deleting..." : "Delete Employee"}
-            </button>
-          </div>
+          {roles.includes("ADMIN") && (
+            <div className="employee-details-bottom-actions">
+              <button
+                type="button"
+                className="employee-delete-button"
+                onClick={handleDelete}
+                disabled={deleting}
+              >
+                <Trash2 size={16} />
+                {deleting ? "Deleting..." : "Delete Employee"}
+              </button>
+            </div>
+          )}
         </section>
       </main>
     </div>

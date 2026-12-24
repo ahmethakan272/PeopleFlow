@@ -58,6 +58,26 @@ public class PerformanceEvaluationController {
         );
     }
 
+    // GET MY EVALUATION BY ID - Employee only Details İçin
+    @PreAuthorize("hasRole('EMPLOYEE')")
+    @GetMapping("/my/{id}")
+    public ResponseEntity<PerformanceEvaluationResponseDto> getMyEvaluationById(
+            @PathVariable Long id,
+            Authentication authentication
+    ) {
+        PerformanceEvaluationResponseDto evaluation =
+                evaluationService.getMyEvaluations(authentication.getName())
+                        .stream()
+                        .filter(item -> item.getId().equals(id))
+                        .findFirst()
+                        .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Performance evaluation not found."
+                        ));
+
+        return ResponseEntity.ok(evaluation);
+    }
+
     // GET BY EMPLOYEE ID
     @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER')")
     @GetMapping("/employee/{employeeId}")
@@ -206,7 +226,7 @@ public class PerformanceEvaluationController {
     }
 
     // DELETE BY ID
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteEvaluationById(
             @PathVariable Long id

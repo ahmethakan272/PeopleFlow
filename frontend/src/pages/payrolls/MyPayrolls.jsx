@@ -15,9 +15,9 @@ import {
 
 function MyPayrolls() {
   const [payrolls, setPayrolls] = useState([]);
-  const [selectedYear, setSelectedYear] = useState(
-    String(new Date().getFullYear())
-  );
+  const [selectedYear, setSelectedYear] = useState("all");
+  const [currentPage, setCurrentPage] = useState(1);
+  const payrollsPerPage = 10;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -78,12 +78,36 @@ function MyPayrolls() {
   ].sort((a, b) => Number(b) - Number(a));
 
   const filteredPayrolls = payrolls
-    .filter((payroll) => String(payroll.payrollYear) === selectedYear)
+    .filter((payroll) =>
+      selectedYear === "all"
+        ? true
+        : String(payroll.payrollYear) === selectedYear
+    )
     .sort(
       (a, b) =>
         b.payrollYear - a.payrollYear ||
         b.payrollMonth - a.payrollMonth
     );
+
+  const totalPages = Math.ceil(filteredPayrolls.length / payrollsPerPage);
+  const startIndex = (currentPage - 1) * payrollsPerPage;
+
+  const paginatedPayrolls = filteredPayrolls.slice(
+    startIndex,
+    startIndex + payrollsPerPage
+  );
+
+  const startItem = filteredPayrolls.length === 0 ? 0 : startIndex + 1;
+  const endItem = Math.min(
+    startIndex + payrollsPerPage,
+    filteredPayrolls.length
+  );
+
+  const goToPage = (page) => {
+    if (page >= 1 && page <= totalPages) {
+      setCurrentPage(page);
+    }
+  };
 
   const latestPayroll = [...payrolls].sort(
     (a, b) =>
@@ -167,7 +191,9 @@ function MyPayrolls() {
     const link = document.createElement("a");
 
     link.href = url;
-    link.download = `My-Payroll-Statement-${selectedYear}.csv`;
+    link.download = `My-Payroll-Statement-${
+      selectedYear === "all" ? "All-Years" : selectedYear
+    }.csv`;
     link.click();
 
     URL.revokeObjectURL(url);
@@ -247,7 +273,9 @@ function MyPayrolls() {
                   <div>
                     <span>Total Bonuses</span>
                     <h2>{formatCurrency(totalBonuses)}</h2>
-                    <small>{selectedYear} total</small>
+                    <small>
+                      {selectedYear === "all" ? "All years total" : `${selectedYear} total`}
+                    </small>
                   </div>
                 </div>
 
@@ -258,7 +286,9 @@ function MyPayrolls() {
                   <div>
                     <span>Total Deductions</span>
                     <h2>{formatCurrency(totalDeductions)}</h2>
-                    <small>{selectedYear} total</small>
+                    <small>
+                      {selectedYear === "all" ? "All years total" : `${selectedYear} total`}
+                    </small>
                   </div>
                 </div>
 
@@ -267,7 +297,7 @@ function MyPayrolls() {
                     <CheckCircle2 size={21} />
                   </div>
                   <div>
-                    <span>Net Paid This Year</span>
+                    <span>Net Paid</span>
                     <h2>{formatCurrency(netPaid)}</h2>
                     <small>Paid payrolls only</small>
                   </div>
@@ -283,19 +313,17 @@ function MyPayrolls() {
 
                   <select
                     value={selectedYear}
-                    onChange={(e) => setSelectedYear(e.target.value)}
+                    onChange={(e) => {
+                      setSelectedYear(e.target.value);
+                      setCurrentPage(1);
+                    }}
                   >
-                    {years.length === 0 ? (
-                      <option value={selectedYear}>
-                        Year: {selectedYear}
+                    <option value="all">All Years</option>
+                    {years.map((year) => (
+                      <option key={year} value={year}>
+                        Year: {year}
                       </option>
-                    ) : (
-                      years.map((year) => (
-                        <option key={year} value={year}>
-                          Year: {year}
-                        </option>
-                      ))
-                    )}
+                    ))}
                   </select>
                 </div>
 
@@ -318,11 +346,11 @@ function MyPayrolls() {
                       {filteredPayrolls.length === 0 ? (
                         <tr>
                           <td colSpan="8">
-                            No payroll records found for {selectedYear}.
+                            No payroll records found.
                           </td>
                         </tr>
                       ) : (
-                        filteredPayrolls.map((payroll) => (
+                        paginatedPayrolls.map((payroll) => (
                           <tr key={payroll.id}>
                             <td>
                               <strong className="my-payroll-month">
@@ -382,11 +410,42 @@ function MyPayrolls() {
                   </table>
                 </div>
 
-                <div className="my-payroll-pagination">
-                  <span>
-                    Showing {filteredPayrolls.length} payroll records
-                  </span>
-                </div>
+                {filteredPayrolls.length > 0 && (
+                  <div className="my-payroll-pagination">
+                    <span>
+                      Showing {startItem}-{endItem} of{" "}
+                      {filteredPayrolls.length} payroll records
+                    </span>
+
+                    <div className="pagination-controls">
+                      <button
+                        onClick={() => goToPage(currentPage - 1)}
+                        disabled={currentPage === 1}
+                      >
+                        Previous
+                      </button>
+
+                      {Array.from({ length: totalPages }, (_, index) => (
+                        <button
+                          key={index + 1}
+                          className={currentPage === index + 1 ? "active" : ""}
+                          onClick={() => goToPage(index + 1)}
+                        >
+                          {index + 1}
+                        </button>
+                      ))}
+
+                      <button
+                        onClick={() => goToPage(currentPage + 1)}
+                        disabled={
+                          currentPage === totalPages || totalPages === 0
+                        }
+                      >
+                        Next
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             </>
           )}

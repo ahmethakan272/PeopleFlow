@@ -1,4 +1,3 @@
-
 import "./Departments.css";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -18,6 +17,9 @@ function Departments() {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const departmentsPerPage = 10;
 
   useEffect(() => {
     const fetchDepartments = async () => {
@@ -50,6 +52,36 @@ function Departments() {
   const departmentsWithDescription = departments.filter(
     (department) => department.description?.trim()
   ).length;
+
+  // Pagination
+  const totalPages = Math.ceil(
+    filteredDepartments.length / departmentsPerPage
+  );
+
+  const startIndex = (currentPage - 1) * departmentsPerPage;
+
+  const paginatedDepartments = filteredDepartments.slice(
+    startIndex,
+    startIndex + departmentsPerPage
+  );
+
+  const startItem =
+    filteredDepartments.length === 0 ? 0 : startIndex + 1;
+
+  const endItem = Math.min(
+    startIndex + departmentsPerPage,
+    filteredDepartments.length
+  );
+
+  const goToPage = (page) => {
+    if (page >= 1 && page <= totalPages) {
+      setCurrentPage(page);
+    }
+  };
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search]);
 
   return (
     <div className="dashboard-layout">
@@ -177,7 +209,7 @@ function Departments() {
                       </td>
                     </tr>
                   ) : (
-                    filteredDepartments.map((department) => (
+                    paginatedDepartments.map((department) => (
                       <tr key={department.id}>
                         <td>
                           <div className="department-name-cell">
@@ -186,7 +218,9 @@ function Departments() {
                             </div>
                             <div>
                               <strong>{department.name}</strong>
-                              <span>DEP{String(department.id).padStart(3, "0")}</span>
+                              <span>
+                                DEP{String(department.id).padStart(3, "0")}
+                              </span>
                             </div>
                           </div>
                         </td>
@@ -224,11 +258,45 @@ function Departments() {
               </table>
             </div>
 
-            <div className="department-table-footer">
-              <span>
-                Showing {filteredDepartments.length} of {departments.length} departments
-              </span>
-            </div>
+            {!loading && !error && filteredDepartments.length > 0 && (
+              <div className="department-table-footer">
+                <span>
+                  Showing {startItem}-{endItem} of {filteredDepartments.length} departments
+                </span>
+
+                <div className="pagination-controls">
+                  <button
+                    type="button"
+                    onClick={() => goToPage(currentPage - 1)}
+                    disabled={currentPage === 1}
+                  >
+                    Previous
+                  </button>
+
+                  {Array.from(
+                    { length: totalPages },
+                    (_, index) => index + 1
+                  ).map((page) => (
+                    <button
+                      key={page}
+                      type="button"
+                      className={currentPage === page ? "active" : ""}
+                      onClick={() => goToPage(page)}
+                    >
+                      {page}
+                    </button>
+                  ))}
+
+                  <button
+                    type="button"
+                    onClick={() => goToPage(currentPage + 1)}
+                    disabled={currentPage === totalPages}
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </section>
       </main>

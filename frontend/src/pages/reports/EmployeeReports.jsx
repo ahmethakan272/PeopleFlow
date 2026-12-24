@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from "react";
 import {
   BarChart,
@@ -20,7 +21,7 @@ import { Link } from "react-router-dom";
 import { Download } from "lucide-react";
 import api from "../../api/axios";
 
-const COLORS = ["#10B981", "#F59E0B", "#94A3B8"];
+const COLORS = ["#10B981", "#F59E0B", "#94A3B8", "#EF4444"];
 
 const getArray = (data) => {
   if (Array.isArray(data)) return data;
@@ -43,7 +44,7 @@ const getStatusLabel = (status) => {
     ACTIVE: "Active",
     ON_LEAVE: "On Leave",
     INACTIVE: "Inactive",
-    TERMINATED: "Inactive",
+    TERMINATED: "Terminated",
   };
 
   return labels[status] || status || "Unknown";
@@ -54,6 +55,8 @@ function EmployeeReports() {
 
   const [selectedYear, setSelectedYear] = useState(String(currentYear));
   const [selectedDepartment, setSelectedDepartment] = useState("all");
+  const [currentPage, setCurrentPage] = useState(1);
+  const employeesPerPage = 10;
 
   const [employees, setEmployees] = useState([]);
   const [departments, setDepartments] = useState([]);
@@ -118,9 +121,11 @@ function EmployeeReports() {
   );
 
   const inactiveEmployees = employees.filter(
-    (employee) =>
-      employee.status === "INACTIVE" ||
-      employee.status === "TERMINATED"
+    (employee) => employee.status === "INACTIVE"
+  );
+
+  const terminatedEmployees = employees.filter(
+    (employee) => employee.status === "TERMINATED"
   );
 
   const newHires = employees.filter((employee) => {
@@ -131,27 +136,6 @@ function EmployeeReports() {
       Number(selectedYear)
     );
   });
-
-  const averageTenure = employees.length
-    ? employees.reduce((total, employee) => {
-        if (!employee.hireDate) return total;
-
-        const hireDate = new Date(
-          `${employee.hireDate}`.slice(0, 10) + "T00:00:00"
-        );
-
-        const endDate = employee.terminationDate
-          ? new Date(
-              `${employee.terminationDate}`.slice(0, 10) + "T00:00:00"
-            )
-          : new Date();
-
-        const years =
-          (endDate - hireDate) / (1000 * 60 * 60 * 24 * 365.25);
-
-        return total + Math.max(0, years);
-      }, 0) / employees.filter((employee) => employee.hireDate).length
-    : 0;
 
   const departmentData = departments
     .map((department) => ({
@@ -167,6 +151,7 @@ function EmployeeReports() {
     { name: "Active", value: activeEmployees.length },
     { name: "On Leave", value: onLeaveEmployees.length },
     { name: "Inactive", value: inactiveEmployees.length },
+    { name: "Terminated", value: terminatedEmployees.length },
   ];
 
   const filteredEmployees = useMemo(() => {
@@ -192,6 +177,24 @@ function EmployeeReports() {
           new Date(b.hireDate) - new Date(a.hireDate)
       );
   }, [employees, selectedYear, selectedDepartment]);
+
+  const totalPages = Math.ceil(filteredEmployees.length / employeesPerPage);
+  const startIndex = (currentPage - 1) * employeesPerPage;
+  const paginatedEmployees = filteredEmployees.slice(
+    startIndex,
+    startIndex + employeesPerPage
+  );
+  const startItem = filteredEmployees.length === 0 ? 0 : startIndex + 1;
+  const endItem = Math.min(
+    startIndex + employeesPerPage,
+    filteredEmployees.length
+  );
+
+  const goToPage = (page) => {
+    if (page >= 1 && page <= totalPages) {
+      setCurrentPage(page);
+    }
+  };
 
   const exportReport = () => {
     const headers = [
@@ -260,7 +263,10 @@ function EmployeeReports() {
             <div className="employee-report-actions">
               <select
                 value={selectedYear}
-                onChange={(e) => setSelectedYear(e.target.value)}
+                onChange={(e) => {
+                  setSelectedYear(e.target.value);
+                  setCurrentPage(1);
+                }}
               >
                 {[currentYear, currentYear - 1, currentYear - 2].map(
                   (year) => (
@@ -296,12 +302,21 @@ function EmployeeReports() {
               <h2>{loading ? "..." : activeEmployees.length}</h2>
               <small className="stat-green">
                 {employees.length
-                  ? `${(
-                      (activeEmployees.length / employees.length) *
-                      100
-                    ).toFixed(1)}% of workforce`
+                  ? `${((activeEmployees.length / employees.length) * 100).toFixed(1)}% of workforce`
                   : "0% of workforce"}
               </small>
+            </div>
+
+            <div className="employee-report-stat">
+              <span>On Leave</span>
+              <h2>{loading ? "..." : onLeaveEmployees.length}</h2>
+              <small>Currently on leave</small>
+            </div>
+
+            <div className="employee-report-stat">
+              <span>Inactive Employees</span>
+              <h2>{loading ? "..." : inactiveEmployees.length}</h2>
+              <small>Inactive employees</small>
             </div>
 
             <div className="employee-report-stat">
@@ -311,9 +326,9 @@ function EmployeeReports() {
             </div>
 
             <div className="employee-report-stat">
-              <span>Average Tenure</span>
-              <h2>{loading ? "..." : `${averageTenure.toFixed(1)} Years`}</h2>
-              <small>Company-wide average</small>
+              <span>Terminated Employees</span>
+              <h2>{loading ? "..." : terminatedEmployees.length}</h2>
+              <small>Employment terminated</small>
             </div>
           </section>
 
@@ -381,7 +396,10 @@ function EmployeeReports() {
               <div className="employee-table-actions">
                 <select
                   value={selectedDepartment}
-                  onChange={(e) => setSelectedDepartment(e.target.value)}
+                  onChange={(e) => {
+                    setSelectedDepartment(e.target.value);
+                    setCurrentPage(1);
+                  }}
                 >
                   <option value="all">All Departments</option>
                   {departments.map((department) => (
@@ -420,7 +438,7 @@ function EmployeeReports() {
                       <td colSpan="6">No employees found for this year.</td>
                     </tr>
                   ) : (
-                    filteredEmployees.map((employee) => (
+                    paginatedEmployees.map((employee) => (
                       <tr key={employee.id}>
                         <td>{employee.employeeNumber || employee.id}</td>
                         <td className="employee-name-cell">
@@ -446,6 +464,40 @@ function EmployeeReports() {
                 </tbody>
               </table>
             </div>
+
+            {!loading && !error && (
+              <div className="employee-report-pagination">
+                <span>
+                  Showing {startItem}-{endItem} of {filteredEmployees.length} employees
+                </span>
+
+                <div className="pagination-controls">
+                  <button
+                    onClick={() => goToPage(currentPage - 1)}
+                    disabled={currentPage === 1}
+                  >
+                    Previous
+                  </button>
+
+                  {Array.from({ length: totalPages }, (_, index) => (
+                    <button
+                      key={index + 1}
+                      className={currentPage === index + 1 ? "active" : ""}
+                      onClick={() => goToPage(index + 1)}
+                    >
+                      {index + 1}
+                    </button>
+                  ))}
+
+                  <button
+                    onClick={() => goToPage(currentPage + 1)}
+                    disabled={currentPage === totalPages || totalPages === 0}
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            )}
           </section>
         </div>
       </main>

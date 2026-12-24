@@ -32,6 +32,9 @@ function DepartmentDetails() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const [currentPage, setCurrentPage] = useState(1);
+  const employeesPerPage = 10;
+
   useEffect(() => {
     const fetchDepartment = async () => {
       try {
@@ -43,7 +46,7 @@ function DepartmentDetails() {
       } catch (err) {
         setError(
           err.response?.data?.message ||
-            "Department information could not be loaded."
+          "Department information could not be loaded."
         );
       } finally {
         setLoading(false);
@@ -61,10 +64,11 @@ function DepartmentDetails() {
 
         const response = await api.get(`/employees/department/${id}`);
         setEmployees(response.data);
+        setCurrentPage(1);
       } catch (err) {
         setEmployeesError(
           err.response?.data?.message ||
-            "Employee information could not be loaded."
+          "Employee information could not be loaded."
         );
       } finally {
         setEmployeesLoading(false);
@@ -88,8 +92,29 @@ function DepartmentDetails() {
     } catch (err) {
       alert(
         err.response?.data?.message ||
-          "Department could not be deleted."
+        "Department could not be deleted."
       );
+    }
+  };
+
+  // Employee pagination
+  const totalPages = Math.ceil(employees.length / employeesPerPage);
+  const startIndex = (currentPage - 1) * employeesPerPage;
+
+  const paginatedEmployees = employees.slice(
+    startIndex,
+    startIndex + employeesPerPage
+  );
+
+  const startItem = employees.length === 0 ? 0 : startIndex + 1;
+  const endItem = Math.min(
+    startIndex + employeesPerPage,
+    employees.length
+  );
+
+  const goToPage = (page) => {
+    if (page >= 1 && page <= totalPages) {
+      setCurrentPage(page);
     }
   };
 
@@ -261,8 +286,8 @@ function DepartmentDetails() {
                   <strong>
                     {department.updatedAt
                       ? new Date(
-                          department.updatedAt
-                        ).toLocaleDateString()
+                        department.updatedAt
+                      ).toLocaleDateString()
                       : "—"}
                   </strong>
                 </div>
@@ -282,11 +307,11 @@ function DepartmentDetails() {
                 <div className="department-manager-avatar">
                   {department.managerName
                     ? department.managerName
-                        .split(" ")
-                        .map((part) => part[0])
-                        .join("")
-                        .slice(0, 2)
-                        .toUpperCase()
+                      .split(" ")
+                      .map((part) => part[0])
+                      .join("")
+                      .slice(0, 2)
+                      .toUpperCase()
                     : "—"}
                 </div>
                 <div>
@@ -325,7 +350,7 @@ function DepartmentDetails() {
               ) : employees.length === 0 ? (
                 <p>No employees assigned to this department.</p>
               ) : (
-                employees.map((employee) => (
+                paginatedEmployees.map((employee) => (
                   <div
                     className="department-employee-item"
                     key={employee.id}
@@ -347,18 +372,62 @@ function DepartmentDetails() {
                 ))
               )}
             </div>
+
+            {!employeesLoading &&
+              !employeesError &&
+              employees.length > 0 && (
+                <div className="department-employee-pagination">
+                  <span>
+                    Showing {startItem}-{endItem} of {employees.length} employees
+                  </span>
+
+                  <div className="pagination-controls">
+                    <button
+                      type="button"
+                      onClick={() => goToPage(currentPage - 1)}
+                      disabled={currentPage === 1}
+                    >
+                      Previous
+                    </button>
+
+                    {Array.from(
+                      { length: totalPages },
+                      (_, index) => index + 1
+                    ).map((page) => (
+                      <button
+                        key={page}
+                        type="button"
+                        className={currentPage === page ? "active" : ""}
+                        onClick={() => goToPage(page)}
+                      >
+                        {page}
+                      </button>
+                    ))}
+
+                    <button
+                      type="button"
+                      onClick={() => goToPage(currentPage + 1)}
+                      disabled={currentPage === totalPages}
+                    >
+                      Next
+                    </button>
+                  </div>
+                </div>
+              )}
           </div>
 
-          <div className="department-details-bottom-actions">
-            <button
-              type="button"
-              className="department-delete-button"
-              onClick={handleDelete}
-            >
-              <Trash2 size={16} />
-              Delete Department
-            </button>
-          </div>
+          {JSON.parse(localStorage.getItem("roles") || "[]").includes("ADMIN") && (
+            <div className="department-details-bottom-actions">
+              <button
+                type="button"
+                className="department-delete-button"
+                onClick={handleDelete}
+              >
+                <Trash2 size={16} />
+                Delete Department
+              </button>
+            </div>
+          )}
         </section>
       </main>
     </div>

@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
 import java.util.List;
+import org.springframework.security.core.Authentication;
 
 @RestController
 @RequestMapping("/api/users")
@@ -33,6 +34,17 @@ public class UserController {
         UserResponseDto response = userService.createUser(dto);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    // GET CURRENT LOGGED-IN USER kendi bılgısıne erişme saglar
+    @PreAuthorize("isAuthenticated()")
+    @GetMapping("/me")
+    public ResponseEntity<UserResponseDto> getCurrentUser(
+            Authentication authentication
+    ) {
+        return ResponseEntity.ok(
+                userService.getUserByUsername(authentication.getName())
+        );
     }
 
     // FIND ALL USERS
