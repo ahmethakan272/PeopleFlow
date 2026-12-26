@@ -1,4 +1,4 @@
-package org.example.peopleflow.repository.impl;
+ package org.example.peopleflow.repository.impl;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -41,7 +41,6 @@ public class EmployeeRepositoryImp implements EmployeeRepository {
         );
     }
 
-    //
     @Override
     @Transactional(readOnly = true)
     public List<Employee> findByManagerUsername(String username) {
@@ -78,7 +77,8 @@ public class EmployeeRepositoryImp implements EmployeeRepository {
         return entityManager.createQuery(
                         "SELECT e FROM Employee e WHERE e.nationalId = :nationalId",
                         Employee.class
-                ).setParameter("nationalId", nationalId)
+                )
+                .setParameter("nationalId", nationalId)
                 .getResultList()
                 .stream()
                 .findFirst();
@@ -90,7 +90,8 @@ public class EmployeeRepositoryImp implements EmployeeRepository {
         return entityManager.createQuery(
                         "SELECT e FROM Employee e WHERE e.employeeNumber = :employeeNumber",
                         Employee.class
-                ).setParameter("employeeNumber", employeeNumber)
+                )
+                .setParameter("employeeNumber", employeeNumber)
                 .getResultList()
                 .stream()
                 .findFirst();
@@ -102,7 +103,8 @@ public class EmployeeRepositoryImp implements EmployeeRepository {
         return entityManager.createQuery(
                         "SELECT e FROM Employee e WHERE e.email = :email",
                         Employee.class
-                ).setParameter("email", email)
+                )
+                .setParameter("email", email)
                 .getResultList()
                 .stream()
                 .findFirst();
@@ -114,7 +116,8 @@ public class EmployeeRepositoryImp implements EmployeeRepository {
         return entityManager.createQuery(
                         "SELECT e FROM Employee e WHERE LOWER(e.firstName) LIKE LOWER(:name)",
                         Employee.class
-                ).setParameter("name", "%" + firstName + "%")
+                )
+                .setParameter("name", "%" + firstName + "%")
                 .getResultList();
     }
 
@@ -124,7 +127,8 @@ public class EmployeeRepositoryImp implements EmployeeRepository {
         return entityManager.createQuery(
                         "SELECT e FROM Employee e WHERE LOWER(e.lastName) LIKE LOWER(:name)",
                         Employee.class
-                ).setParameter("name", "%" + lastName + "%")
+                )
+                .setParameter("name", "%" + lastName + "%")
                 .getResultList();
     }
 
@@ -132,9 +136,10 @@ public class EmployeeRepositoryImp implements EmployeeRepository {
     @Transactional(readOnly = true)
     public List<Employee> findByPositionContaining(String position) {
         return entityManager.createQuery(
-                        "SELECT e FROM Employee e WHERE LOWER(e.position) LIKE LOWER(:position)",
+                        "SELECT e FROM Employee e WHERE LOWER(e.position.title) LIKE LOWER(:position)",
                         Employee.class
-                ).setParameter("position", "%" + position + "%")
+                )
+                .setParameter("position", "%" + position + "%")
                 .getResultList();
     }
 
@@ -144,7 +149,8 @@ public class EmployeeRepositoryImp implements EmployeeRepository {
         return entityManager.createQuery(
                         "SELECT e FROM Employee e WHERE e.status = :status",
                         Employee.class
-                ).setParameter("status", org.example.peopleflow.enums.EmployeeStatus.valueOf(status))
+                )
+                .setParameter("status", org.example.peopleflow.enums.EmployeeStatus.valueOf(status))
                 .getResultList();
     }
 
@@ -154,7 +160,8 @@ public class EmployeeRepositoryImp implements EmployeeRepository {
         return entityManager.createQuery(
                         "SELECT e FROM Employee e WHERE e.department.id = :departmentId",
                         Employee.class
-                ).setParameter("departmentId", departmentId)
+                )
+                .setParameter("departmentId", departmentId)
                 .getResultList();
     }
 
@@ -164,7 +171,8 @@ public class EmployeeRepositoryImp implements EmployeeRepository {
         return entityManager.createQuery(
                         "SELECT e FROM Employee e WHERE LOWER(e.department.name) = LOWER(:departmentName)",
                         Employee.class
-                ).setParameter("departmentName", departmentName)
+                )
+                .setParameter("departmentName", departmentName)
                 .getResultList();
     }
 
@@ -175,7 +183,8 @@ public class EmployeeRepositoryImp implements EmployeeRepository {
                         "SELECT e FROM Employee e WHERE " +
                                 "LOWER(CONCAT(e.firstName, ' ', e.lastName)) LIKE LOWER(:name)",
                         Employee.class
-                ).setParameter("name", "%" + name + "%")
+                )
+                .setParameter("name", "%" + name + "%")
                 .getResultList();
     }
 
@@ -239,7 +248,8 @@ public class EmployeeRepositoryImp implements EmployeeRepository {
         Long count = entityManager.createQuery(
                         "SELECT COUNT(e) FROM Employee e WHERE e." + field + " = :value",
                         Long.class
-                ).setParameter("value", value)
+                )
+                .setParameter("value", value)
                 .getSingleResult();
 
         return count > 0;

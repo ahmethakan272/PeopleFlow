@@ -1,9 +1,10 @@
-
-package org.example.peopleflow.entity;
+ package org.example.peopleflow.entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import org.example.peopleflow.enums.RoleName;
@@ -45,6 +46,10 @@ public class User {
     // Employee relationship (inverse side)
     @OneToOne(mappedBy = "user", fetch = FetchType.LAZY)
     private Employee employee;
+
+    // Notifications
+    @OneToMany(mappedBy = "user")
+    private List<Notification> notifications = new ArrayList<>();
 
     public User() {
     }
@@ -128,5 +133,13 @@ public class User {
 
     public void setEmployee(Employee employee) {
         this.employee = employee;
+    }
+
+    public List<Notification> getNotifications() {
+        return notifications;
+    }
+
+    public void setNotifications(List<Notification> notifications) {
+        this.notifications = notifications;
     }
 }

@@ -1,5 +1,4 @@
-
-package org.example.peopleflow.dto.request;
+ package org.example.peopleflow.dto.request;
 
 import org.example.peopleflow.enums.Gender;
 import org.example.peopleflow.enums.EmployeeStatus;
@@ -9,6 +8,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.PastOrPresent;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
@@ -16,11 +16,11 @@ import java.time.LocalDate;
 public class EmployeeCreateRequestDto {
 
     @NotBlank(message = "First name is required")
-    @Size(max = 100, message = "First name cannot exceed 100 characters")
+    @Size(max = 50, message = "First name cannot exceed 50 characters")
     private String firstName;
 
     @NotBlank(message = "Last name is required")
-    @Size(max = 100, message = "Last name cannot exceed 100 characters")
+    @Size(max = 50, message = "Last name cannot exceed 50 characters")
     private String lastName;
 
     @NotBlank(message = "National ID is required")
@@ -29,20 +29,20 @@ public class EmployeeCreateRequestDto {
     private String nationalId;
 
     @NotBlank(message = "Employee number is required")
-    @Size(max = 50, message = "Employee number cannot exceed 50 characters")
+    @Size(max = 20, message = "Employee number cannot exceed 20 characters")
     private String employeeNumber;
 
     @NotBlank(message = "Email is required")
     @Email(message = "Invalid email format")
-    @Size(max = 150, message = "Email cannot exceed 150 characters")
+    @Size(max = 100, message = "Email cannot exceed 100 characters")
     private String email;
 
+    @NotBlank(message = "Phone number is required")
     @Size(max = 20, message = "Phone number cannot exceed 20 characters")
     private String phoneNumber;
 
-    @NotBlank(message = "Position is required")
-    @Size(max = 100, message = "Position cannot exceed 100 characters")
-    private String position;
+    @Positive(message = "Position ID must be positive")
+    private Long positionId;
 
     @NotNull(message = "Hire date is required")
     @PastOrPresent(message = "Hire date cannot be in the future")
@@ -50,20 +50,23 @@ public class EmployeeCreateRequestDto {
 
     private LocalDate terminationDate;
 
-    @Size(max = 500, message = "Address cannot exceed 500 characters")
+    @NotBlank(message = "Address is required")
+    @Size(max = 250, message = "Address cannot exceed 250 characters")
     private String address;
 
+    @NotNull(message = "Gender is required")
     private Gender gender;
 
-    private EmployeeStatus status;
+    private EmployeeStatus status = EmployeeStatus.ACTIVE;
 
-    // Department assignment is optional
+    @Positive(message = "Department ID must be positive")
     private Long departmentId;
 
-    // User account assignment is optional
+    @Positive(message = "User ID must be positive")
     private Long userId;
 
-    public EmployeeCreateRequestDto() {}
+    public EmployeeCreateRequestDto() {
+    }
 
     public String getFirstName() { return firstName; }
     public void setFirstName(String firstName) { this.firstName = firstName; }
@@ -83,8 +86,8 @@ public class EmployeeCreateRequestDto {
     public String getPhoneNumber() { return phoneNumber; }
     public void setPhoneNumber(String phoneNumber) { this.phoneNumber = phoneNumber; }
 
-    public String getPosition() { return position; }
-    public void setPosition(String position) { this.position = position; }
+    public Long getPositionId() { return positionId; }
+    public void setPositionId(Long positionId) { this.positionId = positionId; }
 
     public LocalDate getHireDate() { return hireDate; }
     public void setHireDate(LocalDate hireDate) { this.hireDate = hireDate; }

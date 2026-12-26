@@ -1,17 +1,18 @@
-
-package org.example.peopleflow.service;
+ package org.example.peopleflow.service;
 
 import org.example.peopleflow.dto.request.EmployeeCreateRequestDto;
 import org.example.peopleflow.dto.request.EmployeeUpdateRequestDto;
 import org.example.peopleflow.dto.response.EmployeeResponseDto;
 import org.example.peopleflow.entity.Department;
 import org.example.peopleflow.entity.Employee;
+import org.example.peopleflow.entity.Position;
 import org.example.peopleflow.entity.User;
 import org.example.peopleflow.exception.DuplicateResourceException;
 import org.example.peopleflow.exception.ResourceNotFoundException;
 import org.example.peopleflow.mapper.EmployeeMapper;
 import org.example.peopleflow.repository.DepartmentRepository;
 import org.example.peopleflow.repository.EmployeeRepository;
+import org.example.peopleflow.repository.PositionRepository;
 import org.example.peopleflow.repository.UserRepository;
 
 import org.springframework.stereotype.Service;
@@ -27,15 +28,18 @@ public class EmployeeService {
     private final EmployeeRepository employeeRepository;
     private final DepartmentRepository departmentRepository;
     private final UserRepository userRepository;
+    private final PositionRepository positionRepository;
 
     public EmployeeService(
             EmployeeRepository employeeRepository,
             DepartmentRepository departmentRepository,
-            UserRepository userRepository) {
+            UserRepository userRepository,
+            PositionRepository positionRepository) {
 
         this.employeeRepository = employeeRepository;
         this.departmentRepository = departmentRepository;
         this.userRepository = userRepository;
+        this.positionRepository = positionRepository;
     }
 
     // CREATE
@@ -55,6 +59,7 @@ public class EmployeeService {
 
         Department department = null;
         User user = null;
+        Position position = null;
 
         if (dto.getDepartmentId() != null) {
             department = departmentRepository.findById(dto.getDepartmentId())
@@ -68,14 +73,21 @@ public class EmployeeService {
                             new ResourceNotFoundException("User not found"));
         }
 
-        Employee employee = EmployeeMapper.toEntity(dto, department, user);
+        if (dto.getPositionId() != null) {
+            position = positionRepository.findById(dto.getPositionId())
+                    .orElseThrow(() ->
+                            new ResourceNotFoundException("Position not found"));
+        }
+
+        Employee employee = EmployeeMapper.toEntity(
+                dto, department, user, position);
 
         Employee savedEmployee = employeeRepository.save(employee);
 
         return EmployeeMapper.toResponseDto(savedEmployee);
     }
 
-    // manager ı bul adı ile sonra departman id buluyo sonra bu depatmandaki çalışanları getiriyo
+    // GET EMPLOYEES BY MANAGER
     @Transactional(readOnly = true)
     public List<EmployeeResponseDto> getEmployeesByManager(String username) {
         return employeeRepository.findByManagerUsername(username)
@@ -87,7 +99,6 @@ public class EmployeeService {
     // GET ALL
     @Transactional(readOnly = true)
     public List<EmployeeResponseDto> getAllEmployees() {
-
         return employeeRepository.findAll()
                 .stream()
                 .map(EmployeeMapper::toResponseDto)
@@ -114,7 +125,7 @@ public class EmployeeService {
                 .map(EmployeeMapper::toResponseDto);
     }
 
-    // GET MY PROFILE -- User Bilgileri İçin
+    // GET MY PROFILE
     @Transactional(readOnly = true)
     public EmployeeResponseDto getMyProfile(String username) {
 
@@ -148,8 +159,7 @@ public class EmployeeService {
 
     // GET BY FIRST NAME
     @Transactional(readOnly = true)
-    public List<EmployeeResponseDto> getEmployeesByFirstName(
-            String firstName) {
+    public List<EmployeeResponseDto> getEmployeesByFirstName(String firstName) {
 
         return employeeRepository.findByFirstNameContaining(firstName)
                 .stream()
@@ -159,8 +169,7 @@ public class EmployeeService {
 
     // GET BY LAST NAME
     @Transactional(readOnly = true)
-    public List<EmployeeResponseDto> getEmployeesByLastName(
-            String lastName) {
+    public List<EmployeeResponseDto> getEmployeesByLastName(String lastName) {
 
         return employeeRepository.findByLastNameContaining(lastName)
                 .stream()
@@ -232,23 +241,27 @@ public class EmployeeService {
         employeeRepository.findByNationalId(dto.getNationalId())
                 .filter(existing -> !existing.getId().equals(id))
                 .ifPresent(existing -> {
-                    throw new DuplicateResourceException("National ID already exists");
+                    throw new DuplicateResourceException(
+                            "National ID already exists");
                 });
 
         employeeRepository.findByEmployeeNumber(dto.getEmployeeNumber())
                 .filter(existing -> !existing.getId().equals(id))
                 .ifPresent(existing -> {
-                    throw new DuplicateResourceException("Employee number already exists");
+                    throw new DuplicateResourceException(
+                            "Employee number already exists");
                 });
 
         employeeRepository.findByEmail(dto.getEmail())
                 .filter(existing -> !existing.getId().equals(id))
                 .ifPresent(existing -> {
-                    throw new DuplicateResourceException("Employee email already exists");
+                    throw new DuplicateResourceException(
+                            "Employee email already exists");
                 });
 
         Department department = null;
         User user = null;
+        Position position = null;
 
         if (dto.getDepartmentId() != null) {
             department = departmentRepository.findById(dto.getDepartmentId())
@@ -262,7 +275,14 @@ public class EmployeeService {
                             new ResourceNotFoundException("User not found"));
         }
 
-        EmployeeMapper.updateEntity(dto, employee, department, user);
+        if (dto.getPositionId() != null) {
+            position = positionRepository.findById(dto.getPositionId())
+                    .orElseThrow(() ->
+                            new ResourceNotFoundException("Position not found"));
+        }
+
+        EmployeeMapper.updateEntity(
+                dto, employee, department, user, position);
 
         Employee updatedEmployee = employeeRepository.update(employee);
 

@@ -1,4 +1,3 @@
-
 package org.example.peopleflow.service;
 
 import org.example.peopleflow.dto.request.PayrollCreateRequestDto;
@@ -83,53 +82,17 @@ public class PayrollService {
         BigDecimal additionalPayment = requireNonNegative(
                 payroll.getAdditionalPayment(), "Additional payment");
 
-        BigDecimal performanceBonus = requireNonNegative(
-                payroll.getPerformanceBonus(), "Performance bonus");
-
-        BigDecimal socialSecurityDeduction = requireNonNegative(
-                payroll.getSocialSecurityDeduction(), "Social security deduction");
-
-        BigDecimal unemploymentDeduction = requireNonNegative(
-                payroll.getUnemploymentDeduction(), "Unemployment deduction");
-
-        BigDecimal incomeTax = requireNonNegative(
-                payroll.getIncomeTax(), "Income tax");
-
-        BigDecimal stampTax = requireNonNegative(
-                payroll.getStampTax(), "Stamp tax");
-
         BigDecimal totalIncome = grossSalary
                 .add(bonus)
                 .add(overtimePay)
-                .add(additionalPayment)
-                .add(performanceBonus);
-
-        BigDecimal totalDeduction = socialSecurityDeduction
-                .add(unemploymentDeduction)
-                .add(incomeTax)
-                .add(stampTax);
-
-        BigDecimal netSalary = totalIncome.subtract(totalDeduction);
-
-        if (netSalary.compareTo(BigDecimal.ZERO) < 0) {
-            throw new BusinessRuleException(
-                    "Total deductions cannot exceed total income");
-        }
+                .add(additionalPayment);
 
         payroll.setGrossSalary(grossSalary);
         payroll.setBonus(bonus);
         payroll.setOvertimePay(overtimePay);
         payroll.setAdditionalPayment(additionalPayment);
-        payroll.setPerformanceBonus(performanceBonus);
 
-        payroll.setSocialSecurityDeduction(socialSecurityDeduction);
-        payroll.setUnemploymentDeduction(unemploymentDeduction);
-        payroll.setIncomeTax(incomeTax);
-        payroll.setStampTax(stampTax);
-
-        payroll.setTotalIncome(totalIncome);
-        payroll.setTotalDeduction(totalDeduction);
-        payroll.setNetSalary(netSalary);
+        // Şimdilik kesinti alanları olmadığı için net maaş hesaplanmıyor.
     }
 
     private BigDecimal zeroIfNull(BigDecimal value) {
@@ -412,8 +375,15 @@ public class PayrollService {
         payrollRepository.delete(existingPayroll);
     }
 
-    // DELETE ALL
+    // DELETE ALL Düzeltildi
     public void deleteAllPayrolls() {
+
+        List<Payroll> payrolls = payrollRepository.findAll();
+
+        for (Payroll payroll : payrolls) {
+            checkNotPaid(payroll);
+        }
+
         payrollRepository.deleteAll();
     }
 

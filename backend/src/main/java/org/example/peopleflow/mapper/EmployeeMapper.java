@@ -5,6 +5,7 @@ import org.example.peopleflow.dto.request.EmployeeUpdateRequestDto;
 import org.example.peopleflow.dto.response.EmployeeResponseDto;
 import org.example.peopleflow.entity.Department;
 import org.example.peopleflow.entity.Employee;
+import org.example.peopleflow.entity.Position;
 import org.example.peopleflow.entity.User;
 
 public class EmployeeMapper {
@@ -13,7 +14,8 @@ public class EmployeeMapper {
     public static Employee toEntity(
             EmployeeCreateRequestDto dto,
             Department department,
-            User user) {
+            User user,
+            Position position) {
 
         Employee employee = new Employee();
 
@@ -23,7 +25,7 @@ public class EmployeeMapper {
         employee.setEmployeeNumber(dto.getEmployeeNumber());
         employee.setEmail(dto.getEmail());
         employee.setPhoneNumber(dto.getPhoneNumber());
-        employee.setPosition(dto.getPosition());
+        employee.setPosition(position);
         employee.setHireDate(dto.getHireDate());
         employee.setTerminationDate(dto.getTerminationDate());
         employee.setAddress(dto.getAddress());
@@ -40,7 +42,8 @@ public class EmployeeMapper {
             EmployeeUpdateRequestDto dto,
             Employee employee,
             Department department,
-            User user) {
+            User user,
+            Position position) {
 
         employee.setFirstName(dto.getFirstName());
         employee.setLastName(dto.getLastName());
@@ -48,7 +51,7 @@ public class EmployeeMapper {
         employee.setEmployeeNumber(dto.getEmployeeNumber());
         employee.setEmail(dto.getEmail());
         employee.setPhoneNumber(dto.getPhoneNumber());
-        employee.setPosition(dto.getPosition());
+        employee.setPosition(position);
         employee.setHireDate(dto.getHireDate());
         employee.setTerminationDate(dto.getTerminationDate());
         employee.setAddress(dto.getAddress());
@@ -70,7 +73,12 @@ public class EmployeeMapper {
         dto.setEmployeeNumber(employee.getEmployeeNumber());
         dto.setEmail(employee.getEmail());
         dto.setPhoneNumber(employee.getPhoneNumber());
-        dto.setPosition(employee.getPosition());
+
+        if (employee.getPosition() != null) {
+            dto.setPositionId(employee.getPosition().getId());
+            dto.setPositionName(employee.getPosition().getTitle());
+        }
+
         dto.setHireDate(employee.getHireDate());
         dto.setTerminationDate(employee.getTerminationDate());
         dto.setAddress(employee.getAddress());

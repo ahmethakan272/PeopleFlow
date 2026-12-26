@@ -1,11 +1,12 @@
-
-package org.example.peopleflow.mapper;
+ package org.example.peopleflow.mapper;
 
 import org.example.peopleflow.dto.request.PayrollCreateRequestDto;
 import org.example.peopleflow.dto.request.PayrollUpdateRequestDto;
 import org.example.peopleflow.dto.response.PayrollResponseDto;
 import org.example.peopleflow.entity.Employee;
 import org.example.peopleflow.entity.Payroll;
+
+import java.math.BigDecimal;
 
 public class PayrollMapper {
 
@@ -20,19 +21,14 @@ public class PayrollMapper {
         Payroll payroll = new Payroll();
 
         payroll.setGrossSalary(dto.getGrossSalary());
-        payroll.setBonus(dto.getBonus());
-        payroll.setOvertimePay(dto.getOvertimePay());
-        payroll.setAdditionalPayment(dto.getAdditionalPayment());
-        payroll.setPerformanceBonus(dto.getPerformanceBonus());
-
-        payroll.setSocialSecurityDeduction(
-                dto.getSocialSecurityDeduction());
-
-        payroll.setUnemploymentDeduction(
-                dto.getUnemploymentDeduction());
-
-        payroll.setIncomeTax(dto.getIncomeTax());
-        payroll.setStampTax(dto.getStampTax());
+        payroll.setBonus(
+                dto.getBonus() != null ? dto.getBonus() : BigDecimal.ZERO);
+        payroll.setOvertimePay(
+                dto.getOvertimePay() != null ? dto.getOvertimePay() : BigDecimal.ZERO);
+        payroll.setAdditionalPayment(
+                dto.getAdditionalPayment() != null
+                        ? dto.getAdditionalPayment()
+                        : BigDecimal.ZERO);
 
         payroll.setPayrollMonth(dto.getPayrollMonth());
         payroll.setPayrollYear(dto.getPayrollYear());
@@ -55,23 +51,12 @@ public class PayrollMapper {
         payroll.setBonus(dto.getBonus());
         payroll.setOvertimePay(dto.getOvertimePay());
         payroll.setAdditionalPayment(dto.getAdditionalPayment());
-        payroll.setPerformanceBonus(dto.getPerformanceBonus());
-
-        payroll.setSocialSecurityDeduction(
-                dto.getSocialSecurityDeduction());
-
-        payroll.setUnemploymentDeduction(
-                dto.getUnemploymentDeduction());
-
-        payroll.setIncomeTax(dto.getIncomeTax());
-        payroll.setStampTax(dto.getStampTax());
 
         payroll.setPayrollMonth(dto.getPayrollMonth());
         payroll.setPayrollYear(dto.getPayrollYear());
         payroll.setPaymentDate(dto.getPaymentDate());
         payroll.setDescription(dto.getDescription());
 
-        // Ödeme durumunu güncelle
         payroll.setStatus(dto.getStatus());
     }
 
@@ -86,20 +71,6 @@ public class PayrollMapper {
         dto.setBonus(payroll.getBonus());
         dto.setOvertimePay(payroll.getOvertimePay());
         dto.setAdditionalPayment(payroll.getAdditionalPayment());
-        dto.setPerformanceBonus(payroll.getPerformanceBonus());
-
-        dto.setSocialSecurityDeduction(
-                payroll.getSocialSecurityDeduction());
-
-        dto.setUnemploymentDeduction(
-                payroll.getUnemploymentDeduction());
-
-        dto.setIncomeTax(payroll.getIncomeTax());
-        dto.setStampTax(payroll.getStampTax());
-
-        dto.setTotalIncome(payroll.getTotalIncome());
-        dto.setTotalDeduction(payroll.getTotalDeduction());
-        dto.setNetSalary(payroll.getNetSalary());
 
         dto.setPayrollMonth(payroll.getPayrollMonth());
         dto.setPayrollYear(payroll.getPayrollYear());

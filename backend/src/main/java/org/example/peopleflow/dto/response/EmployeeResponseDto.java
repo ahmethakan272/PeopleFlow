@@ -1,3 +1,4 @@
+
 package org.example.peopleflow.dto.response;
 
 import org.example.peopleflow.enums.Gender;
@@ -15,7 +16,10 @@ public class EmployeeResponseDto {
     private String employeeNumber;
     private String email;
     private String phoneNumber;
-    private String position;
+
+    private Long positionId;
+    private String positionName;
+
     private LocalDate hireDate;
     private LocalDate terminationDate;
     private String address;
@@ -32,8 +36,6 @@ public class EmployeeResponseDto {
     private LocalDateTime updatedAt;
 
     public EmployeeResponseDto() {}
-
-    // Getters and Setters
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -56,8 +58,11 @@ public class EmployeeResponseDto {
     public String getPhoneNumber() { return phoneNumber; }
     public void setPhoneNumber(String phoneNumber) { this.phoneNumber = phoneNumber; }
 
-    public String getPosition() { return position; }
-    public void setPosition(String position) { this.position = position; }
+    public Long getPositionId() { return positionId; }
+    public void setPositionId(Long positionId) { this.positionId = positionId; }
+
+    public String getPositionName() { return positionName; }
+    public void setPositionName(String positionName) { this.positionName = positionName; }
 
     public LocalDate getHireDate() { return hireDate; }
     public void setHireDate(LocalDate hireDate) { this.hireDate = hireDate; }

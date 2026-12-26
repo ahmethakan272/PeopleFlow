@@ -1,4 +1,4 @@
-package org.example.peopleflow.entity;
+ package org.example.peopleflow.entity;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
@@ -35,36 +35,6 @@ public class Payroll {
 
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal additionalPayment = BigDecimal.ZERO;
-
-    // SİSTEMİN HESAPLAYACAĞI EK ÖDEMELER
-
-    @Column(nullable = false, precision = 12, scale = 2)
-    private BigDecimal performanceBonus = BigDecimal.ZERO;
-
-    // SİSTEMİN HESAPLAYACAĞI KESİNTİLER
-
-    @Column(nullable = false, precision = 12, scale = 2)
-    private BigDecimal socialSecurityDeduction = BigDecimal.ZERO;
-
-    @Column(nullable = false, precision = 12, scale = 2)
-    private BigDecimal unemploymentDeduction = BigDecimal.ZERO;
-
-    @Column(nullable = false, precision = 12, scale = 2)
-    private BigDecimal incomeTax = BigDecimal.ZERO;
-
-    @Column(nullable = false, precision = 12, scale = 2)
-    private BigDecimal stampTax = BigDecimal.ZERO;
-
-    // SONUÇ
-
-    @Column(nullable = false, precision = 12, scale = 2)
-    private BigDecimal totalIncome = BigDecimal.ZERO;
-
-    @Column(nullable = false, precision = 12, scale = 2)
-    private BigDecimal totalDeduction = BigDecimal.ZERO;
-
-    @Column(nullable = false, precision = 12, scale = 2)
-    private BigDecimal netSalary;
 
     // BORDRO DÖNEMİ
 
@@ -116,63 +86,99 @@ public class Payroll {
 
     // GETTERS AND SETTERS
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public Long getId() {
+        return id;
+    }
 
-    public BigDecimal getGrossSalary() { return grossSalary; }
-    public void setGrossSalary(BigDecimal grossSalary) { this.grossSalary = grossSalary; }
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-    public BigDecimal getBonus() { return bonus; }
-    public void setBonus(BigDecimal bonus) { this.bonus = bonus; }
+    public BigDecimal getGrossSalary() {
+        return grossSalary;
+    }
 
-    public BigDecimal getOvertimePay() { return overtimePay; }
-    public void setOvertimePay(BigDecimal overtimePay) { this.overtimePay = overtimePay; }
+    public void setGrossSalary(BigDecimal grossSalary) {
+        this.grossSalary = grossSalary;
+    }
 
-    public BigDecimal getAdditionalPayment() { return additionalPayment; }
-    public void setAdditionalPayment(BigDecimal additionalPayment) { this.additionalPayment = additionalPayment; }
+    public BigDecimal getBonus() {
+        return bonus;
+    }
 
-    public BigDecimal getPerformanceBonus() { return performanceBonus; }
-    public void setPerformanceBonus(BigDecimal performanceBonus) { this.performanceBonus = performanceBonus; }
+    public void setBonus(BigDecimal bonus) {
+        this.bonus = bonus;
+    }
 
-    public BigDecimal getSocialSecurityDeduction() { return socialSecurityDeduction; }
-    public void setSocialSecurityDeduction(BigDecimal socialSecurityDeduction) { this.socialSecurityDeduction = socialSecurityDeduction; }
+    public BigDecimal getOvertimePay() {
+        return overtimePay;
+    }
 
-    public BigDecimal getUnemploymentDeduction() { return unemploymentDeduction; }
-    public void setUnemploymentDeduction(BigDecimal unemploymentDeduction) { this.unemploymentDeduction = unemploymentDeduction; }
+    public void setOvertimePay(BigDecimal overtimePay) {
+        this.overtimePay = overtimePay;
+    }
 
-    public BigDecimal getIncomeTax() { return incomeTax; }
-    public void setIncomeTax(BigDecimal incomeTax) { this.incomeTax = incomeTax; }
+    public BigDecimal getAdditionalPayment() {
+        return additionalPayment;
+    }
 
-    public BigDecimal getStampTax() { return stampTax; }
-    public void setStampTax(BigDecimal stampTax) { this.stampTax = stampTax; }
+    public void setAdditionalPayment(BigDecimal additionalPayment) {
+        this.additionalPayment = additionalPayment;
+    }
 
-    public BigDecimal getTotalIncome() { return totalIncome; }
-    public void setTotalIncome(BigDecimal totalIncome) { this.totalIncome = totalIncome; }
+    public Integer getPayrollMonth() {
+        return payrollMonth;
+    }
 
-    public BigDecimal getTotalDeduction() { return totalDeduction; }
-    public void setTotalDeduction(BigDecimal totalDeduction) { this.totalDeduction = totalDeduction; }
+    public void setPayrollMonth(Integer payrollMonth) {
+        this.payrollMonth = payrollMonth;
+    }
 
-    public BigDecimal getNetSalary() { return netSalary; }
-    public void setNetSalary(BigDecimal netSalary) { this.netSalary = netSalary; }
+    public Integer getPayrollYear() {
+        return payrollYear;
+    }
 
-    public Integer getPayrollMonth() { return payrollMonth; }
-    public void setPayrollMonth(Integer payrollMonth) { this.payrollMonth = payrollMonth; }
+    public void setPayrollYear(Integer payrollYear) {
+        this.payrollYear = payrollYear;
+    }
 
-    public Integer getPayrollYear() { return payrollYear; }
-    public void setPayrollYear(Integer payrollYear) { this.payrollYear = payrollYear; }
+    public LocalDate getPaymentDate() {
+        return paymentDate;
+    }
 
-    public LocalDate getPaymentDate() { return paymentDate; }
-    public void setPaymentDate(LocalDate paymentDate) { this.paymentDate = paymentDate; }
+    public void setPaymentDate(LocalDate paymentDate) {
+        this.paymentDate = paymentDate;
+    }
 
-    public PayrollStatus getStatus() { return status; }
-    public void setStatus(PayrollStatus status) { this.status = status; }
+    public PayrollStatus getStatus() {
+        return status;
+    }
 
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
+    public void setStatus(PayrollStatus status) {
+        this.status = status;
+    }
 
-    public Employee getEmployee() { return employee; }
-    public void setEmployee(Employee employee) { this.employee = employee; }
+    public String getDescription() {
+        return description;
+    }
 
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public Employee getEmployee() {
+        return employee;
+    }
+
+    public void setEmployee(Employee employee) {
+        this.employee = employee;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
 }

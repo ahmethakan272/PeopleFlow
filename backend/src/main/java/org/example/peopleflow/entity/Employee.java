@@ -1,4 +1,4 @@
-package org.example.peopleflow.entity;
+ package org.example.peopleflow.entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDate;
@@ -35,8 +35,9 @@ public class Employee {
     @Column(nullable = false, length = 20)
     private String phoneNumber;
 
-    @Column(nullable = false, length = 100)
-    private String position;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "position_id")
+    private Position position;
 
     @Column(nullable = false)
     private LocalDate hireDate;
@@ -64,6 +65,10 @@ public class Employee {
     @JoinColumn(name = "user_id", unique = true)
     private User user;
 
+    // Department managed by this employee
+    @OneToOne(mappedBy = "manager", fetch = FetchType.LAZY)
+    private Department managedDepartment;
+
     // Leave requests
     @OneToMany(mappedBy = "employee")
     private List<LeaveRequest> leaveRequests = new ArrayList<>();
@@ -72,10 +77,49 @@ public class Employee {
     @OneToMany(mappedBy = "employee")
     private List<Payroll> payrolls = new ArrayList<>();
 
-    // Performance evaluations
+    // Performance evaluations received
     @OneToMany(mappedBy = "employee")
-    private List<PerformanceEvaluation> performanceEvaluations =
-            new ArrayList<>();
+    private List<PerformanceEvaluation> performanceEvaluations = new ArrayList<>();
+
+    // Performance evaluations given
+    @OneToMany(mappedBy = "evaluator")
+    private List<PerformanceEvaluation> evaluatedPerformanceReviews = new ArrayList<>();
+
+    // Attendance records
+    @OneToMany(mappedBy = "employee")
+    private List<Attendance> attendances = new ArrayList<>();
+
+    // Assets assigned to this employee
+    @OneToMany(mappedBy = "employee")
+    private List<Asset> assets = new ArrayList<>();
+
+    // Assets assigned by this employee
+    @OneToMany(mappedBy = "assignedBy")
+    private List<Asset> assignedAssets = new ArrayList<>();
+
+    // Expense claims submitted by this employee
+    @OneToMany(mappedBy = "employee")
+    private List<ExpenseClaim> expenseClaims = new ArrayList<>();
+
+    // Expense claims reviewed by this employee
+    @OneToMany(mappedBy = "reviewer")
+    private List<ExpenseClaim> reviewedExpenseClaims = new ArrayList<>();
+
+    // Onboarding tasks belonging to this employee
+    @OneToMany(mappedBy = "employee")
+    private List<OnboardingTask> onboardingTasks = new ArrayList<>();
+
+    // Onboarding tasks assigned by this employee
+    @OneToMany(mappedBy = "assignedBy")
+    private List<OnboardingTask> assignedOnboardingTasks = new ArrayList<>();
+
+    // Recruitments reviewed by this employee
+    @OneToMany(mappedBy = "reviewer")
+    private List<Recruitment> reviewedRecruitments = new ArrayList<>();
+
+    // Trainings attended by this employee
+    @OneToMany(mappedBy = "employee")
+    private List<Training> trainings = new ArrayList<>();
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -89,7 +133,7 @@ public class Employee {
     // All-args constructor
     public Employee(Long id, String firstName, String lastName,
                     String nationalId, String employeeNumber,
-                    String email, String phoneNumber, String position,
+                    String email, String phoneNumber, Position position,
                     LocalDate hireDate, LocalDate terminationDate,
                     String address, Gender gender, EmployeeStatus status,
                     Department department, User user,
@@ -133,8 +177,6 @@ public class Employee {
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();
     }
-
-    // Getters and Setters
 
     public Long getId() {
         return id;
@@ -190,14 +232,6 @@ public class Employee {
 
     public void setPhoneNumber(String phoneNumber) {
         this.phoneNumber = phoneNumber;
-    }
-
-    public String getPosition() {
-        return position;
-    }
-
-    public void setPosition(String position) {
-        this.position = position;
     }
 
     public LocalDate getHireDate() {
@@ -256,6 +290,14 @@ public class Employee {
         this.user = user;
     }
 
+    public Department getManagedDepartment() {
+        return managedDepartment;
+    }
+
+    public void setManagedDepartment(Department managedDepartment) {
+        this.managedDepartment = managedDepartment;
+    }
+
     public List<LeaveRequest> getLeaveRequests() {
         return leaveRequests;
     }
@@ -276,9 +318,88 @@ public class Employee {
         return performanceEvaluations;
     }
 
-    public void setPerformanceEvaluations(
-            List<PerformanceEvaluation> performanceEvaluations) {
+    public void setPerformanceEvaluations(List<PerformanceEvaluation> performanceEvaluations) {
         this.performanceEvaluations = performanceEvaluations;
+    }
+
+    public List<PerformanceEvaluation> getEvaluatedPerformanceReviews() {
+        return evaluatedPerformanceReviews;
+    }
+
+    public void setEvaluatedPerformanceReviews(List<PerformanceEvaluation> evaluatedPerformanceReviews) {
+        this.evaluatedPerformanceReviews = evaluatedPerformanceReviews;
+    }
+
+    public List<Attendance> getAttendances() {
+        return attendances;
+    }
+
+    public void setAttendances(List<Attendance> attendances) {
+        this.attendances = attendances;
+    }
+
+    public List<Asset> getAssets() {
+        return assets;
+    }
+
+    public void setAssets(List<Asset> assets) {
+        this.assets = assets;
+    }
+
+    public List<Asset> getAssignedAssets() {
+        return assignedAssets;
+    }
+
+    public void setAssignedAssets(List<Asset> assignedAssets) {
+        this.assignedAssets = assignedAssets;
+    }
+
+    public List<ExpenseClaim> getExpenseClaims() {
+        return expenseClaims;
+    }
+
+    public void setExpenseClaims(List<ExpenseClaim> expenseClaims) {
+        this.expenseClaims = expenseClaims;
+    }
+
+    public List<ExpenseClaim> getReviewedExpenseClaims() {
+        return reviewedExpenseClaims;
+    }
+
+    public void setReviewedExpenseClaims(List<ExpenseClaim> reviewedExpenseClaims) {
+        this.reviewedExpenseClaims = reviewedExpenseClaims;
+    }
+
+    public List<OnboardingTask> getOnboardingTasks() {
+        return onboardingTasks;
+    }
+
+    public void setOnboardingTasks(List<OnboardingTask> onboardingTasks) {
+        this.onboardingTasks = onboardingTasks;
+    }
+
+    public List<OnboardingTask> getAssignedOnboardingTasks() {
+        return assignedOnboardingTasks;
+    }
+
+    public void setAssignedOnboardingTasks(List<OnboardingTask> assignedOnboardingTasks) {
+        this.assignedOnboardingTasks = assignedOnboardingTasks;
+    }
+
+    public List<Recruitment> getReviewedRecruitments() {
+        return reviewedRecruitments;
+    }
+
+    public void setReviewedRecruitments(List<Recruitment> reviewedRecruitments) {
+        this.reviewedRecruitments = reviewedRecruitments;
+    }
+
+    public List<Training> getTrainings() {
+        return trainings;
+    }
+
+    public void setTrainings(List<Training> trainings) {
+        this.trainings = trainings;
     }
 
     public LocalDateTime getCreatedAt() {
@@ -295,5 +416,13 @@ public class Employee {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public Position getPosition() {
+        return position;
+    }
+
+    public void setPosition(Position position) {
+        this.position = position;
     }
 }

@@ -1,10 +1,10 @@
-
-package org.example.peopleflow.dto.request;
+ package org.example.peopleflow.dto.request;
 
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 import org.example.peopleflow.enums.PayrollStatus;
@@ -30,35 +30,16 @@ public class PayrollUpdateRequestDto {
     @DecimalMin(value = "0.0", message = "Additional payment cannot be negative")
     private BigDecimal additionalPayment;
 
-    @NotNull(message = "Performance bonus is required")
-    @DecimalMin(value = "0.0", message = "Performance bonus cannot be negative")
-    private BigDecimal performanceBonus;
-
-    @NotNull(message = "Social security deduction is required")
-    @DecimalMin(value = "0.0", message = "Social security deduction cannot be negative")
-    private BigDecimal socialSecurityDeduction;
-
-    @NotNull(message = "Unemployment deduction is required")
-    @DecimalMin(value = "0.0", message = "Unemployment deduction cannot be negative")
-    private BigDecimal unemploymentDeduction;
-
-    @NotNull(message = "Income tax is required")
-    @DecimalMin(value = "0.0", message = "Income tax cannot be negative")
-    private BigDecimal incomeTax;
-
-    @NotNull(message = "Stamp tax is required")
-    @DecimalMin(value = "0.0", message = "Stamp tax cannot be negative")
-    private BigDecimal stampTax;
-
     @NotNull(message = "Payroll month is required")
     @Min(value = 1, message = "Payroll month must be between 1 and 12")
     @Max(value = 12, message = "Payroll month must be between 1 and 12")
     private Integer payrollMonth;
 
     @NotNull(message = "Payroll year is required")
-    @Min(value = 2000, message = "Payroll year must be at least 2000")
+    @Positive(message = "Payroll year must be positive")
     private Integer payrollYear;
 
+    @NotNull(message = "Payment date is required")
     private LocalDate paymentDate;
 
     @Size(max = 500, message = "Description cannot exceed 500 characters")
@@ -81,21 +62,6 @@ public class PayrollUpdateRequestDto {
 
     public BigDecimal getAdditionalPayment() { return additionalPayment; }
     public void setAdditionalPayment(BigDecimal additionalPayment) { this.additionalPayment = additionalPayment; }
-
-    public BigDecimal getPerformanceBonus() { return performanceBonus; }
-    public void setPerformanceBonus(BigDecimal performanceBonus) { this.performanceBonus = performanceBonus; }
-
-    public BigDecimal getSocialSecurityDeduction() { return socialSecurityDeduction; }
-    public void setSocialSecurityDeduction(BigDecimal socialSecurityDeduction) { this.socialSecurityDeduction = socialSecurityDeduction; }
-
-    public BigDecimal getUnemploymentDeduction() { return unemploymentDeduction; }
-    public void setUnemploymentDeduction(BigDecimal unemploymentDeduction) { this.unemploymentDeduction = unemploymentDeduction; }
-
-    public BigDecimal getIncomeTax() { return incomeTax; }
-    public void setIncomeTax(BigDecimal incomeTax) { this.incomeTax = incomeTax; }
-
-    public BigDecimal getStampTax() { return stampTax; }
-    public void setStampTax(BigDecimal stampTax) { this.stampTax = stampTax; }
 
     public Integer getPayrollMonth() { return payrollMonth; }
     public void setPayrollMonth(Integer payrollMonth) { this.payrollMonth = payrollMonth; }

@@ -1,10 +1,11 @@
-package org.example.peopleflow.dto.request;
+ package org.example.peopleflow.dto.request;
 
 import org.example.peopleflow.enums.EvaluationPeriod;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PastOrPresent;
 import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
@@ -15,6 +16,7 @@ public class PerformanceEvaluationUpdateRequestDto {
     private EvaluationPeriod evaluationPeriod;
 
     @NotNull(message = "Evaluation date is required")
+    @PastOrPresent(message = "Evaluation date cannot be in the future")
     private LocalDate evaluationDate;
 
     @NotNull(message = "Productivity score is required")

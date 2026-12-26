@@ -1,5 +1,4 @@
-
-package org.example.peopleflow.dto.response;
+ package org.example.peopleflow.dto.response;
 
 import org.example.peopleflow.enums.PayrollStatus;
 
@@ -15,16 +14,6 @@ public class PayrollResponseDto {
     private BigDecimal bonus;
     private BigDecimal overtimePay;
     private BigDecimal additionalPayment;
-    private BigDecimal performanceBonus;
-
-    private BigDecimal socialSecurityDeduction;
-    private BigDecimal unemploymentDeduction;
-    private BigDecimal incomeTax;
-    private BigDecimal stampTax;
-
-    private BigDecimal totalIncome;
-    private BigDecimal totalDeduction;
-    private BigDecimal netSalary;
 
     private Integer payrollMonth;
     private Integer payrollYear;
@@ -81,70 +70,6 @@ public class PayrollResponseDto {
 
     public void setAdditionalPayment(BigDecimal additionalPayment) {
         this.additionalPayment = additionalPayment;
-    }
-
-    public BigDecimal getPerformanceBonus() {
-        return performanceBonus;
-    }
-
-    public void setPerformanceBonus(BigDecimal performanceBonus) {
-        this.performanceBonus = performanceBonus;
-    }
-
-    public BigDecimal getSocialSecurityDeduction() {
-        return socialSecurityDeduction;
-    }
-
-    public void setSocialSecurityDeduction(BigDecimal socialSecurityDeduction) {
-        this.socialSecurityDeduction = socialSecurityDeduction;
-    }
-
-    public BigDecimal getUnemploymentDeduction() {
-        return unemploymentDeduction;
-    }
-
-    public void setUnemploymentDeduction(BigDecimal unemploymentDeduction) {
-        this.unemploymentDeduction = unemploymentDeduction;
-    }
-
-    public BigDecimal getIncomeTax() {
-        return incomeTax;
-    }
-
-    public void setIncomeTax(BigDecimal incomeTax) {
-        this.incomeTax = incomeTax;
-    }
-
-    public BigDecimal getStampTax() {
-        return stampTax;
-    }
-
-    public void setStampTax(BigDecimal stampTax) {
-        this.stampTax = stampTax;
-    }
-
-    public BigDecimal getTotalIncome() {
-        return totalIncome;
-    }
-
-    public void setTotalIncome(BigDecimal totalIncome) {
-        this.totalIncome = totalIncome;
-    }
-
-    public BigDecimal getTotalDeduction() {
-        return totalDeduction;
-    }
-
-    public void setTotalDeduction(BigDecimal totalDeduction) {
-        this.totalDeduction = totalDeduction;
-    }
-
-    public BigDecimal getNetSalary() {
-        return netSalary;
-    }
-
-    public void setNetSalary(BigDecimal netSalary) {
-        this.netSalary = netSalary;
     }
 
     public Integer getPayrollMonth() {

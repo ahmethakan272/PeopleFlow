@@ -300,7 +300,7 @@ public class PerformanceEvaluationService {
     private BigDecimal calculateAverageScore(
             PerformanceEvaluation evaluation
     ) {
-        List<Integer> scores = List.of(
+        List<Integer> scores = java.util.Arrays.asList(
                 evaluation.getProductivityScore(),
                 evaluation.getWorkQualityScore(),
                 evaluation.getTeamworkScore(),
@@ -322,6 +322,7 @@ public class PerformanceEvaluationService {
         return BigDecimal.valueOf(total)
                 .divide(BigDecimal.valueOf(7), 2, RoundingMode.HALF_UP);
     }
+
 
     // VALIDATE DATE RANGE
     private void validateDateRange(
