@@ -1,0 +1,269 @@
+.employee-payroll-details-page {
+  padding: 24px;
+  color: #1e293b;
+}
+
+.employee-payroll-details-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.employee-payroll-details-header h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.employee-payroll-details-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.employee-payroll-back-btn,
+.employee-payroll-not-found button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #334155;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.employee-payroll-back-btn:hover,
+.employee-payroll-not-found button:hover {
+  background: #f1f5f9;
+}
+
+.employee-payroll-details-card {
+  padding: 24px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.employee-payroll-details-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.employee-payroll-details-id {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.employee-payroll-details-title h2 {
+  margin: 7px 0 0;
+  font-size: 22px;
+}
+
+.employee-payroll-details-status {
+  padding: 7px 13px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.employee-payroll-details-status.paid {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.employee-payroll-details-status.pending {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.employee-payroll-details-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 24px 0;
+  padding: 22px;
+  border-radius: 10px;
+  background: #eff6ff;
+}
+
+.employee-payroll-summary-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+.employee-payroll-details-summary span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.employee-payroll-details-summary h2 {
+  margin: 6px 0 0;
+  color: #1d4ed8;
+  font-size: 28px;
+}
+
+.employee-payroll-information,
+.employee-payroll-breakdown {
+  margin-top: 26px;
+}
+
+.employee-payroll-information h3,
+.employee-payroll-breakdown h3 {
+  margin: 0 0 18px;
+  font-size: 17px;
+}
+
+.employee-payroll-info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.employee-payroll-info-grid > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  color: #2563eb;
+}
+
+.employee-payroll-info-grid span {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.employee-payroll-info-grid strong {
+  color: #1e293b;
+  font-size: 14px;
+}
+
+.employee-payroll-breakdown {
+  padding-top: 24px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.employee-payroll-breakdown-row,
+.employee-payroll-breakdown-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.employee-payroll-breakdown-row > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.employee-payroll-breakdown-row strong {
+  color: #334155;
+  font-size: 14px;
+}
+
+.employee-payroll-breakdown-row.positive {
+  color: #16a34a;
+}
+
+.employee-payroll-breakdown-row.positive strong {
+  color: #16a34a;
+}
+
+.employee-payroll-breakdown-row.negative {
+  color: #dc2626;
+}
+
+.employee-payroll-breakdown-row.negative strong {
+  color: #dc2626;
+}
+
+.employee-payroll-breakdown-total {
+  margin-top: 8px;
+  padding: 18px 0;
+  border-bottom: none;
+}
+
+.employee-payroll-breakdown-total span {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.employee-payroll-breakdown-total strong {
+  color: #15803d;
+  font-size: 20px;
+}
+
+.employee-payroll-not-found {
+  padding: 35px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+  text-align: center;
+}
+
+.employee-payroll-not-found h2 {
+  margin-top: 0;
+}
+
+.employee-payroll-not-found p {
+  margin-bottom: 20px;
+  color: #64748b;
+}
+
+@media (max-width: 768px) {
+  .employee-payroll-details-page {
+    padding: 16px;
+  }
+
+  .employee-payroll-details-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .employee-payroll-details-card {
+    padding: 18px;
+  }
+
+  .employee-payroll-info-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .employee-payroll-details-title {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .employee-payroll-details-summary h2 {
+    font-size: 23px;
+  }
+
+  .employee-payroll-breakdown-row,
+  .employee-payroll-breakdown-total {
+    align-items: flex-start;
+  }
+}

@@ -1,0 +1,150 @@
+
+.hr-create-recruitment-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.hr-create-recruitment-header h1 {
+  margin: 18px 0 6px;
+  color: #1e293b;
+  font-size: 25px;
+}
+
+.hr-create-recruitment-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.hr-create-recruitment-back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: white;
+  color: #475569;
+  cursor: pointer;
+}
+
+.hr-create-recruitment-form {
+  overflow: hidden;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.hr-create-recruitment-section {
+  padding: 25px;
+}
+
+.hr-create-recruitment-section h3 {
+  margin: 0 0 24px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #1e293b;
+  font-size: 17px;
+}
+
+.hr-create-recruitment-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.hr-create-recruitment-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hr-create-recruitment-field.full-width {
+  grid-column: 1 / -1;
+}
+
+.hr-create-recruitment-field label {
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.hr-create-recruitment-field input,
+.hr-create-recruitment-field select,
+.hr-create-recruitment-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  outline: none;
+  background: white;
+  color: #334155;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.hr-create-recruitment-field input:focus,
+.hr-create-recruitment-field select:focus,
+.hr-create-recruitment-field textarea:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px #dbeafe;
+}
+
+.hr-create-recruitment-field textarea {
+  resize: vertical;
+}
+
+.hr-create-recruitment-error {
+  margin: 18px 0 0;
+  color: #dc2626;
+  font-size: 13px;
+}
+
+.hr-create-recruitment-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 18px 25px;
+  border-top: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.hr-create-recruitment-cancel,
+.hr-create-recruitment-save {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hr-create-recruitment-cancel {
+  border: 1px solid #cbd5e1;
+  background: white;
+  color: #475569;
+}
+
+.hr-create-recruitment-save {
+  border: 1px solid #2563eb;
+  background: #2563eb;
+  color: white;
+}
+
+@media (max-width: 650px) {
+  .hr-create-recruitment-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hr-create-recruitment-field.full-width {
+    grid-column: auto;
+  }
+
+  .hr-create-recruitment-actions {
+    flex-direction: column-reverse;
+  }
+}

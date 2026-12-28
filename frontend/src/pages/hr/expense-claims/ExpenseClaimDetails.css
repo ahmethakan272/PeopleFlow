@@ -1,0 +1,215 @@
+
+.hr-expense-details-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.hr-expense-details-header {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.hr-expense-detail-back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 8px 0;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.hr-expense-detail-back:hover {
+  color: #2563eb;
+}
+
+.hr-expense-details-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.hr-expense-details-heading h1 {
+  margin: 0 0 6px;
+  color: #1e293b;
+  font-size: 26px;
+}
+
+.hr-expense-details-heading p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.hr-expense-detail-edit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hr-expense-detail-edit:hover {
+  background: #1d4ed8;
+}
+
+.hr-expense-detail-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 22px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.hr-expense-detail-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 12px;
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.hr-expense-detail-summary > div:nth-child(2) {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.hr-expense-detail-summary > div:nth-child(2) span {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.hr-expense-detail-summary > div:nth-child(2) strong {
+  color: #1e293b;
+  font-size: 25px;
+}
+
+.hr-expense-detail-status {
+  margin-left: auto;
+  padding: 7px 13px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.hr-expense-detail-status.pending {
+  color: #b45309;
+  background: #fef3c7;
+}
+
+.hr-expense-detail-status.approved {
+  color: #1d4ed8;
+  background: #dbeafe;
+}
+
+.hr-expense-detail-status.rejected {
+  color: #b91c1c;
+  background: #fee2e2;
+}
+
+.hr-expense-detail-status.reimbursed {
+  color: #047857;
+  background: #d1fae5;
+}
+
+.hr-expense-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.hr-expense-detail-card {
+  padding: 22px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.hr-expense-detail-card h2 {
+  margin: 0 0 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #334155;
+  font-size: 16px;
+}
+
+.hr-expense-detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 11px 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.hr-expense-detail-row:last-child {
+  border-bottom: none;
+}
+
+.hr-expense-detail-row span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.hr-expense-detail-row strong {
+  max-width: 60%;
+  color: #334155;
+  font-size: 13px;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.hr-expense-detail-notes {
+  margin: 0;
+  color: #475569;
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+  .hr-expense-details-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .hr-expense-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hr-expense-detail-summary {
+    flex-wrap: wrap;
+  }
+
+  .hr-expense-detail-status {
+    margin-left: 0;
+  }
+
+  .hr-expense-detail-row {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .hr-expense-detail-row strong {
+    max-width: 100%;
+    text-align: left;
+  }
+}

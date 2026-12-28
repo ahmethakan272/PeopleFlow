@@ -1,0 +1,159 @@
+.create-evaluation-page {
+  padding: 24px;
+  color: #1e293b;
+}
+
+.create-evaluation-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.create-evaluation-header h1 {
+  margin: 0 0 8px;
+  font-size: 26px;
+}
+
+.create-evaluation-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.evaluation-form {
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.evaluation-form h2 {
+  margin: 0 0 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 18px;
+}
+
+.evaluation-form h2:not(:first-child) {
+  margin-top: 28px;
+}
+
+.evaluation-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.evaluation-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.evaluation-form-group label {
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.evaluation-form-group input,
+.evaluation-form-group select,
+.evaluation-form-group textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #334155;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.evaluation-form-group input:focus,
+.evaluation-form-group select:focus,
+.evaluation-form-group textarea:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.evaluation-form-group textarea {
+  resize: vertical;
+  min-height: 90px;
+}
+
+.evaluation-form-group input:disabled {
+  background: #f1f5f9;
+  cursor: not-allowed;
+}
+
+.evaluation-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.evaluation-cancel-button,
+.evaluation-submit-button {
+  padding: 11px 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.evaluation-cancel-button {
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #334155;
+}
+
+.evaluation-cancel-button:hover {
+  background: #f8fafc;
+}
+
+.evaluation-submit-button {
+  border: none;
+  background: #2563eb;
+  color: #fff;
+}
+
+.evaluation-submit-button:hover {
+  background: #1d4ed8;
+}
+
+@media (max-width: 650px) {
+  .create-evaluation-page {
+    padding: 16px;
+  }
+
+  .create-evaluation-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .evaluation-form {
+    padding: 18px;
+  }
+
+  .evaluation-form-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .evaluation-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .evaluation-form-actions button {
+    width: 100%;
+  }
+}

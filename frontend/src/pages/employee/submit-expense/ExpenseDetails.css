@@ -1,0 +1,147 @@
+.expense-details-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 28px;
+}
+
+.expense-details-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 26px;
+}
+
+.expense-details-header h1 {
+  margin: 0 0 8px;
+  color: #1e293b;
+  font-size: 28px;
+}
+
+.expense-details-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.expense-back-btn {
+  padding: 11px 16px;
+  border: none;
+  border-radius: 8px;
+  background: #f1f5f9;
+  color: #334155;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.expense-back-btn:hover {
+  background: #e2e8f0;
+}
+
+.expense-details-card {
+  padding: 28px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+.expense-details-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 24px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.expense-details-top h2 {
+  margin: 8px 0 0;
+  color: #1e293b;
+  font-size: 30px;
+}
+
+.expense-detail-label {
+  display: block;
+  margin-bottom: 8px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.expense-status {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.expense-status.pending {
+  color: #92400e;
+  background: #fef3c7;
+}
+
+.expense-status.approved {
+  color: #166534;
+  background: #dcfce7;
+}
+
+.expense-status.rejected {
+  color: #991b1b;
+  background: #fee2e2;
+}
+
+.expense-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.expense-detail-item strong {
+  color: #1e293b;
+  font-size: 15px;
+}
+
+.expense-description {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.expense-description p {
+  margin: 0;
+  color: #334155;
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 600px) {
+  .expense-details-page {
+    padding: 16px;
+  }
+
+  .expense-details-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .expense-back-btn {
+    width: 100%;
+  }
+
+  .expense-details-card {
+    padding: 18px;
+  }
+
+  .expense-details-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .expense-details-top {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

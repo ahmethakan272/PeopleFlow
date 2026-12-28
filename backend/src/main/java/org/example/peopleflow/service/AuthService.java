@@ -1,8 +1,9 @@
-
 package org.example.peopleflow.service;
 
 import org.example.peopleflow.dto.request.LoginRequestDto;
 import org.example.peopleflow.dto.response.LoginResponseDto;
+import org.example.peopleflow.entity.User;
+import org.example.peopleflow.repository.UserRepository;
 import org.example.peopleflow.security.JwtService;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -17,15 +18,18 @@ public class AuthService {
 
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
+    private final UserRepository userRepository;
     private final long expiration;
 
     public AuthService(
             AuthenticationManager authenticationManager,
             JwtService jwtService,
+            UserRepository userRepository,
             @Value("${jwt.expiration}") long expiration
     ) {
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
+        this.userRepository = userRepository;
         this.expiration = expiration;
     }
 
@@ -40,7 +44,12 @@ public class AuthService {
 
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();
 
-        String token = jwtService.generateToken(userDetails);
+        User user = userRepository.findByUsername(userDetails.getUsername())
+                .orElseThrow(() ->
+                        new IllegalStateException("Authenticated user not found")
+                );
+
+        String token = jwtService.generateToken(userDetails, user.getId());
 
         return new LoginResponseDto(
                 token,

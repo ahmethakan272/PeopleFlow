@@ -1,0 +1,180 @@
+
+.holiday-details-page {
+  width: 100%;
+  padding: 28px;
+}
+
+.holiday-details-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.holiday-details-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.holiday-details-back:hover {
+  color: #2563eb;
+}
+
+.holiday-details-header h1 {
+  margin: 12px 0 6px;
+  color: #172033;
+  font-size: 26px;
+}
+
+.holiday-details-header p {
+  margin: 0;
+  color: #7b8495;
+  font-size: 14px;
+}
+
+.holiday-details-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 7px;
+  background: #2563eb;
+  color: #fff;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.holiday-details-edit:hover {
+  background: #1d4ed8;
+}
+
+.holiday-details-card {
+  width: 100%;
+  padding: 28px;
+  border: 1px solid #e8edf3;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.holiday-details-title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.holiday-details-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.holiday-details-title h2 {
+  margin: 0 0 9px;
+  color: #172033;
+  font-size: 20px;
+}
+
+.holiday-type-badge {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.holiday-type-badge.official {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.holiday-type-badge.company {
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+.holiday-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  padding-top: 26px;
+}
+
+.holiday-details-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.holiday-details-grid span {
+  color: #8791a2;
+  font-size: 13px;
+}
+
+.holiday-details-grid strong {
+  color: #263244;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.holiday-details-grid .active-text {
+  color: #059669;
+}
+
+.holiday-details-grid .inactive-text {
+  color: #dc2626;
+}
+
+.holiday-details-description {
+  grid-column: 1 / -1;
+  padding-top: 18px;
+  border-top: 1px solid #edf0f4;
+}
+
+.holiday-details-description p {
+  margin: 0;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+@media (max-width: 700px) {
+  .holiday-details-page {
+    padding: 18px;
+  }
+
+  .holiday-details-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .holiday-details-card {
+    padding: 20px;
+  }
+
+  .holiday-details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .holiday-details-description {
+    grid-column: auto;
+  }
+}

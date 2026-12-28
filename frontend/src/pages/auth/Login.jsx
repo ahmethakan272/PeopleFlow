@@ -2,10 +2,11 @@
 import "./Login.css";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import api from "../../api/axios";
+import { useAuth } from "../../context/AuthContext";
 
 function Login() {
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -24,50 +25,26 @@ function Login() {
     try {
       setLoading(true);
 
-      const response = await api.post("/auth/login", {
-        username: username.trim(),
-        password,
-      });
+      const roles = await login(username.trim(), password);
 
-      const token = response.data.token;
-
-      if (!token) {
-        setError("Login response did not contain a token.");
-        return;
-      }
-
-      // JWT içindeki rol bilgilerini oku
-      const payloadPart = token.split(".")[1];
-      const base64 = payloadPart
-        .replace(/-/g, "+")
-        .replace(/_/g, "/");
-
-      const decodedPayload = JSON.parse(
-        atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, "="))
-      );
-
-      const roles = decodedPayload.roles;
-
-      if (!Array.isArray(roles) || roles.length === 0) {
-        setError("User roles could not be found in the token.");
-        return;
-      }
-
-      localStorage.setItem("token", token);
-      localStorage.setItem("roles", JSON.stringify(roles));
-
-      // Sadece ADMIN ve HR Dashboard'a gidebilir
-      if (roles.includes("ADMIN") || roles.includes("HR")) {
-        navigate("/dashboard");
+      if (roles.includes("ADMIN")) {
+        navigate("/admin/dashboard", { replace: true });
+      } else if (roles.includes("HR")) {
+        navigate("/hr/dashboard", { replace: true });
+      } else if (roles.includes("MANAGER")) {
+        navigate("/manager/dashboard", { replace: true });
+      } else if (roles.includes("EMPLOYEE")) {
+        navigate("/employee/dashboard", { replace: true });
       } else {
-        navigate("/profile");
+        setError("User role is not recognized.");
       }
     } catch (err) {
       console.error("Login error:", err.response || err);
 
       setError(
         err.response?.data?.message ||
-          "Invalid username or password."
+        err.message ||
+        "Invalid username or password."
       );
     } finally {
       setLoading(false);

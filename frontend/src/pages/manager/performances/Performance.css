@@ -1,0 +1,205 @@
+.manager-performance-page {
+  padding: 24px;
+  color: #1e293b;
+}
+
+.performance-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.performance-header h1 {
+  margin: 0 0 8px;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.performance-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.performance-create-button {
+  padding: 11px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.performance-create-button:hover {
+  background: #1d4ed8;
+}
+
+.performance-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.performance-stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.performance-stat-card span {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.performance-stat-card strong {
+  color: #0f172a;
+  font-size: 28px;
+}
+
+.performance-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.performance-filters input,
+.performance-filters select {
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: white;
+  color: #334155;
+  font-size: 14px;
+}
+
+.performance-filters input {
+  flex: 1;
+  min-width: 220px;
+}
+
+.performance-table-container {
+  width: 100%;
+  overflow-x: auto;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.performance-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.performance-table th,
+.performance-table td {
+  padding: 15px 16px;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 14px;
+}
+
+.performance-table th {
+  background: #f8fafc;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.performance-table td {
+  color: #334155;
+}
+
+.performance-table td strong,
+.performance-table td small {
+  display: block;
+}
+
+.performance-table td strong {
+  margin-bottom: 4px;
+  color: #0f172a;
+}
+
+.performance-table td small {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.performance-status {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.performance-status.completed {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.performance-status.pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.performance-view-button {
+  padding: 7px 13px;
+  border: none;
+  border-radius: 7px;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.performance-view-button:hover {
+  background: #dbeafe;
+}
+
+.performance-empty {
+  padding: 32px !important;
+  text-align: center;
+  color: #94a3b8 !important;
+}
+
+@media (max-width: 900px) {
+  .performance-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .manager-performance-page {
+    padding: 16px;
+  }
+
+  .performance-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .performance-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .performance-filters {
+    flex-direction: column;
+  }
+
+  .performance-filters input,
+  .performance-filters select {
+    width: 100%;
+  }
+}

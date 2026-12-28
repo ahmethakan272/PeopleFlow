@@ -1,0 +1,468 @@
+
+.hr-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  color: #1e293b;
+}
+
+.hr-dashboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.hr-dashboard-header h1 {
+  margin: 0 0 6px;
+  font-size: 26px;
+  font-weight: 700;
+  color: #172033;
+}
+
+.hr-dashboard-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.hr-dashboard-date {
+  padding: 10px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  background: #fff;
+  color: #475569;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.hr-dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.hr-stat-card,
+.hr-dashboard-card {
+  background: #fff;
+  border: 1px solid #e8edf3;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
+
+.hr-stat-card {
+  padding: 20px;
+}
+
+.hr-stat-card-top,
+.hr-stat-bottom,
+.hr-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hr-stat-icon {
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+}
+
+.hr-stat-icon.blue {
+  color: #2563eb;
+  background: #eff6ff;
+}
+
+.hr-stat-icon.green {
+  color: #16a34a;
+  background: #f0fdf4;
+}
+
+.hr-stat-icon.orange {
+  color: #ea580c;
+  background: #fff7ed;
+}
+
+.hr-stat-icon.purple {
+  color: #9333ea;
+  background: #faf5ff;
+}
+
+.hr-stat-more {
+  border: 0;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+}
+
+.hr-stat-title {
+  margin: 18px 0 8px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.hr-stat-bottom h2 {
+  margin: 0;
+  color: #172033;
+  font-size: 27px;
+  font-weight: 700;
+}
+
+.hr-stat-positive,
+.hr-stat-negative {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.hr-stat-positive {
+  color: #16a34a;
+}
+
+.hr-stat-negative {
+  color: #dc2626;
+}
+
+.hr-dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+  gap: 20px;
+}
+
+.hr-dashboard-card {
+  padding: 22px;
+  min-width: 0;
+}
+
+.hr-section-header {
+  margin-bottom: 22px;
+}
+
+.hr-section-header h3 {
+  margin: 0 0 6px;
+  color: #172033;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.hr-section-header p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.hr-period-label {
+  padding: 8px 11px;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  color: #64748b;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.hr-chart-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.hr-chart-summary h2 {
+  margin: 0;
+  color: #172033;
+  font-size: 30px;
+}
+
+.hr-chart-summary span {
+  color: #16a34a;
+  font-size: 12px;
+}
+
+.hr-chart {
+  display: flex;
+  height: 210px;
+  gap: 12px;
+}
+
+.hr-chart-grid-lines {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-bottom: 23px;
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.hr-chart-bars {
+  display: flex;
+  flex: 1;
+  justify-content: space-around;
+  gap: 14px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.hr-chart-column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  min-width: 0;
+}
+
+.hr-chart-bar-wrapper {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 175px;
+  background: linear-gradient(to top, #f8fafc, #fff);
+  border-radius: 6px 6px 0 0;
+}
+
+.hr-chart-bar {
+  width: min(42px, 70%);
+  min-height: 5px;
+  background: #3b82f6;
+  border-radius: 6px 6px 0 0;
+  transition: height 0.3s ease;
+}
+
+.hr-chart-column > span {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.hr-activity-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.hr-activity-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.hr-activity-item:last-child {
+  border-bottom: 0;
+}
+
+.hr-activity-icon,
+.hr-training-icon {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+}
+
+.hr-activity-icon.leave {
+  color: #ea580c;
+  background: #fff7ed;
+}
+
+.hr-activity-icon.employee {
+  color: #16a34a;
+  background: #f0fdf4;
+}
+
+.hr-activity-icon.expense {
+  color: #9333ea;
+  background: #faf5ff;
+}
+
+.hr-activity-icon.training {
+  color: #2563eb;
+  background: #eff6ff;
+}
+
+.hr-activity-info {
+  min-width: 0;
+}
+
+.hr-activity-info p {
+  margin: 0 0 6px;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.hr-activity-info strong {
+  color: #334155;
+}
+
+.hr-activity-info span {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.hr-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.hr-dashboard-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.hr-dashboard-table th {
+  padding: 12px 14px;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.hr-dashboard-table td {
+  padding: 15px 14px;
+  border-bottom: 1px solid #f1f5f9;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.hr-dashboard-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.hr-dashboard-table .hr-employee-name {
+  color: #334155;
+  font-weight: 600;
+}
+
+.hr-leave-status {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.hr-leave-status.pending {
+  color: #c2410c;
+  background: #fff7ed;
+}
+
+.hr-leave-status.approved {
+  color: #15803d;
+  background: #f0fdf4;
+}
+
+.hr-leave-status.rejected {
+  color: #dc2626;
+  background: #fef2f2;
+}
+
+.hr-training-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.hr-training-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.hr-training-item:last-child {
+  border-bottom: 0;
+}
+
+.hr-training-icon {
+  color: #2563eb;
+  background: #eff6ff;
+}
+
+.hr-training-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.hr-training-info h4 {
+  margin: 0 0 5px;
+  color: #334155;
+  font-size: 13px;
+}
+
+.hr-training-info p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.hr-training-participants {
+  color: #64748b;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+@media (max-width: 1100px) {
+  .hr-dashboard-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hr-dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .hr-dashboard {
+    gap: 16px;
+  }
+
+  .hr-dashboard-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .hr-dashboard-header h1 {
+    font-size: 22px;
+  }
+
+  .hr-dashboard-stats {
+    gap: 12px;
+  }
+
+  .hr-stat-card {
+    padding: 14px;
+  }
+
+  .hr-stat-bottom h2 {
+    font-size: 23px;
+  }
+
+  .hr-dashboard-card {
+    padding: 16px;
+  }
+
+  .hr-section-header {
+    align-items: flex-start;
+  }
+
+  .hr-training-item {
+    flex-wrap: wrap;
+  }
+
+  .hr-training-participants {
+    width: 100%;
+    padding-left: 50px;
+  }
+}

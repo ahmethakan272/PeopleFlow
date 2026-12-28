@@ -1,0 +1,176 @@
+
+.hr-edit-payroll-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.hr-edit-payroll-header h1 {
+  margin: 18px 0 6px;
+  color: #1e293b;
+  font-size: 25px;
+}
+
+.hr-edit-payroll-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.hr-edit-payroll-back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: white;
+  color: #475569;
+  cursor: pointer;
+}
+
+.hr-edit-payroll-form {
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: white;
+}
+
+.hr-edit-payroll-section {
+  padding: 25px;
+}
+
+.hr-edit-payroll-section + .hr-edit-payroll-section {
+  border-top: 1px solid #e2e8f0;
+}
+
+.hr-edit-payroll-section h3 {
+  margin: 0 0 24px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #1e293b;
+  font-size: 17px;
+}
+
+.hr-edit-payroll-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.hr-edit-payroll-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hr-edit-payroll-field.full-width {
+  grid-column: 1 / -1;
+}
+
+.hr-edit-payroll-field label {
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.hr-edit-payroll-field input,
+.hr-edit-payroll-field select,
+.hr-edit-payroll-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  outline: none;
+  background: white;
+  color: #334155;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.hr-edit-payroll-field input:focus,
+.hr-edit-payroll-field select:focus,
+.hr-edit-payroll-field textarea:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px #dbeafe;
+}
+
+.hr-edit-payroll-field textarea {
+  resize: vertical;
+}
+
+.hr-edit-payroll-field input.hr-edit-payroll-net {
+  background: #f0fdf4;
+  color: #15803d;
+  font-weight: 700;
+}
+
+.hr-edit-payroll-error {
+  margin: 18px 0 0;
+  color: #dc2626;
+  font-size: 13px;
+}
+
+.hr-edit-payroll-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 18px 25px;
+  border-top: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.hr-edit-payroll-cancel,
+.hr-edit-payroll-save {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hr-edit-payroll-cancel {
+  border: 1px solid #cbd5e1;
+  background: white;
+  color: #475569;
+}
+
+.hr-edit-payroll-save {
+  border: 1px solid #2563eb;
+  background: #2563eb;
+  color: white;
+}
+
+.hr-edit-payroll-not-found {
+  padding: 30px;
+  text-align: center;
+  border-radius: 12px;
+  background: white;
+}
+
+.hr-edit-payroll-not-found button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+}
+
+@media (max-width: 650px) {
+  .hr-edit-payroll-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hr-edit-payroll-field.full-width {
+    grid-column: auto;
+  }
+
+  .hr-edit-payroll-actions {
+    flex-direction: column-reverse;
+  }
+}

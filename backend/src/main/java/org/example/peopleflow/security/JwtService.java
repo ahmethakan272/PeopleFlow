@@ -1,4 +1,3 @@
-
 package org.example.peopleflow.security;
 
 import io.jsonwebtoken.Claims;
@@ -33,8 +32,7 @@ public class JwtService {
         return Keys.hmacShaKeyFor(keyBytes);
     }
 
-
-    public String generateToken(UserDetails userDetails) {
+    public String generateToken(UserDetails userDetails, Long userId) {
         Date now = new Date();
         Date expirationDate = new Date(now.getTime() + expiration);
 
@@ -45,13 +43,13 @@ public class JwtService {
 
         return Jwts.builder()
                 .subject(userDetails.getUsername())
+                .claim("userId", userId)
                 .claim("roles", roles)
                 .issuedAt(now)
                 .expiration(expirationDate)
                 .signWith(getSigningKey())
                 .compact();
     }
-
 
     public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);

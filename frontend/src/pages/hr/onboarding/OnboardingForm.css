@@ -1,0 +1,185 @@
+
+.hr-onboarding-form-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.hr-onboarding-form-header {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.hr-onboarding-back-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  padding: 8px 0;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.hr-onboarding-back-btn:hover {
+  color: #2563eb;
+}
+
+.hr-onboarding-form-header h1 {
+  margin: 0 0 6px;
+  color: #1e293b;
+  font-size: 26px;
+}
+
+.hr-onboarding-form-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.hr-onboarding-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.hr-onboarding-form-section {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.hr-onboarding-form-section h2 {
+  margin: 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #334155;
+  font-size: 16px;
+}
+
+.hr-onboarding-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.hr-onboarding-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hr-onboarding-field.full {
+  grid-column: 1 / -1;
+}
+
+.hr-onboarding-field label {
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.hr-onboarding-field input,
+.hr-onboarding-field select,
+.hr-onboarding-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  outline: none;
+  background: white;
+  color: #334155;
+  font: inherit;
+  font-size: 13px;
+}
+
+.hr-onboarding-field textarea {
+  resize: vertical;
+}
+
+.hr-onboarding-field input:focus,
+.hr-onboarding-field select:focus,
+.hr-onboarding-field textarea:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px #dbeafe;
+}
+
+.hr-onboarding-form-error {
+  padding: 12px 14px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 13px;
+}
+
+.hr-onboarding-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 18px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.hr-onboarding-cancel-btn,
+.hr-onboarding-save-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hr-onboarding-cancel-btn {
+  border: 1px solid #cbd5e1;
+  background: white;
+  color: #475569;
+}
+
+.hr-onboarding-cancel-btn:hover {
+  background: #f8fafc;
+}
+
+.hr-onboarding-save-btn {
+  border: 1px solid #2563eb;
+  background: #2563eb;
+  color: white;
+}
+
+.hr-onboarding-save-btn:hover {
+  background: #1d4ed8;
+}
+
+@media (max-width: 650px) {
+  .hr-onboarding-form {
+    padding: 16px;
+  }
+
+  .hr-onboarding-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hr-onboarding-field.full {
+    grid-column: auto;
+  }
+
+  .hr-onboarding-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .hr-onboarding-form-actions button {
+    width: 100%;
+  }
+}

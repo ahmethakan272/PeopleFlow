@@ -156,7 +156,7 @@ public class NotificationController {
 
     // Delete All
     @DeleteMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     public ResponseEntity<Void> deleteAllNotifications() {
 
         notificationService.deleteAllNotifications();

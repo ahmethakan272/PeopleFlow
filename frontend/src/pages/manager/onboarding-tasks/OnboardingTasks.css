@@ -1,0 +1,198 @@
+.manager-onboarding-page {
+  padding: 24px;
+  color: #1e293b;
+}
+
+.manager-onboarding-page .page-header {
+  margin-bottom: 24px;
+}
+
+.manager-onboarding-page .page-header h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.manager-onboarding-page .page-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.onboarding-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.onboarding-stat-card {
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.onboarding-stat-card span {
+  display: block;
+  margin-bottom: 12px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.onboarding-stat-card strong {
+  color: #0f172a;
+  font-size: 27px;
+  font-weight: 700;
+}
+
+.onboarding-filters {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.onboarding-filters input,
+.onboarding-filters select {
+  min-height: 42px;
+  padding: 0 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #334155;
+  font-size: 14px;
+}
+
+.onboarding-filters input {
+  flex: 1;
+  min-width: 180px;
+}
+
+.onboarding-filters select {
+  min-width: 160px;
+}
+
+.onboarding-filters input:focus,
+.onboarding-filters select:focus {
+  outline: none;
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+.onboarding-table-container {
+  width: 100%;
+  overflow-x: auto;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.onboarding-table {
+  width: 100%;
+  min-width: 1000px;
+  border-collapse: collapse;
+}
+
+.onboarding-table th,
+.onboarding-table td {
+  padding: 15px 16px;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.onboarding-table th {
+  background: #f8fafc;
+  color: #475569;
+  font-weight: 600;
+}
+
+.onboarding-table td {
+  color: #334155;
+}
+
+.onboarding-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.onboarding-status {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.onboarding-status.completed {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.onboarding-status.in-progress {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.onboarding-status.pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.onboarding-status.overdue {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.onboarding-view-btn {
+  padding: 7px 12px;
+  border: none;
+  border-radius: 7px;
+  background: #4f46e5;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.onboarding-view-btn:hover {
+  background: #4338ca;
+}
+
+.onboarding-empty {
+  padding: 35px !important;
+  text-align: center !important;
+  color: #64748b !important;
+}
+
+@media (max-width: 1000px) {
+  .onboarding-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .onboarding-filters {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 600px) {
+  .manager-onboarding-page {
+    padding: 16px;
+  }
+
+  .onboarding-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .onboarding-filters {
+    flex-direction: column;
+  }
+
+  .onboarding-filters input,
+  .onboarding-filters select {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}

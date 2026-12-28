@@ -1,0 +1,171 @@
+
+.holiday-form-page {
+  width: 100%;
+  padding: 28px;
+}
+
+.holiday-form-header {
+  margin-bottom: 24px;
+}
+
+.holiday-form-header h1 {
+  margin: 14px 0 6px;
+  color: #172033;
+  font-size: 26px;
+}
+
+.holiday-form-header p {
+  margin: 0;
+  color: #7b8495;
+  font-size: 14px;
+}
+
+.holiday-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.holiday-back-btn:hover {
+  color: #2563eb;
+}
+
+.holiday-form-card {
+  width: 100%;
+  padding: 28px;
+  border: 1px solid #e8edf3;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.holiday-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.holiday-form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #374151;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.holiday-form-grid input:not([type="checkbox"]),
+.holiday-form-grid textarea {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #dce2ea;
+  border-radius: 7px;
+  outline: none;
+  color: #263244;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.holiday-form-grid input:focus,
+.holiday-form-grid textarea:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.holiday-form-grid textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.holiday-full-field {
+  grid-column: 1 / -1;
+}
+
+.holiday-form-grid .holiday-checkbox-field {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+}
+
+.holiday-checkbox-field input {
+  width: 16px;
+  height: 16px;
+  accent-color: #2563eb;
+}
+
+.holiday-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid #edf0f4;
+}
+
+.holiday-cancel-btn,
+.holiday-save-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 17px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.holiday-cancel-btn {
+  border: 1px solid #dce2ea;
+  background: #fff;
+  color: #475569;
+}
+
+.holiday-cancel-btn:hover {
+  background: #f8fafc;
+}
+
+.holiday-save-btn {
+  border: 1px solid #2563eb;
+  background: #2563eb;
+  color: #fff;
+}
+
+.holiday-save-btn:hover {
+  background: #1d4ed8;
+}
+
+@media (max-width: 700px) {
+  .holiday-form-page {
+    padding: 18px;
+  }
+
+  .holiday-form-card {
+    padding: 20px;
+  }
+
+  .holiday-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .holiday-full-field {
+    grid-column: auto;
+  }
+
+  .holiday-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .holiday-form-actions button {
+    width: 100%;
+  }
+}

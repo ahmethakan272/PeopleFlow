@@ -1,0 +1,152 @@
+
+.onboarding-form-page,
+.onboarding-details-page {
+  width: 100%;
+  padding: 28px;
+  color: #1e293b;
+}
+
+.onboarding-form-header,
+.onboarding-details-header {
+  margin-bottom: 24px;
+}
+
+.onboarding-form-header h1,
+.onboarding-details-header h1 {
+  margin: 18px 0 6px;
+  font-size: 26px;
+}
+
+.onboarding-form-header p,
+.onboarding-details-header p {
+  margin: 0;
+  color: #64748b;
+}
+
+.onboarding-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  color: #475569;
+  cursor: pointer;
+}
+
+.onboarding-back-btn:hover {
+  background: #f8fafc;
+}
+
+.onboarding-form-card {
+  width: 100%;
+  padding: 26px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.onboarding-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.onboarding-form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.onboarding-form-grid input,
+.onboarding-form-grid select,
+.onboarding-form-grid textarea {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  outline: none;
+  background: #fff;
+  color: #1e293b;
+  font: inherit;
+  font-weight: 400;
+}
+
+.onboarding-form-grid input:focus,
+.onboarding-form-grid select:focus,
+.onboarding-form-grid textarea:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.onboarding-full-field {
+  grid-column: 1 / -1;
+}
+
+.onboarding-form-grid textarea {
+  resize: vertical;
+}
+
+.onboarding-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.onboarding-cancel-btn,
+.onboarding-save-btn,
+.onboarding-edit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.onboarding-cancel-btn {
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  color: #475569;
+}
+
+.onboarding-save-btn,
+.onboarding-edit-btn {
+  border: 1px solid #2563eb;
+  background: #2563eb;
+  color: #fff;
+}
+
+.onboarding-save-btn:hover,
+.onboarding-edit-btn:hover {
+  background: #1d4ed8;
+}
+
+@media (max-width: 650px) {
+  .onboarding-form-page,
+  .onboarding-details-page {
+    padding: 16px;
+  }
+
+  .onboarding-form-card {
+    padding: 18px;
+  }
+
+  .onboarding-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .onboarding-full-field {
+    grid-column: auto;
+  }
+}

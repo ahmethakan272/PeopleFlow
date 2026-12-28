@@ -1,0 +1,160 @@
+
+.leave-form-page {
+  width: 100%;
+}
+
+.leave-form-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.leave-form-header h1 {
+  margin: 0 0 6px;
+  color: #172033;
+  font-size: 26px;
+}
+
+.leave-form-header p {
+  margin: 0;
+  color: #7b8495;
+  font-size: 14px;
+}
+
+.leave-form-card {
+  width: 100%;
+  padding: 28px;
+  background: #fff;
+  border: 1px solid #e9edf3;
+  border-radius: 12px;
+}
+
+.leave-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.leave-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.leave-form-field.full {
+  grid-column: 1 / -1;
+}
+
+.leave-form-field label {
+  color: #344054;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.leave-form-field input,
+.leave-form-field select,
+.leave-form-field textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 13px;
+  color: #344054;
+  background: #fff;
+  border: 1px solid #dce2ea;
+  border-radius: 7px;
+  outline: none;
+  font: inherit;
+  font-size: 14px;
+}
+
+.leave-form-field textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.leave-form-field input:focus,
+.leave-form-field select:focus,
+.leave-form-field textarea:focus {
+  border-color: #4778e6;
+  box-shadow: 0 0 0 3px rgba(71, 120, 230, 0.1);
+}
+
+.leave-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid #edf0f4;
+}
+
+.leave-form-btn {
+  min-height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.leave-form-btn.cancel {
+  color: #475467;
+  background: #f0f2f5;
+}
+
+.leave-form-btn.submit {
+  color: #fff;
+  background: #3867d6;
+}
+
+.leave-form-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.leave-form-error {
+  margin: 0;
+  color: #d92d20;
+  font-size: 13px;
+}
+
+@media (max-width: 650px) {
+  .leave-form-card {
+    padding: 18px;
+  }
+
+  .leave-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .leave-form-field.full {
+    grid-column: auto;
+  }
+
+  .leave-form-header {
+    align-items: flex-start;
+  }
+}
+
+.leave-form-back {
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 14px;
+  margin-bottom: 20px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: white;
+  color: #374151;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.leave-form-back:hover {
+  background: #f3f4f6;
+}
+
+

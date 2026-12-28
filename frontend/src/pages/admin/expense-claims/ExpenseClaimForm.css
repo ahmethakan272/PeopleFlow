@@ -1,0 +1,143 @@
+.expense-form-page {
+  width: 100%;
+  padding: 28px;
+}
+
+.expense-form-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.expense-form-header h1 {
+  margin: 0 0 6px;
+  color: #172033;
+  font-size: 26px;
+}
+
+.expense-form-header p {
+  margin: 0;
+  color: #7b8495;
+  font-size: 14px;
+}
+
+.expense-form-card {
+  width: 100%;
+  padding: 28px;
+  background: #fff;
+  border: 1px solid #e8ebf0;
+  border-radius: 12px;
+}
+
+.expense-form-card h3 {
+  margin: 0 0 22px;
+  color: #202a3b;
+  font-size: 17px;
+}
+
+.expense-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.expense-form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #374151;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.expense-form-grid input,
+.expense-form-grid select,
+.expense-form-grid textarea {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #dfe3ea;
+  border-radius: 7px;
+  outline: none;
+  background: #fff;
+  color: #273244;
+  font: inherit;
+  font-size: 14px;
+}
+
+.expense-form-grid input:focus,
+.expense-form-grid select:focus,
+.expense-form-grid textarea:focus {
+  border-color: #3978e8;
+  box-shadow: 0 0 0 3px rgba(57, 120, 232, 0.1);
+}
+
+.expense-form-grid textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.expense-form-full {
+  grid-column: 1 / -1;
+}
+
+.expense-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid #edf0f4;
+}
+
+.expense-form-btn {
+  min-height: 40px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.expense-form-btn.primary {
+  background: #2869d8;
+  color: #fff;
+}
+
+.expense-form-btn.primary:hover {
+  background: #1e56b8;
+}
+
+.expense-form-btn.cancel {
+  background: #f0f2f5;
+  color: #4b5563;
+}
+
+.expense-form-btn.cancel:hover {
+  background: #e3e7ed;
+}
+
+@media (max-width: 650px) {
+  .expense-form-page {
+    padding: 18px;
+  }
+
+  .expense-form-card {
+    padding: 18px;
+  }
+
+  .expense-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .expense-form-full {
+    grid-column: auto;
+  }
+
+  .expense-form-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

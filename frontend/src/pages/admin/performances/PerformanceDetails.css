@@ -1,0 +1,102 @@
+.performance-details-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.performance-details-card {
+  width: 100%;
+  padding: 26px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.performance-details-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.performance-details-title h2 {
+  margin: 0 0 6px;
+  color: #1e293b;
+  font-size: 21px;
+}
+
+.performance-details-title p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.performance-details-score {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #d97706;
+  font-size: 18px;
+}
+
+.performance-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  padding-top: 26px;
+}
+
+.performance-detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.performance-detail-item span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.performance-detail-item strong {
+  color: #1e293b;
+  font-size: 15px;
+}
+
+.performance-detail-item p {
+  margin: 0;
+  padding: 14px;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.performance-detail-item.full {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 650px) {
+  .performance-details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .performance-detail-item.full {
+    grid-column: auto;
+  }
+
+  .performance-details-card {
+    padding: 18px;
+  }
+
+  .performance-details-title {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .performance-details-actions {
+    flex-wrap: wrap;
+  }
+}

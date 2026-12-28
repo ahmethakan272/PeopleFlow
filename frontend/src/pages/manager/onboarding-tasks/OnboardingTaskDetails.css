@@ -1,0 +1,135 @@
+.onboarding-details-page {
+  padding: 24px;
+  color: #1e293b;
+}
+
+.onboarding-details-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.onboarding-details-header h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.onboarding-details-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.onboarding-back-btn {
+  padding: 10px 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #334155;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.onboarding-back-btn:hover {
+  background: #f1f5f9;
+}
+
+.onboarding-details-card {
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.onboarding-details-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.onboarding-details-title h2 {
+  margin: 0 0 7px;
+  font-size: 22px;
+}
+
+.onboarding-details-title div > span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.onboarding-details-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  padding: 24px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.onboarding-detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.onboarding-detail-item span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.onboarding-detail-item strong {
+  color: #1e293b;
+  font-size: 15px;
+}
+
+.onboarding-description {
+  padding-top: 22px;
+}
+
+.onboarding-description h3 {
+  margin: 0 0 14px;
+  font-size: 17px;
+}
+
+.onboarding-description p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+@media (max-width: 768px) {
+  .onboarding-details-page {
+    padding: 16px;
+  }
+
+  .onboarding-details-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .onboarding-details-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .onboarding-details-card {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .onboarding-details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .onboarding-details-title {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

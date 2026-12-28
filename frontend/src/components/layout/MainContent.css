@@ -1,0 +1,15 @@
+.main-content {
+  flex: 1;
+  min-width: 0;
+  min-height: calc(100vh - 72px);
+  padding: 30px;
+  background: #f4f6fa;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+@media (max-width: 768px) {
+  .main-content {
+    padding: 20px 16px;
+  }
+}

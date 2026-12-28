@@ -1,0 +1,245 @@
+.employee-payrolls-page {
+  padding: 24px;
+  color: #1e293b;
+}
+
+.employee-payrolls-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.employee-payrolls-header h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.employee-payrolls-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.employee-payroll-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.employee-payroll-stat-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.employee-payroll-stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 10px;
+}
+
+.employee-payroll-stat-icon.blue {
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+.employee-payroll-stat-icon.green {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.employee-payroll-stat-icon.emerald {
+  background: #d1fae5;
+  color: #059669;
+}
+
+.employee-payroll-stat-icon.orange {
+  background: #ffedd5;
+  color: #ea580c;
+}
+
+.employee-payroll-stat-card span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.employee-payroll-stat-card h3 {
+  margin: 6px 0 0;
+  font-size: 23px;
+}
+
+.employee-payrolls-card {
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.employee-payrolls-card-header {
+  margin-bottom: 20px;
+}
+
+.employee-payrolls-card-header h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+
+.employee-payrolls-card-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.employee-payrolls-toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.employee-payroll-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 380px;
+  max-width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  color: #64748b;
+}
+
+.employee-payroll-search input {
+  width: 100%;
+  border: none;
+  outline: none;
+  font-size: 14px;
+}
+
+.employee-payrolls-toolbar select {
+  min-width: 160px;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #334155;
+}
+
+.employee-payrolls-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.employee-payrolls-table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+}
+
+.employee-payrolls-table th {
+  padding: 14px 12px;
+  background: #f8fafc;
+  color: #64748b;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.employee-payrolls-table td {
+  padding: 15px 12px;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 13px;
+}
+
+.employee-payroll-period {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #475569;
+}
+
+.employee-payroll-amount {
+  color: #15803d;
+  font-weight: 700;
+}
+
+.employee-payroll-status {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.employee-payroll-status.paid {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.employee-payroll-status.pending {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.employee-payroll-view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: #fff;
+  color: #334155;
+  cursor: pointer;
+}
+
+.employee-payroll-view-btn:hover {
+  background: #f1f5f9;
+}
+
+.employee-payroll-empty {
+  padding: 30px !important;
+  color: #64748b;
+  text-align: center;
+}
+
+@media (max-width: 1000px) {
+  .employee-payroll-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .employee-payrolls-page {
+    padding: 16px;
+  }
+
+  .employee-payrolls-toolbar {
+    flex-direction: column;
+  }
+
+  .employee-payroll-search {
+    width: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .employee-payroll-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .employee-payrolls-card {
+    padding: 14px;
+  }
+}

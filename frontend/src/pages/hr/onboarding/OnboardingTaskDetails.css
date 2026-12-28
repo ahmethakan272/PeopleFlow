@@ -1,0 +1,197 @@
+
+.hr-onboarding-details-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.hr-onboarding-details-header {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.hr-onboarding-detail-back {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  padding: 8px 0;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.hr-onboarding-detail-back:hover {
+  color: #2563eb;
+}
+
+.hr-onboarding-details-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.hr-onboarding-details-heading h1 {
+  margin: 0 0 6px;
+  color: #1e293b;
+  font-size: 26px;
+}
+
+.hr-onboarding-details-heading p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.hr-onboarding-detail-edit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hr-onboarding-detail-edit:hover {
+  background: #1d4ed8;
+}
+
+.hr-onboarding-detail-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 22px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: white;
+}
+
+.hr-onboarding-detail-main-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.hr-onboarding-detail-main-info {
+  flex: 1;
+}
+
+.hr-onboarding-detail-main-info h2 {
+  margin: 0 0 6px;
+  color: #1e293b;
+  font-size: 18px;
+}
+
+.hr-onboarding-detail-main-info span {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.hr-onboarding-detail-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hr-onboarding-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.hr-onboarding-detail-card {
+  padding: 22px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: white;
+}
+
+.hr-onboarding-detail-card.full {
+  grid-column: 1 / -1;
+}
+
+.hr-onboarding-detail-card-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #2563eb;
+}
+
+.hr-onboarding-detail-card-title h3 {
+  margin: 0;
+  color: #334155;
+  font-size: 15px;
+}
+
+.hr-onboarding-detail-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 12px 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.hr-onboarding-detail-row:last-child {
+  border-bottom: none;
+}
+
+.hr-onboarding-detail-row span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.hr-onboarding-detail-row strong {
+  color: #334155;
+  font-size: 13px;
+  text-align: right;
+}
+
+.hr-onboarding-detail-description {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 700px) {
+  .hr-onboarding-details-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .hr-onboarding-detail-summary {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .hr-onboarding-detail-badges {
+    width: 100%;
+  }
+
+  .hr-onboarding-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hr-onboarding-detail-card.full {
+    grid-column: auto;
+  }
+}

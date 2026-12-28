@@ -1,0 +1,163 @@
+
+.hr-employee-details {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.hr-details-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.hr-details-back,
+.hr-details-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.hr-details-back {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+}
+
+.hr-details-edit {
+  background: #2563eb;
+  border: 1px solid #2563eb;
+  color: #fff;
+}
+
+.hr-employee-profile {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 28px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.hr-profile-avatar {
+  width: 76px;
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.hr-profile-info h1 {
+  margin: 0 0 6px;
+  color: #1e293b;
+  font-size: 24px;
+}
+
+.hr-profile-info p {
+  margin: 0 0 10px;
+  color: #64748b;
+}
+
+.hr-profile-status {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 20px;
+  background: #dcfce7;
+  color: #15803d;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.hr-profile-status.inactive {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.hr-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.hr-details-card {
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.hr-details-card h3 {
+  margin: 0 0 22px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #1e293b;
+  font-size: 17px;
+}
+
+.hr-detail-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+  color: #64748b;
+}
+
+.hr-detail-item:last-child {
+  margin-bottom: 0;
+}
+
+.hr-detail-item div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.hr-detail-item span {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.hr-detail-item strong {
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.hr-employee-not-found {
+  padding: 40px;
+  text-align: center;
+  background: #fff;
+  border-radius: 12px;
+}
+
+.hr-employee-not-found button {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #fff;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .hr-details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hr-employee-profile {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

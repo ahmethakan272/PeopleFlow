@@ -1,0 +1,286 @@
+.hr-assets-page {
+  width: 100%;
+}
+
+.hr-assets-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.hr-assets-header h1 {
+  margin: 0;
+  color: #1e293b;
+  font-size: 26px;
+}
+
+.hr-assets-header p {
+  margin: 7px 0 0;
+  color: #64748b;
+}
+
+.hr-assets-add-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 17px;
+  border: none;
+  border-radius: 7px;
+  background: #4f46e5;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hr-assets-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.hr-assets-stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.hr-assets-stat-card span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.hr-assets-stat-card strong {
+  color: #1e293b;
+  font-size: 22px;
+}
+
+.hr-assets-content {
+  padding: 20px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.hr-assets-toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.hr-assets-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 350px;
+  padding: 0 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  color: #64748b;
+}
+
+.hr-assets-search input {
+  width: 100%;
+  padding: 11px 0;
+  border: none;
+  outline: none;
+}
+
+.hr-assets-toolbar select {
+  min-width: 160px;
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: white;
+  color: #334155;
+}
+
+.hr-assets-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.hr-assets-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.hr-assets-table th {
+  padding: 13px 12px;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.hr-assets-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #475569;
+  font-size: 13px;
+}
+
+.hr-asset-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hr-asset-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: #eef2ff;
+  color: #4f46e5;
+}
+
+.hr-asset-name strong,
+.hr-asset-name small {
+  display: block;
+}
+
+.hr-asset-name strong {
+  color: #1e293b;
+}
+
+.hr-asset-name small {
+  margin-top: 4px;
+  color: #94a3b8;
+}
+
+.hr-asset-status {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.hr-asset-status.assigned {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.hr-asset-status.available {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.hr-asset-status.maintenance {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.hr-asset-status.retired {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.hr-assets-actions {
+  display: flex;
+  gap: 7px;
+}
+
+.hr-assets-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: #475569;
+  cursor: pointer;
+}
+
+.hr-assets-actions button.delete {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.hr-assets-empty {
+  padding: 30px !important;
+  text-align: center;
+  color: #94a3b8 !important;
+}
+
+@media (max-width: 900px) {
+  .hr-assets-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .hr-assets-header,
+  .hr-assets-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .hr-assets-add-btn,
+  .hr-assets-search {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .hr-assets-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .hr-assets-content {
+    padding: 12px;
+  }
+}
+
+.hr-assets-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.hr-assets-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  color: #64748b;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.hr-assets-actions button:hover {
+  background: #eff6ff;
+  color: #2563eb;
+  border-color: #bfdbfe;
+}
+
+.hr-assets-actions button.delete:hover {
+  background: #fef2f2;
+  color: #dc2626;
+  border-color: #fecaca;
+}
+
+.hr-assets-actions button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}

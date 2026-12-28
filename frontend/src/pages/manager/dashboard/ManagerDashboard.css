@@ -1,0 +1,391 @@
+
+.manager-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px;
+  color: #1e293b;
+}
+
+.manager-dashboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.manager-dashboard-header h1 {
+  margin: 0 0 8px;
+  color: #0f172a;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.manager-dashboard-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.manager-dashboard-date {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  color: #475569;
+  font-size: 13px;
+}
+
+.manager-dashboard-date svg {
+  color: #2563eb;
+}
+
+.manager-dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.manager-dashboard-stat-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.manager-dashboard-stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 10px;
+}
+
+.manager-dashboard-stat-icon.blue {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.manager-dashboard-stat-icon.orange {
+  background: #fff7ed;
+  color: #ea580c;
+}
+
+.manager-dashboard-stat-icon.green {
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.manager-dashboard-stat-icon.purple {
+  background: #f5f3ff;
+  color: #7c3aed;
+}
+
+.manager-dashboard-stat-icon.red {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.manager-dashboard-stat-info {
+  min-width: 0;
+}
+
+.manager-dashboard-stat-info > span {
+  display: block;
+  margin-bottom: 7px;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.manager-dashboard-stat-info h2 {
+  margin: 0 0 6px;
+  color: #0f172a;
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.manager-dashboard-stat-info p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.manager-dashboard-main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 20px;
+}
+
+.manager-dashboard-panel {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.manager-dashboard-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.manager-dashboard-panel-header > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.manager-dashboard-panel-header > div > svg {
+  color: #2563eb;
+}
+
+.manager-dashboard-panel-header h2 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.manager-dashboard-panel-header > span {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.manager-dashboard-training-list,
+.manager-dashboard-holiday-list,
+.manager-dashboard-activity-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.manager-dashboard-training-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 17px 20px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.manager-dashboard-training-item:last-child,
+.manager-dashboard-holiday-item:last-child,
+.manager-dashboard-activity-item:last-child {
+  border-bottom: none;
+}
+
+.manager-dashboard-training-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.manager-dashboard-training-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.manager-dashboard-training-info h3,
+.manager-dashboard-holiday-info h3,
+.manager-dashboard-activity-info h3 {
+  margin: 0 0 7px;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.manager-dashboard-training-info > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.manager-dashboard-training-info > div span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.manager-dashboard-participants {
+  flex-shrink: 0;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.manager-dashboard-holiday-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 17px 20px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.manager-dashboard-holiday-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 50px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.manager-dashboard-holiday-date span {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.manager-dashboard-holiday-date small {
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.manager-dashboard-holiday-info {
+  min-width: 0;
+}
+
+.manager-dashboard-holiday-info h3 {
+  line-height: 1.4;
+}
+
+.manager-dashboard-holiday-info span {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.manager-dashboard-activity-panel {
+  width: 100%;
+}
+
+.manager-dashboard-activity-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.manager-dashboard-activity-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 9px;
+}
+
+.manager-dashboard-activity-icon.leave {
+  background: #fff7ed;
+  color: #ea580c;
+}
+
+.manager-dashboard-activity-icon.performance {
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.manager-dashboard-activity-icon.expense {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.manager-dashboard-activity-icon.training {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.manager-dashboard-activity-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.manager-dashboard-activity-info h3 {
+  margin-bottom: 5px;
+}
+
+.manager-dashboard-activity-info p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.manager-dashboard-activity-date {
+  flex-shrink: 0;
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+@media (max-width: 1200px) {
+  .manager-dashboard-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .manager-dashboard-main-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .manager-dashboard-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .manager-dashboard {
+    padding: 16px;
+  }
+
+  .manager-dashboard-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .manager-dashboard-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .manager-dashboard-training-item {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .manager-dashboard-participants {
+    margin-left: 53px;
+  }
+
+  .manager-dashboard-activity-item {
+    align-items: flex-start;
+  }
+
+  .manager-dashboard-activity-date {
+    font-size: 10px;
+  }
+}

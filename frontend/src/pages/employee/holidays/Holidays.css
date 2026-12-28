@@ -1,0 +1,220 @@
+.employee-holidays-page {
+  padding: 24px;
+  color: #1e293b;
+}
+
+.employee-holidays-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+.employee-holidays-header h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+}
+
+.employee-holidays-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.employee-holiday-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.employee-holiday-stat-card {
+  padding: 22px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+.employee-holiday-stat-card span {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.employee-holiday-stat-card h2 {
+  margin: 12px 0 0;
+  color: #1e293b;
+  font-size: 28px;
+}
+
+.employee-holidays-toolbar {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.employee-holidays-toolbar input,
+.employee-holidays-toolbar select {
+  min-height: 42px;
+  padding: 10px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  color: #334155;
+  font-size: 14px;
+  outline: none;
+}
+
+.employee-holidays-toolbar input {
+  width: 280px;
+}
+
+.employee-holidays-toolbar input:focus,
+.employee-holidays-toolbar select:focus {
+  border-color: #2563eb;
+}
+
+.employee-holidays-table-card {
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+.employee-holidays-table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 22px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.employee-holidays-table-header h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.employee-holidays-table-header span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.employee-holidays-table-wrapper {
+  overflow-x: auto;
+}
+
+.employee-holidays-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.employee-holidays-table th,
+.employee-holidays-table td {
+  padding: 16px 20px;
+  border-bottom: 1px solid #f1f5f9;
+  white-space: nowrap;
+}
+
+.employee-holidays-table th {
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.employee-holidays-table td {
+  color: #475569;
+  font-size: 13px;
+}
+
+.employee-holiday-name {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.employee-holiday-name strong {
+  color: #1e293b;
+  font-size: 14px;
+}
+
+.employee-holiday-name small {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.employee-holiday-status {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.employee-holiday-status.upcoming {
+  color: #15803d;
+  background: #dcfce7;
+}
+
+.employee-holiday-status.past {
+  color: #64748b;
+  background: #e2e8f0;
+}
+
+.employee-holiday-view-button {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 7px;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.employee-holiday-view-button:hover {
+  background: #dbeafe;
+}
+
+.employee-holidays-empty {
+  padding: 40px 20px;
+  color: #64748b;
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .employee-holiday-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .employee-holidays-toolbar {
+    flex-direction: column;
+  }
+
+  .employee-holidays-toolbar input {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .employee-holidays-header h1 {
+    font-size: 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .employee-holidays-page {
+    padding: 16px;
+  }
+
+  .employee-holidays-table-header {
+    padding: 16px;
+  }
+
+  .employee-holidays-table th,
+  .employee-holidays-table td {
+    padding: 12px;
+  }
+}

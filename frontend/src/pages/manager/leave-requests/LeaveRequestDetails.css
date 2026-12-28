@@ -1,0 +1,306 @@
+
+.manager-leave-details-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px;
+  color: #1e293b;
+}
+
+.manager-leave-details-header {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.manager-leave-details-header h1 {
+  margin: 8px 0;
+  color: #0f172a;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.manager-leave-details-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.manager-leave-details-label {
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.manager-leave-back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 9px 13px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.manager-leave-back-button:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #2563eb;
+}
+
+.manager-leave-details-card {
+  padding: 26px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.manager-leave-details-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.manager-leave-details-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.manager-leave-details-top h2 {
+  margin: 0 0 6px;
+  color: #0f172a;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.manager-leave-details-top > div:nth-child(2) span {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.manager-leave-status {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.manager-leave-status.pending {
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+.manager-leave-status.approved {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.manager-leave-status.rejected {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.manager-leave-details-divider {
+  height: 1px;
+  margin: 26px 0;
+  background: #e2e8f0;
+}
+
+.manager-leave-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.manager-leave-detail-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  color: #64748b;
+}
+
+.manager-leave-detail-item > svg {
+  flex-shrink: 0;
+  color: #64748b;
+}
+
+.manager-leave-detail-item span {
+  display: block;
+  margin-bottom: 6px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.manager-leave-detail-item strong {
+  color: #1e293b;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.manager-leave-reason {
+  margin-top: 30px;
+  padding: 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.manager-leave-reason-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #475569;
+}
+
+.manager-leave-reason-title h3 {
+  margin: 0;
+  color: #1e293b;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.manager-leave-reason p {
+  margin: 14px 0 0;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.manager-leave-decision {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.manager-leave-decision h3 {
+  margin: 0 0 8px;
+  color: #1e293b;
+  font-size: 16px;
+}
+
+.manager-leave-decision > p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.manager-leave-decision-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.manager-leave-decision-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.manager-leave-approve-button {
+  background: #16a34a;
+  color: #fff;
+}
+
+.manager-leave-approve-button:hover {
+  background: #15803d;
+}
+
+.manager-leave-reject-button {
+  background: #fff;
+  border-color: #fecaca !important;
+  color: #dc2626;
+}
+
+.manager-leave-reject-button:hover {
+  background: #fef2f2;
+}
+
+.manager-leave-not-found {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 300px;
+  padding: 30px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+  color: #94a3b8;
+  text-align: center;
+}
+
+.manager-leave-not-found h2 {
+  margin: 0;
+  color: #334155;
+  font-size: 20px;
+}
+
+.manager-leave-not-found p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+@media (max-width: 768px) {
+  .manager-leave-details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .manager-leave-details-card {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .manager-leave-details-page {
+    padding: 16px;
+  }
+
+  .manager-leave-details-top {
+    flex-wrap: wrap;
+  }
+
+  .manager-leave-details-top .manager-leave-status {
+    margin-left: 0;
+  }
+
+  .manager-leave-decision-actions {
+    flex-direction: column;
+  }
+
+  .manager-leave-decision-actions button {
+    width: 100%;
+  }
+}

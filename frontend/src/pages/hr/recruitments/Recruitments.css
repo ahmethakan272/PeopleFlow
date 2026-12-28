@@ -1,0 +1,259 @@
+
+.hr-recruitments-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.hr-recruitments-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.hr-recruitments-header h1 {
+  margin: 0 0 6px;
+  color: #1e293b;
+  font-size: 25px;
+}
+
+.hr-recruitments-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.hr-recruitment-add-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hr-recruitment-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.hr-recruitment-stat-card {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 20px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.hr-recruitment-stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+}
+
+.hr-recruitment-stat-icon.blue {
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+.hr-recruitment-stat-icon.green {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.hr-recruitment-stat-icon.purple {
+  background: #f3e8ff;
+  color: #9333ea;
+}
+
+.hr-recruitment-stat-card div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hr-recruitment-stat-card span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.hr-recruitment-stat-card strong {
+  color: #1e293b;
+  font-size: 23px;
+}
+
+.hr-recruitment-content {
+  padding: 20px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.hr-recruitment-toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.hr-recruitment-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 360px;
+  padding: 10px 13px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  color: #94a3b8;
+}
+
+.hr-recruitment-search input {
+  width: 100%;
+  border: none;
+  outline: none;
+  color: #334155;
+}
+
+.hr-recruitment-toolbar select {
+  padding: 10px 13px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: white;
+  color: #475569;
+}
+
+.hr-recruitment-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.hr-recruitment-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.hr-recruitment-table th {
+  padding: 14px 12px;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.hr-recruitment-table td {
+  padding: 15px 12px;
+  border-bottom: 1px solid #f1f5f9;
+  color: #475569;
+  font-size: 13px;
+}
+
+.hr-recruitment-job {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hr-recruitment-job strong {
+  color: #1e293b;
+}
+
+.hr-recruitment-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 35px;
+  height: 35px;
+  border-radius: 8px;
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.hr-recruitment-status {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.hr-recruitment-status.open {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.hr-recruitment-status.closed {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.hr-recruitment-status.on-hold {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.hr-recruitment-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.hr-recruitment-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  background: white;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.hr-recruitment-actions button:hover {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.hr-recruitment-actions button.delete:hover {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.hr-recruitment-empty {
+  padding: 35px !important;
+  text-align: center;
+  color: #94a3b8 !important;
+}
+
+@media (max-width: 768px) {
+  .hr-recruitments-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .hr-recruitment-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .hr-recruitment-toolbar {
+    flex-direction: column;
+  }
+
+  .hr-recruitment-search {
+    width: auto;
+  }
+}

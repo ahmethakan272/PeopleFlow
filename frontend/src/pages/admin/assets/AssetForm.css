@@ -1,0 +1,144 @@
+.asset-form-page {
+  width: 100%;
+  color: #172b4d;
+}
+
+.asset-form-header {
+  margin-bottom: 25px;
+}
+
+.asset-form-header h1 {
+  margin: 0 0 7px;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.asset-form-header p {
+  margin: 0;
+  color: #8491a5;
+  font-size: 14px;
+}
+
+.asset-form-card {
+  width: 100%;
+  padding: 26px;
+  box-sizing: border-box;
+  background: white;
+  border: 1px solid #edf0f5;
+  border-radius: 12px;
+}
+
+.asset-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.asset-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.asset-form-group.full {
+  grid-column: 1 / -1;
+}
+
+.asset-form-group label {
+  color: #52627a;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.asset-form-group input,
+.asset-form-group select {
+  width: 100%;
+  height: 43px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  outline: none;
+  background: white;
+  color: #34445c;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.asset-form-group input:focus,
+.asset-form-group select:focus {
+  border-color: #4776e6;
+}
+
+.asset-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid #edf0f5;
+}
+
+.asset-form-primary-btn,
+.asset-form-cancel-btn {
+  padding: 11px 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.asset-form-primary-btn {
+  border: none;
+  background: #4776e6;
+  color: white;
+}
+
+.asset-form-primary-btn:hover {
+  background: #3564d4;
+}
+
+.asset-form-cancel-btn {
+  border: 1px solid #e2e8f0;
+  background: white;
+  color: #64748b;
+}
+
+@media (max-width: 650px) {
+  .asset-form-card {
+    padding: 18px;
+  }
+
+  .asset-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .asset-form-group.full {
+    grid-column: auto;
+  }
+
+  .asset-form-header h1 {
+    font-size: 23px;
+  }
+}
+
+.asset-form-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  margin-bottom: 20px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: white;
+  color: #374151;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.asset-form-back:hover {
+  background: #f3f4f6;
+  border-color: #9ca3af;
+}

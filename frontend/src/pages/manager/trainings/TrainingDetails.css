@@ -1,0 +1,173 @@
+.training-details-page {
+  padding: 24px;
+  color: #1e293b;
+}
+
+.training-details-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.training-details-header h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.training-details-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.training-back-btn {
+  padding: 10px 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #334155;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.training-back-btn:hover {
+  background: #f1f5f9;
+}
+
+.training-details-card {
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.training-details-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.training-details-title h2 {
+  margin: 0 0 7px;
+  font-size: 22px;
+}
+
+.training-details-title span:not(.training-status) {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.training-details-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  padding: 24px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.training-detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.training-detail-item span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.training-detail-item strong {
+  color: #1e293b;
+  font-size: 15px;
+}
+
+.training-description {
+  padding: 22px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.training-description h3,
+.training-participants h3 {
+  margin: 0 0 14px;
+  font-size: 17px;
+}
+
+.training-description p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.training-participants {
+  padding-top: 22px;
+}
+
+.participants-table-container {
+  overflow-x: auto;
+}
+
+.participants-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.participants-table th,
+.participants-table td {
+  padding: 13px 15px;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 14px;
+}
+
+.participants-table th {
+  background: #f8fafc;
+  color: #475569;
+  font-weight: 600;
+}
+
+.participants-table td {
+  color: #334155;
+}
+
+.no-participants {
+  color: #64748b;
+  font-size: 14px;
+}
+
+@media (max-width: 768px) {
+  .training-details-page {
+    padding: 16px;
+  }
+
+  .training-details-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .training-details-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .training-details-card {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .training-details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .training-details-title {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

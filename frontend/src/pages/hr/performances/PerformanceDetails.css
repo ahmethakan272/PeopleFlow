@@ -1,0 +1,154 @@
+.performance-details-page {
+  width: 100%;
+}
+
+.performance-details-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.performance-details-header h1 {
+  margin: 0;
+  color: #1e293b;
+  font-size: 26px;
+}
+
+.performance-details-header p {
+  margin: 7px 0 0;
+  color: #64748b;
+}
+
+.performance-details-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.performance-details-actions button,
+.performance-details-page > button {
+  padding: 10px 17px;
+  border: none;
+  border-radius: 7px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.performance-back-btn {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.performance-edit-btn {
+  background: #4f46e5;
+  color: white;
+}
+
+.performance-details-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.performance-details-summary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 20px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.performance-details-summary span,
+.performance-details-grid span,
+.performance-feedback-item span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.performance-details-summary strong {
+  color: #1e293b;
+  font-size: 18px;
+}
+
+.performance-details-card {
+  margin-bottom: 20px;
+  padding: 24px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.performance-details-card h2 {
+  margin: 0 0 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #334155;
+  font-size: 18px;
+}
+
+.performance-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.performance-details-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.performance-details-grid strong {
+  color: #1e293b;
+  font-size: 14px;
+}
+
+.performance-feedback-item {
+  margin-bottom: 20px;
+}
+
+.performance-feedback-item:last-child {
+  margin-bottom: 0;
+}
+
+.performance-feedback-item p {
+  margin: 8px 0 0;
+  color: #334155;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 800px) {
+  .performance-details-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .performance-details-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .performance-details-actions {
+    width: 100%;
+  }
+
+  .performance-details-actions button {
+    flex: 1;
+  }
+
+  .performance-details-grid,
+  .performance-details-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .performance-details-card {
+    padding: 18px;
+  }
+}

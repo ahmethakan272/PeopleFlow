@@ -1,0 +1,193 @@
+
+.hr-department-details {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.hr-department-details-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.hr-department-details-back,
+.hr-department-details-edit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 15px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.hr-department-details-back {
+  border: 1px solid #e2e8f0;
+  background: white;
+  color: #475569;
+}
+
+.hr-department-details-edit {
+  border: 1px solid #2563eb;
+  background: #2563eb;
+  color: white;
+}
+
+.hr-department-profile {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 28px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.hr-department-profile-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 72px;
+  height: 72px;
+  border-radius: 12px;
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+.hr-department-profile h1 {
+  margin: 0 0 8px;
+  color: #1e293b;
+  font-size: 24px;
+}
+
+.hr-department-profile p {
+  margin: 0 0 12px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.hr-department-details-status {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.hr-department-details-status.active {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.hr-department-details-status.inactive {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.hr-department-details-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+.hr-department-details-stat {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 20px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  color: #2563eb;
+}
+
+.hr-department-details-stat div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hr-department-details-stat span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.hr-department-details-stat strong {
+  color: #1e293b;
+  font-size: 19px;
+}
+
+.hr-department-information {
+  padding: 25px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.hr-department-information h3 {
+  margin: 0 0 22px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #1e293b;
+  font-size: 17px;
+}
+
+.hr-department-information-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 25px;
+}
+
+.hr-department-information-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  color: #64748b;
+}
+
+.hr-department-information-item div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hr-department-information-item span {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.hr-department-information-item strong {
+  color: #334155;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.hr-department-not-found {
+  padding: 40px;
+  text-align: center;
+  background: white;
+  border-radius: 12px;
+}
+
+.hr-department-not-found button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+}
+
+@media (max-width: 650px) {
+  .hr-department-details-stats,
+  .hr-department-information-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hr-department-profile {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

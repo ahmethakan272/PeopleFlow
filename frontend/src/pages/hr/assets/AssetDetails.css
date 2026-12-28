@@ -1,0 +1,145 @@
+.hr-asset-details-page {
+  width: 100%;
+}
+
+.hr-asset-details-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.hr-asset-details-header h1 {
+  margin: 0;
+  color: #1e293b;
+  font-size: 26px;
+}
+
+.hr-asset-details-header p {
+  margin: 7px 0 0;
+  color: #64748b;
+}
+
+.hr-asset-details-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.hr-asset-details-actions button,
+.hr-asset-details-page > button {
+  padding: 10px 17px;
+  border: none;
+  border-radius: 7px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hr-asset-details-back {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.hr-asset-details-edit {
+  background: #4f46e5;
+  color: white;
+}
+
+.hr-asset-details-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.hr-asset-details-summary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 20px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.hr-asset-details-summary span,
+.hr-asset-details-grid span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.hr-asset-details-summary strong {
+  color: #1e293b;
+  font-size: 17px;
+}
+
+.hr-asset-details-card {
+  margin-bottom: 20px;
+  padding: 24px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.hr-asset-details-card h2 {
+  margin: 0 0 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #334155;
+  font-size: 18px;
+}
+
+.hr-asset-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.hr-asset-details-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.hr-asset-details-grid strong {
+  color: #1e293b;
+  font-size: 14px;
+}
+
+.hr-asset-details-notes {
+  margin: 0;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 800px) {
+  .hr-asset-details-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .hr-asset-details-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .hr-asset-details-actions {
+    width: 100%;
+  }
+
+  .hr-asset-details-actions button {
+    flex: 1;
+  }
+
+  .hr-asset-details-summary,
+  .hr-asset-details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hr-asset-details-card {
+    padding: 18px;
+  }
+}

@@ -1,0 +1,273 @@
+
+.manager-member-details-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px;
+  color: #1e293b;
+}
+
+.manager-member-details-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.manager-member-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.manager-member-back-btn:hover {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #2563eb;
+}
+
+.manager-member-page-label {
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.manager-member-profile-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 28px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.manager-member-profile-main {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.manager-member-large-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 76px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.manager-member-profile-info h1 {
+  margin: 0 0 6px;
+  color: #0f172a;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.manager-member-profile-info p {
+  margin: 0 0 12px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.manager-member-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.manager-member-status.active {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.manager-member-status.on-leave {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.manager-member-status.inactive {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.manager-member-number {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-left: 24px;
+  border-left: 1px solid #e2e8f0;
+}
+
+.manager-member-number span {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.manager-member-number strong {
+  color: #0f172a;
+  font-size: 15px;
+}
+
+.manager-member-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.manager-member-info-card {
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.manager-member-info-card h2 {
+  margin: 0 0 22px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #f1f5f9;
+  color: #0f172a;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.manager-member-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.manager-member-info-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+}
+
+.manager-member-info-item > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #64748b;
+}
+
+.manager-member-info-item div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.manager-member-info-item span {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.manager-member-info-item strong {
+  overflow-wrap: anywhere;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.manager-member-not-found {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 350px;
+  padding: 24px;
+  text-align: center;
+}
+
+.manager-member-not-found h2 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 22px;
+}
+
+.manager-member-not-found p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.manager-member-not-found button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.manager-member-not-found button:hover {
+  background: #1d4ed8;
+}
+
+@media (max-width: 768px) {
+  .manager-member-details-page {
+    padding: 16px;
+  }
+
+  .manager-member-profile-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .manager-member-number {
+    width: 100%;
+    padding: 16px 0 0;
+    border-top: 1px solid #e2e8f0;
+    border-left: none;
+  }
+
+  .manager-member-details-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .manager-member-details-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .manager-member-profile-main {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .manager-member-profile-info h1 {
+    font-size: 20px;
+  }
+
+  .manager-member-info-card {
+    padding: 18px;
+  }
+}

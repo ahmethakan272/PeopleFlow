@@ -1,0 +1,143 @@
+.hr-asset-form-page {
+  width: 100%;
+}
+
+.hr-asset-form-header {
+  margin-bottom: 24px;
+}
+
+.hr-asset-form-header h1 {
+  margin: 0;
+  color: #1e293b;
+  font-size: 26px;
+}
+
+.hr-asset-form-header p {
+  margin-top: 7px;
+  color: #64748b;
+}
+
+.hr-asset-form {
+  padding: 28px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.hr-asset-form-section {
+  margin-bottom: 28px;
+}
+
+.hr-asset-form-section h3 {
+  margin: 0 0 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #334155;
+  font-size: 17px;
+}
+
+.hr-asset-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.hr-asset-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.hr-asset-form-group.full {
+  grid-column: 1 / -1;
+}
+
+.hr-asset-form-group label {
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.hr-asset-form-group input,
+.hr-asset-form-group select,
+.hr-asset-form-group textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  outline: none;
+  color: #1e293b;
+  background: white;
+  font-size: 14px;
+}
+
+.hr-asset-form-group input:focus,
+.hr-asset-form-group select:focus,
+.hr-asset-form-group textarea:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+.hr-asset-form-group textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.hr-asset-form-error {
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  border-radius: 7px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 14px;
+}
+
+.hr-asset-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.hr-asset-form-actions button {
+  padding: 11px 20px;
+  border: none;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hr-asset-cancel-btn {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.hr-asset-submit-btn {
+  background: #4f46e5;
+  color: white;
+}
+
+.hr-asset-submit-btn:hover {
+  background: #4338ca;
+}
+
+@media (max-width: 700px) {
+  .hr-asset-form {
+    padding: 18px;
+  }
+
+  .hr-asset-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hr-asset-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .hr-asset-form-actions button {
+    width: 100%;
+  }
+}

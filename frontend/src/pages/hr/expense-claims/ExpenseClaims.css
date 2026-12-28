@@ -1,0 +1,272 @@
+
+.hr-expenses-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.hr-expenses-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.hr-expenses-header h1 {
+  margin: 0 0 6px;
+  color: #1e293b;
+  font-size: 26px;
+}
+
+.hr-expenses-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.hr-expenses-add-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.hr-expenses-add-btn:hover {
+  background: #1d4ed8;
+}
+
+.hr-expenses-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.hr-expenses-stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.hr-expenses-stat-card span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.hr-expenses-stat-card strong {
+  color: #1e293b;
+  font-size: 22px;
+}
+
+.hr-expenses-content {
+  padding: 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.hr-expenses-toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.hr-expenses-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 360px;
+  max-width: 100%;
+  padding: 0 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  color: #94a3b8;
+}
+
+.hr-expenses-search input {
+  width: 100%;
+  padding: 11px 0;
+  border: none;
+  outline: none;
+  color: #334155;
+  background: transparent;
+}
+
+.hr-expenses-toolbar select {
+  min-width: 160px;
+  padding: 10px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  color: #334155;
+  background: #fff;
+  outline: none;
+}
+
+.hr-expenses-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.hr-expenses-table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+}
+
+.hr-expenses-table th {
+  padding: 13px 14px;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.hr-expenses-table td {
+  padding: 15px 14px;
+  border-bottom: 1px solid #f1f5f9;
+  color: #475569;
+  font-size: 13px;
+}
+
+.hr-expenses-table tbody tr:hover {
+  background: #fafcff;
+}
+
+.hr-expense-employee {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hr-expense-employee strong {
+  color: #1e293b;
+  font-size: 13px;
+}
+
+.hr-expense-employee small {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.hr-expense-description {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hr-expense-status {
+  display: inline-flex;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.hr-expense-status.pending {
+  color: #b45309;
+  background: #fef3c7;
+}
+
+.hr-expense-status.approved {
+  color: #1d4ed8;
+  background: #dbeafe;
+}
+
+.hr-expense-status.rejected {
+  color: #b91c1c;
+  background: #fee2e2;
+}
+
+.hr-expense-status.reimbursed {
+  color: #047857;
+  background: #d1fae5;
+}
+
+.hr-expenses-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hr-expenses-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  color: #64748b;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.hr-expenses-actions button:hover {
+  color: #2563eb;
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+.hr-expenses-actions button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.hr-expenses-empty {
+  height: 140px;
+  text-align: center !important;
+  color: #94a3b8 !important;
+}
+
+.hr-expenses-empty svg {
+  display: block;
+  margin: 0 auto 8px;
+}
+
+@media (max-width: 1000px) {
+  .hr-expenses-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .hr-expenses-header,
+  .hr-expenses-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .hr-expenses-add-btn {
+    justify-content: center;
+  }
+
+  .hr-expenses-search {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .hr-expenses-toolbar select {
+    width: 100%;
+  }
+
+  .hr-expenses-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .hr-expenses-content {
+    padding: 12px;
+  }
+}

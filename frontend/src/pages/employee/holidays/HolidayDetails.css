@@ -1,0 +1,151 @@
+.employee-holiday-details-page {
+  padding: 24px;
+  color: #1e293b;
+}
+
+.employee-holiday-details-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.employee-holiday-back-button {
+  padding: 8px 0;
+  border: none;
+  background: transparent;
+  color: #2563eb;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.employee-holiday-details-header h1 {
+  margin: 16px 0 8px;
+  font-size: 28px;
+}
+
+.employee-holiday-details-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.employee-holiday-detail-status {
+  display: inline-block;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.employee-holiday-detail-status.upcoming {
+  color: #15803d;
+  background: #dcfce7;
+}
+
+.employee-holiday-detail-status.past {
+  color: #64748b;
+  background: #e2e8f0;
+}
+
+.employee-holiday-detail-card {
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+.employee-holiday-calendar-icon {
+  margin-bottom: 14px;
+  font-size: 30px;
+}
+
+.employee-holiday-detail-label {
+  display: block;
+  margin-bottom: 10px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.employee-holiday-detail-card h2 {
+  margin: 0 0 8px;
+  font-size: 24px;
+}
+
+.employee-holiday-detail-card h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.employee-holiday-detail-card p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.employee-holiday-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin: 24px 0;
+}
+
+.employee-holiday-description h2 {
+  margin-bottom: 12px;
+  font-size: 19px;
+}
+
+.employee-holiday-not-found {
+  padding: 40px 24px;
+  text-align: center;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.employee-holiday-not-found h2 {
+  margin-top: 0;
+}
+
+.employee-holiday-not-found p {
+  color: #64748b;
+}
+
+.employee-holiday-not-found button {
+  margin-top: 12px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #fff;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .employee-holiday-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .employee-holiday-details-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 480px) {
+  .employee-holiday-details-page {
+    padding: 16px;
+  }
+
+  .employee-holiday-detail-card {
+    padding: 18px;
+  }
+
+  .employee-holiday-details-header h1 {
+    font-size: 23px;
+  }
+}

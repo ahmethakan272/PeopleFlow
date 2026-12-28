@@ -1,0 +1,163 @@
+.expense-details-page {
+  width: 100%;
+  padding: 28px;
+}
+
+.expense-details-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.expense-details-header h1 {
+  margin: 0 0 6px;
+  color: #172033;
+  font-size: 26px;
+}
+
+.expense-details-header p {
+  margin: 0;
+  color: #7b8495;
+  font-size: 14px;
+}
+
+.expense-details-header-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.expense-details-header-actions button,
+.expense-details-page > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.expense-details-back {
+  background: #f0f2f5;
+  color: #4b5563;
+}
+
+.expense-details-edit {
+  background: #2869d8;
+  color: #fff;
+}
+
+.expense-details-card {
+  width: 100%;
+  padding: 28px;
+  border: 1px solid #e8ebf0;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.expense-details-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 22px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.expense-details-title h2 {
+  margin: 0 0 6px;
+  color: #202a3b;
+  font-size: 21px;
+}
+
+.expense-details-title p {
+  margin: 0;
+  color: #7b8495;
+  font-size: 14px;
+}
+
+.expense-details-status {
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.expense-details-status.pending {
+  background: #fff3dc;
+  color: #b7791f;
+}
+
+.expense-details-status.approved {
+  background: #e3f8ec;
+  color: #21834c;
+}
+
+.expense-details-status.rejected {
+  background: #fde8e8;
+  color: #c53030;
+}
+
+.expense-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.expense-details-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.expense-details-grid span {
+  color: #8490a2;
+  font-size: 12px;
+}
+
+.expense-details-grid strong {
+  color: #263246;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.expense-details-grid .expense-details-description {
+  grid-column: 1 / -1;
+  padding-top: 18px;
+  border-top: 1px solid #edf0f4;
+}
+
+@media (max-width: 650px) {
+  .expense-details-page {
+    padding: 18px;
+  }
+
+  .expense-details-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .expense-details-header-actions {
+    width: 100%;
+  }
+
+  .expense-details-card {
+    padding: 18px;
+  }
+
+  .expense-details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .expense-details-grid .expense-details-description {
+    grid-column: auto;
+  }
+}

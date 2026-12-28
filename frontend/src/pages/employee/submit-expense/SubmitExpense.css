@@ -1,0 +1,133 @@
+.submit-expense-page {
+  padding: 28px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.submit-expense-header {
+  margin-bottom: 28px;
+}
+
+.submit-expense-header h1 {
+  margin: 0 0 8px;
+  color: #1e293b;
+  font-size: 28px;
+}
+
+.submit-expense-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.submit-expense-form {
+  background: #ffffff;
+  padding: 28px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+.expense-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.expense-form-group label {
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.expense-form-group input,
+.expense-form-group select,
+.expense-form-group textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.expense-form-group input:focus,
+.expense-form-group select:focus,
+.expense-form-group textarea:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.expense-form-group textarea {
+  resize: vertical;
+  min-height: 110px;
+}
+
+.expense-error {
+  padding: 12px 14px;
+  margin-bottom: 20px;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  font-size: 14px;
+}
+
+.expense-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.expense-form-actions button {
+  padding: 11px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.expense-cancel-btn {
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.expense-cancel-btn:hover {
+  background: #e2e8f0;
+}
+
+.expense-submit-btn {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.expense-submit-btn:hover {
+  background: #1d4ed8;
+}
+
+@media (max-width: 600px) {
+  .submit-expense-page {
+    padding: 16px;
+  }
+
+  .submit-expense-form {
+    padding: 18px;
+  }
+
+  .expense-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .expense-form-actions button {
+    width: 100%;
+  }
+}

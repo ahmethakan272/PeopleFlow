@@ -1,0 +1,195 @@
+
+.hr-recruitment-details-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.hr-recruitment-details-back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: white;
+  color: #475569;
+  cursor: pointer;
+}
+
+.hr-recruitment-details-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-top: 22px;
+}
+
+.hr-recruitment-details-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.hr-recruitment-details-title-row h1 {
+  margin: 0;
+  color: #1e293b;
+  font-size: 25px;
+}
+
+.hr-recruitment-details-heading p {
+  margin: 8px 0 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.hr-recruitment-details-status {
+  padding: 5px 11px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.hr-recruitment-details-status.open {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.hr-recruitment-details-status.closed {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.hr-recruitment-details-status.on-hold {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.hr-recruitment-details-edit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hr-recruitment-details-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.hr-recruitment-details-stat {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: white;
+  color: #2563eb;
+}
+
+.hr-recruitment-details-stat div,
+.hr-recruitment-details-info div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hr-recruitment-details-stat span,
+.hr-recruitment-details-info span {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.hr-recruitment-details-stat strong {
+  color: #1e293b;
+  font-size: 20px;
+}
+
+.hr-recruitment-details-content {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.hr-recruitment-details-card {
+  padding: 24px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: white;
+}
+
+.hr-recruitment-details-card h3 {
+  margin: 0 0 22px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #1e293b;
+  font-size: 17px;
+}
+
+.hr-recruitment-details-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.hr-recruitment-details-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #64748b;
+}
+
+.hr-recruitment-details-info strong {
+  color: #334155;
+  font-size: 14px;
+}
+
+.hr-recruitment-details-description {
+  margin: 0;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+}
+
+.hr-recruitment-details-not-found {
+  padding: 30px;
+  text-align: center;
+  border-radius: 12px;
+  background: white;
+}
+
+.hr-recruitment-details-not-found button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+}
+
+@media (max-width: 750px) {
+  .hr-recruitment-details-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .hr-recruitment-details-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 550px) {
+  .hr-recruitment-details-info-grid {
+    grid-template-columns: 1fr;
+  }
+}
