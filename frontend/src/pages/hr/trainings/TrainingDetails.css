@@ -1,249 +1,179 @@
-
-.hr-training-details-page {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
+.training-details-page {
+  width: 100%;
+  padding: 28px;
 }
 
-.hr-training-details-header {
+.training-details-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  gap: 12px;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 24px;
 }
 
-.hr-training-details-back,
-.hr-training-details-edit {
-  display: flex;
+.training-details-back {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
   gap: 8px;
-  padding: 10px 14px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 600;
+  padding: 8px 0;
+  border: none;
+  background: transparent;
+  color: #64748b;
   cursor: pointer;
-  transition: all 0.2s ease;
+  font-size: 14px;
 }
 
-.hr-training-details-back {
-  border: 1px solid #e2e8f0;
-  background: white;
-  color: #475569;
-}
-
-.hr-training-details-back:hover {
-  background: #f8fafc;
+.training-details-back:hover {
   color: #2563eb;
 }
 
-.hr-training-details-edit {
-  border: none;
-  background: #2563eb;
-  color: white;
+.training-details-header h1 {
+  margin: 12px 0 6px;
+  color: #172033;
+  font-size: 26px;
 }
 
-.hr-training-details-edit:hover {
+.training-details-header p {
+  margin: 0;
+  color: #7b8495;
+  font-size: 14px;
+}
+
+.training-details-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 7px;
+  background: #2563eb;
+  color: #fff;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.training-details-edit:hover {
   background: #1d4ed8;
 }
 
-.hr-training-details-title-card {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  padding: 24px;
-  background: white;
-  border: 1px solid #e2e8f0;
+.training-details-card {
+  width: 100%;
+  padding: 28px;
+  border: 1px solid #e8edf3;
   border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
 
-.hr-training-details-title-icon {
+.training-details-title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.training-details-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 58px;
-  height: 58px;
+  width: 54px;
+  height: 54px;
   flex-shrink: 0;
   border-radius: 12px;
   background: #eff6ff;
   color: #2563eb;
 }
 
-.hr-training-details-title-content {
-  flex: 1;
+.training-details-title h2 {
+  margin: 0 0 9px;
+  color: #172033;
+  font-size: 20px;
 }
 
-.hr-training-details-id {
-  color: #94a3b8;
-  font-size: 12px;
-}
-
-.hr-training-details-title-content h1 {
-  margin: 5px 0;
-  color: #1e293b;
-  font-size: 23px;
-}
-
-.hr-training-details-title-content p {
-  margin: 0;
-  color: #64748b;
-  font-size: 13px;
-}
-
-.hr-training-details-status {
-  display: inline-flex;
-  padding: 7px 12px;
+.training-details-status {
+  display: inline-block;
+  padding: 5px 10px;
   border-radius: 20px;
   font-size: 12px;
   font-weight: 600;
 }
 
-.hr-training-details-status.open {
+.training-details-status.upcoming {
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+.training-details-status.in_progress {
   background: #eff6ff;
   color: #2563eb;
 }
 
-.hr-training-details-status.scheduled {
-  background: #fefce8;
-  color: #a16207;
+.training-details-status.completed {
+  background: #ecfdf5;
+  color: #059669;
 }
 
-.hr-training-details-status.completed {
-  background: #f0fdf4;
-  color: #15803d;
-}
-
-.hr-training-details-status.cancelled {
-  background: #fef2f2;
-  color: #dc2626;
-}
-
-.hr-training-details-stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-}
-
-.hr-training-details-stat {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 20px;
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  color: #2563eb;
-}
-
-.hr-training-details-stat div {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.hr-training-details-stat span {
-  color: #64748b;
-  font-size: 12px;
-}
-
-.hr-training-details-stat strong {
-  color: #1e293b;
-  font-size: 15px;
-}
-
-.hr-training-details-grid {
+.training-details-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  gap: 24px;
+  padding-top: 26px;
 }
 
-.hr-training-details-card {
-  padding: 22px;
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-}
-
-.hr-training-details-card h2 {
-  margin: 0 0 20px;
-  padding-bottom: 13px;
-  border-bottom: 1px solid #e2e8f0;
-  color: #1e293b;
-  font-size: 17px;
-}
-
-.hr-training-details-list {
+.training-details-grid > div {
   display: flex;
   flex-direction: column;
-  gap: 17px;
+  gap: 9px;
 }
 
-.hr-training-details-list > div {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-
-.hr-training-details-list span {
-  color: #64748b;
+.training-details-grid span {
+  color: #8791a2;
   font-size: 13px;
 }
 
-.hr-training-details-list strong {
+.training-details-grid strong {
   display: flex;
   align-items: center;
-  gap: 5px;
-  color: #1e293b;
-  font-size: 13px;
-  text-align: right;
+  gap: 7px;
+  color: #263244;
+  font-size: 14px;
+  font-weight: 600;
 }
 
-.hr-training-details-description p {
+.training-details-description {
+  grid-column: 1 / -1;
+  padding-top: 18px;
+  border-top: 1px solid #edf0f4;
+}
+
+.training-details-description p {
   margin: 0;
   color: #475569;
   font-size: 14px;
   line-height: 1.7;
-  white-space: pre-wrap;
 }
 
-@media (max-width: 800px) {
-  .hr-training-details-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .hr-training-details-stats {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 600px) {
-  .hr-training-details-header {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .hr-training-details-title-card {
-    align-items: flex-start;
-    flex-wrap: wrap;
+@media (max-width: 700px) {
+  .training-details-page {
     padding: 18px;
   }
 
-  .hr-training-details-title-content {
-    min-width: 0;
-  }
-
-  .hr-training-details-title-content h1 {
-    font-size: 19px;
-  }
-
-  .hr-training-details-list > div {
+  .training-details-header {
     align-items: flex-start;
     flex-direction: column;
-    gap: 6px;
   }
 
-  .hr-training-details-list strong {
-    text-align: left;
+  .training-details-card {
+    padding: 20px;
+  }
+
+  .training-details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .training-details-description {
+    grid-column: auto;
   }
 }

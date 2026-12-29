@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -9,9 +10,7 @@ import {
   XCircle,
   Eye,
   Pencil,
-  Trash2,
 } from "lucide-react";
-import { useAuth } from "../../../context/AuthContext";
 import api from "../../../api/axios";
 import "./ExpenseClaims.css";
 
@@ -48,10 +47,6 @@ const formatDate = (date) => {
 
 function ExpenseClaims() {
   const navigate = useNavigate();
-  const { roles } = useAuth();
-
-  const isAdmin = roles.includes("ADMIN");
-  const canManage = isAdmin || roles.includes("HR");
 
   const [claims, setClaims] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -67,7 +62,7 @@ function ExpenseClaims() {
         setError("");
 
         const response = await api.get("/expense-claims");
-        setClaims(response.data || []);
+        setClaims(Array.isArray(response.data) ? response.data : []);
       } catch (err) {
         setError(
           err.response?.data?.message ||
@@ -138,31 +133,6 @@ function ExpenseClaims() {
     },
   ];
 
-  const handleDelete = async (id) => {
-    if (
-      !window.confirm(
-        "Are you sure you want to delete this expense claim?"
-      )
-    ) {
-      return;
-    }
-
-    try {
-      setError("");
-
-      await api.delete(`/expense-claims/${id}`);
-
-      setClaims((prev) =>
-        prev.filter((claim) => String(claim.id) !== String(id))
-      );
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          "Expense claim could not be deleted."
-      );
-    }
-  };
-
   return (
     <div className="expense-page">
       <div className="expense-header">
@@ -171,16 +141,14 @@ function ExpenseClaims() {
           <p>View and manage employee expense claims.</p>
         </div>
 
-        {canManage && (
-          <button
-            type="button"
-            className="expense-primary-btn"
-            onClick={() => navigate("/admin/expense-claims/create")}
-          >
-            <Plus size={18} />
-            Add Expense
-          </button>
-        )}
+        <button
+          type="button"
+          className="expense-primary-btn"
+          onClick={() => navigate("/admin/expense-claims/create")}
+        >
+          <Plus size={18} />
+          Add Expense
+        </button>
       </div>
 
       {error && (
@@ -330,30 +298,17 @@ function ExpenseClaims() {
                           <Eye size={17} />
                         </button>
 
-                        {canManage && (
-                          <button
-                            type="button"
-                            title="Edit claim"
-                            onClick={() =>
-                              navigate(
-                                `/admin/expense-claims/${claim.id}/edit`
-                              )
-                            }
-                          >
-                            <Pencil size={17} />
-                          </button>
-                        )}
-
-                        {isAdmin && (
-                          <button
-                            type="button"
-                            className="delete"
-                            title="Delete claim"
-                            onClick={() => handleDelete(claim.id)}
-                          >
-                            <Trash2 size={17} />
-                          </button>
-                        )}
+                        <button
+                          type="button"
+                          title="Edit claim"
+                          onClick={() =>
+                            navigate(
+                              `/admin/expense-claims/${claim.id}/edit`
+                            )
+                          }
+                        >
+                          <Pencil size={17} />
+                        </button>
                       </div>
                     </td>
                   </tr>

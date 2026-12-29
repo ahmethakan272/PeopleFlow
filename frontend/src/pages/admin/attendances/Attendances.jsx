@@ -1,10 +1,10 @@
+
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Search,
   Plus,
   Pencil,
-  Trash2,
   Eye,
   Clock3,
   Users,
@@ -13,9 +13,9 @@ import {
   CalendarDays,
   X,
   ClipboardList,
+  Trash2,
 } from "lucide-react";
 
-import { useAuth } from "../../../context/AuthContext";
 import api from "../../../api/axios";
 import "./Attendances.css";
 
@@ -68,10 +68,6 @@ function formatMinutes(minutes) {
 
 function Attendances() {
   const navigate = useNavigate();
-  const { roles } = useAuth();
-
-  const isAdmin = roles.includes("ADMIN");
-  const canManage = isAdmin || roles.includes("HR");
 
   const [records, setRecords] = useState([]);
   const [search, setSearch] = useState("");
@@ -79,28 +75,45 @@ function Attendances() {
   const [dateFilter, setDateFilter] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [deletingId, setDeletingId] = useState(null);
+
+  const fetchAttendances = async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const response = await api.get("/attendances");
+      setRecords(Array.isArray(response.data) ? response.data : []);
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          "Attendance records could not be loaded."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const fetchAttendances = async () => {
-      try {
-        setLoading(true);
-        setError("");
-
-        const response = await api.get("/attendances");
-        setRecords(response.data);
-      } catch (err) {
-        setError(
-          err.response?.data?.message ||
-            "Attendance records could not be loaded."
-        );
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchAttendances();
   }, []);
+
+  const handleDelete = async (recordId) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this attendance record?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+      await api.delete(`/attendances/${recordId}`);
+      setRecords((prev) => prev.filter((record) => record.id !== recordId));
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          "Failed to delete attendance record."
+      );
+    }
+  };
 
   const filteredRecords = useMemo(() => {
     return records.filter((record) => {
@@ -108,10 +121,8 @@ function Attendances() {
       const employeeName = (record.employeeName || "").toLowerCase();
 
       const matchesSearch = employeeName.includes(searchText);
-
       const matchesStatus =
         statusFilter === "ALL" || record.status === statusFilter;
-
       const matchesDate =
         !dateFilter || record.workDate === dateFilter;
 
@@ -129,34 +140,6 @@ function Attendances() {
     [records]
   );
 
-  const handleDelete = async (id) => {
-    if (
-      !window.confirm(
-        "Are you sure you want to delete this attendance record?"
-      )
-    ) {
-      return;
-    }
-
-    try {
-      setDeletingId(id);
-      setError("");
-
-      await api.delete(`/attendances/${id}`);
-
-      setRecords((currentRecords) =>
-        currentRecords.filter((record) => record.id !== id)
-      );
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          "Attendance record could not be deleted."
-      );
-    } finally {
-      setDeletingId(null);
-    }
-  };
-
   return (
     <div className="attendance-page">
       <div className="attendance-header">
@@ -165,15 +148,13 @@ function Attendances() {
           <p>Monitor employee attendance and working hours.</p>
         </div>
 
-        {canManage && (
-          <button
-            className="attendance-primary-btn"
-            onClick={() => navigate("/admin/attendances/create")}
-          >
-            <Plus size={18} />
-            Add Record
-          </button>
-        )}
+        <button
+          className="attendance-primary-btn"
+          onClick={() => navigate("/admin/attendances/create")}
+        >
+          <Plus size={18} />
+          Add Record
+        </button>
       </div>
 
       <div className="attendance-stats">
@@ -353,28 +334,23 @@ function Attendances() {
                           <Eye size={16} />
                         </button>
 
-                        {canManage && (
-                          <button
-                            className="attendance-action-btn edit"
-                            title="Edit record"
-                            onClick={() =>
-                              navigate(`/admin/attendances/${record.id}/edit`)
-                            }
-                          >
-                            <Pencil size={16} />
-                          </button>
-                        )}
+                        <button
+                          className="attendance-action-btn edit"
+                          title="Edit record"
+                          onClick={() =>
+                            navigate(`/admin/attendances/${record.id}/edit`)
+                          }
+                        >
+                          <Pencil size={16} />
+                        </button>
 
-                        {isAdmin && (
-                          <button
-                            className="attendance-action-btn delete"
-                            title="Delete record"
-                            disabled={deletingId === record.id}
-                            onClick={() => handleDelete(record.id)}
-                          >
-                            <Trash2 size={16} />
-                          </button>
-                        )}
+                        <button
+                          className="attendance-action-btn delete"
+                          title="Delete record"
+                          onClick={() => handleDelete(record.id)}
+                        >
+                          <Trash2 size={16} />
+                        </button>
                       </div>
                     </td>
                   </tr>

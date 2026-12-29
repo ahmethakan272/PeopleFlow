@@ -1,19 +1,101 @@
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { getAttendanceById } from "./attendanceData";
+import api from "../../../api/axios";
 import "./AttendanceDetails.css";
 
 function AttendanceDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const attendance = getAttendanceById(id);
+  const [attendance, setAttendance] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  if (!attendance) {
+  useEffect(() => {
+    const fetchAttendance = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await api.get(`/attendances/${id}`);
+        setAttendance(response.data);
+      } catch (err) {
+        console.error("Attendance detail could not be loaded:", err);
+        setError("Attendance record could not be loaded.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchAttendance();
+  }, [id]);
+
+  const formatDate = (date) =>
+    date
+      ? new Date(`${date}T00:00:00`).toLocaleDateString("en-GB", {
+          weekday: "long",
+          day: "2-digit",
+          month: "long",
+          year: "numeric",
+        })
+      : "-";
+
+  const formatDateTime = (dateTime) =>
+    dateTime
+      ? new Date(dateTime).toLocaleString("en-GB", {
+          day: "2-digit",
+          month: "long",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        })
+      : "-";
+
+  const formatWorkingHours = (minutes) =>
+    minutes == null ? "-" : `${(minutes / 60).toFixed(2)} hours`;
+
+  const formatStatus = (status) => {
+    switch (status) {
+      case "PRESENT":
+        return "Present";
+      case "LATE":
+        return "Late";
+      case "ABSENT":
+        return "Absent";
+      default:
+        return status || "-";
+    }
+  };
+
+  const getStatusClass = (status) => {
+    switch (status) {
+      case "PRESENT":
+        return "attendance-detail-present";
+      case "LATE":
+        return "attendance-detail-late";
+      case "ABSENT":
+        return "attendance-detail-absent";
+      default:
+        return "";
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="employee-attendance-details-page">
+        <div className="employee-attendance-not-found">
+          <p>Loading attendance details...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !attendance) {
     return (
       <div className="employee-attendance-details-page">
         <div className="employee-attendance-not-found">
           <h2>Attendance Record Not Found</h2>
-          <p>The requested attendance record could not be found.</p>
+          <p>{error || "The requested attendance record could not be found."}</p>
           <button onClick={() => navigate("/employee/attendances")}>
             Back to Attendance
           </button>
@@ -21,28 +103,6 @@ function AttendanceDetails() {
       </div>
     );
   }
-
-  const formattedDate = new Date(
-    `${attendance.date}T00:00:00`
-  ).toLocaleDateString("en-GB", {
-    weekday: "long",
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-  });
-
-  const getStatusClass = (status) => {
-    switch (status) {
-      case "Present":
-        return "attendance-detail-present";
-      case "Late":
-        return "attendance-detail-late";
-      case "Absent":
-        return "attendance-detail-absent";
-      default:
-        return "";
-    }
-  };
 
   return (
     <div className="employee-attendance-details-page">
@@ -64,7 +124,7 @@ function AttendanceDetails() {
             attendance.status
           )}`}
         >
-          {attendance.status}
+          {formatStatus(attendance.status)}
         </span>
       </div>
 
@@ -76,38 +136,48 @@ function AttendanceDetails() {
 
         <div className="employee-attendance-detail-card">
           <span>Employee</span>
-          <h3>{attendance.employeeName}</h3>
+          <h3>{attendance.employeeName || "-"}</h3>
         </div>
 
         <div className="employee-attendance-detail-card">
           <span>Employee ID</span>
-          <h3>{attendance.employeeId}</h3>
+          <h3>{attendance.employeeId ?? "-"}</h3>
         </div>
 
         <div className="employee-attendance-detail-card">
           <span>Date</span>
-          <h3>{formattedDate}</h3>
+          <h3>{formatDate(attendance.workDate)}</h3>
         </div>
 
         <div className="employee-attendance-detail-card">
           <span>Check In</span>
-          <h3>{attendance.checkIn}</h3>
+          <h3>{formatDateTime(attendance.checkIn)}</h3>
         </div>
 
         <div className="employee-attendance-detail-card">
           <span>Check Out</span>
-          <h3>{attendance.checkOut}</h3>
+          <h3>{formatDateTime(attendance.checkOut)}</h3>
         </div>
 
         <div className="employee-attendance-detail-card">
           <span>Working Hours</span>
-          <h3>{attendance.workingHours} hours</h3>
+          <h3>{formatWorkingHours(attendance.totalWorkMinutes)}</h3>
+        </div>
+
+        <div className="employee-attendance-detail-card">
+          <span>Break Duration</span>
+          <h3>{attendance.breakDurationMinutes ?? 0} minutes</h3>
+        </div>
+
+        <div className="employee-attendance-detail-card">
+          <span>Overtime</span>
+          <h3>{attendance.overtimeMinutes ?? 0} minutes</h3>
         </div>
       </div>
 
       <div className="employee-attendance-detail-card employee-attendance-notes">
         <h2>Notes</h2>
-        <p>{attendance.notes || "No additional notes."}</p>
+        <p>{attendance.description || "No additional notes."}</p>
       </div>
     </div>
   );

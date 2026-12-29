@@ -3,211 +3,269 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
-  Edit,
+  Pencil,
   User,
-  Building2,
-  BriefcaseBusiness,
   CalendarDays,
+  DollarSign,
+  TrendingUp,
+  Clock,
   Wallet,
-  CreditCard,
-  CircleDollarSign,
   FileText,
 } from "lucide-react";
-import { getPayrollById, formatCurrency } from "./payrollData";
+import api from "../../../api/axios";
 import "./PayrollDetails.css";
+
+const monthNames = [
+  "January", "February", "March", "April",
+  "May", "June", "July", "August",
+  "September", "October", "November", "December",
+];
+
+function formatCurrency(value) {
+  return new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(Number(value) || 0);
+}
+
+function formatDate(value) {
+  if (!value) return "-";
+
+  return new Date(`${value}T00:00:00`).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+}
 
 function PayrollDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
+
   const [payroll, setPayroll] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    setPayroll(getPayrollById(id));
+    const fetchPayroll = async () => {
+      try {
+        const response = await api.get(`/payrolls/${id}`);
+        setPayroll(response.data);
+      } catch (err) {
+        setError(
+          err.response?.data?.message ||
+            "Payroll record could not be loaded."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchPayroll();
   }, [id]);
+
+  if (loading) {
+    return (
+      <div className="payroll-details-page">
+        <h2>Loading payroll details...</h2>
+      </div>
+    );
+  }
 
   if (!payroll) {
     return (
-      <div className="hr-payroll-details-not-found">
-        <h2>Payroll Record Not Found</h2>
-        <button onClick={() => navigate("/hr/payrolls")}>
+      <div className="payroll-details-page">
+        <h2>Payroll record not found.</h2>
+        {error && <p className="payroll-form-error">{error}</p>}
+
+        <button
+          type="button"
+          className="payroll-details-back-btn"
+          onClick={() => navigate("/hr/payrolls")}
+        >
+          <ArrowLeft size={17} />
           Back to Payrolls
         </button>
       </div>
     );
   }
 
-  return (
-    <div className="hr-payroll-details-page">
-      <div className="hr-payroll-details-header">
-        <button
-          className="hr-payroll-details-back"
-          onClick={() => navigate("/hr/payrolls")}
-        >
-          <ArrowLeft size={18} />
-          Back to Payrolls
-        </button>
+  const paymentStatus = payroll.status || "PENDING";
 
-        <div className="hr-payroll-details-heading">
-          <div>
-            <div className="hr-payroll-details-title-row">
-              <h1>Payroll Details</h1>
-              <span
-                className={`hr-payroll-details-status ${payroll.status.toLowerCase()}`}
-              >
-                {payroll.status}
-              </span>
-            </div>
-            <p>{payroll.id} · {payroll.payPeriod}</p>
-          </div>
+  const statusLabels = {
+    PENDING: "Pending",
+    PAID: "Paid",
+    CANCELLED: "Cancelled",
+  };
+
+  const statusClass = {
+    PENDING: "pending",
+    PAID: "paid",
+    CANCELLED: "cancelled",
+  };
+
+  const totalPayment =
+    Number(payroll.grossSalary || 0) +
+    Number(payroll.bonus || 0) +
+    Number(payroll.overtimePay || 0) +
+    Number(payroll.additionalPayment || 0);
+
+  return (
+    <div className="payroll-details-page">
+      <div className="payroll-details-header">
+        <div>
+          <h1>Payroll Details</h1>
+          <p>View complete employee payroll information.</p>
+        </div>
+
+        <div className="payroll-details-header-actions">
+          <button
+            type="button"
+            className="payroll-details-back-btn"
+            onClick={() => navigate("/hr/payrolls")}
+          >
+            <ArrowLeft size={17} />
+            Back
+          </button>
 
           <button
-            className="hr-payroll-details-edit"
-            onClick={() => navigate(`/hr/payrolls/${payroll.id}/edit`)}
+            type="button"
+            className="payroll-details-edit-btn"
+            onClick={() =>
+              navigate(`/hr/payrolls/${payroll.id}/edit`)
+            }
           >
-            <Edit size={17} />
+            <Pencil size={16} />
             Edit Payroll
           </button>
         </div>
       </div>
 
-      <div className="hr-payroll-details-summary">
-        <div className="hr-payroll-details-summary-card">
-          <span>Base Salary</span>
-          <strong>{formatCurrency(payroll.baseSalary)}</strong>
+      <div className="payroll-details-card">
+        <div className="payroll-details-profile">
+          <div className="payroll-details-avatar">
+            {payroll.employeeName?.charAt(0)?.toUpperCase() || "E"}
+          </div>
+
+          <div className="payroll-details-profile-info">
+            <h2>{payroll.employeeName || "Unknown Employee"}</h2>
+            <p>Employee No: {payroll.employeeNumber || "-"}</p>
+          </div>
+
+          <span
+            className={`payroll-details-status ${
+              statusClass[paymentStatus] || "pending"
+            }`}
+          >
+            {statusLabels[paymentStatus] || paymentStatus}
+          </span>
         </div>
 
-        <div className="hr-payroll-details-summary-card">
-          <span>Bonus</span>
-          <strong className="positive">
-            +{formatCurrency(payroll.bonus)}
-          </strong>
-        </div>
-
-        <div className="hr-payroll-details-summary-card">
-          <span>Deductions</span>
-          <strong className="negative">
-            -{formatCurrency(payroll.deductions)}
-          </strong>
-        </div>
-
-        <div className="hr-payroll-details-summary-card net">
-          <span>Net Salary</span>
-          <strong>{formatCurrency(payroll.netSalary)}</strong>
-        </div>
-      </div>
-
-      <div className="hr-payroll-details-content">
-        <section className="hr-payroll-details-card">
+        <div className="payroll-details-section">
           <h3>Employee Information</h3>
 
-          <div className="hr-payroll-details-info-grid">
-            <div className="hr-payroll-details-info">
-              <User size={19} />
+          <div className="payroll-details-grid">
+            <div className="payroll-detail-item">
+              <User size={18} />
               <div>
                 <span>Employee Name</span>
-                <strong>{payroll.employeeName}</strong>
+                <strong>{payroll.employeeName || "-"}</strong>
               </div>
             </div>
 
-            <div className="hr-payroll-details-info">
-              <FileText size={19} />
+            <div className="payroll-detail-item">
+              <User size={18} />
               <div>
-                <span>Employee ID</span>
-                <strong>{payroll.employeeId}</strong>
-              </div>
-            </div>
-
-            <div className="hr-payroll-details-info">
-              <Building2 size={19} />
-              <div>
-                <span>Department</span>
-                <strong>{payroll.department}</strong>
-              </div>
-            </div>
-
-            <div className="hr-payroll-details-info">
-              <BriefcaseBusiness size={19} />
-              <div>
-                <span>Position</span>
-                <strong>{payroll.position}</strong>
+                <span>Employee Number</span>
+                <strong>{payroll.employeeNumber || "-"}</strong>
               </div>
             </div>
           </div>
-        </section>
+        </div>
 
-        <section className="hr-payroll-details-card">
-          <h3>Payment Information</h3>
+        <div className="payroll-details-section">
+          <h3>Payment Period</h3>
 
-          <div className="hr-payroll-details-info-grid">
-            <div className="hr-payroll-details-info">
-              <CalendarDays size={19} />
+          <div className="payroll-details-grid">
+            <div className="payroll-detail-item">
+              <CalendarDays size={18} />
               <div>
-                <span>Pay Period</span>
-                <strong>{payroll.payPeriod}</strong>
+                <span>Payroll Period</span>
+                <strong>
+                  {monthNames[Number(payroll.payrollMonth) - 1] || "-"}{" "}
+                  {payroll.payrollYear}
+                </strong>
               </div>
             </div>
 
-            <div className="hr-payroll-details-info">
-              <CalendarDays size={19} />
+            <div className="payroll-detail-item">
+              <CalendarDays size={18} />
               <div>
                 <span>Payment Date</span>
-                <strong>{payroll.paymentDate}</strong>
-              </div>
-            </div>
-
-            <div className="hr-payroll-details-info">
-              <CreditCard size={19} />
-              <div>
-                <span>Payment Method</span>
-                <strong>{payroll.paymentMethod}</strong>
-              </div>
-            </div>
-
-            <div className="hr-payroll-details-info">
-              <Wallet size={19} />
-              <div>
-                <span>Payment Status</span>
-                <strong>{payroll.status}</strong>
+                <strong>{formatDate(payroll.paymentDate)}</strong>
               </div>
             </div>
           </div>
-        </section>
+        </div>
 
-        <section className="hr-payroll-details-card">
+        <div className="payroll-details-section">
           <h3>Salary Breakdown</h3>
 
-          <div className="hr-payroll-details-breakdown">
-            <div>
-              <span>Base Salary</span>
-              <strong>{formatCurrency(payroll.baseSalary)}</strong>
+          <div className="payroll-salary-breakdown">
+            <div className="payroll-salary-row">
+              <div>
+                <DollarSign size={18} />
+                <span>Gross Salary</span>
+              </div>
+              <strong>{formatCurrency(payroll.grossSalary)}</strong>
             </div>
 
-            <div>
-              <span>Bonus</span>
-              <strong className="positive">
-                +{formatCurrency(payroll.bonus)}
-              </strong>
+            <div className="payroll-salary-row bonus">
+              <div>
+                <TrendingUp size={18} />
+                <span>Bonus</span>
+              </div>
+              <strong>+ {formatCurrency(payroll.bonus)}</strong>
             </div>
 
-            <div>
-              <span>Deductions</span>
-              <strong className="negative">
-                -{formatCurrency(payroll.deductions)}
-              </strong>
+            <div className="payroll-salary-row">
+              <div>
+                <Clock size={18} />
+                <span>Overtime Pay</span>
+              </div>
+              <strong>+ {formatCurrency(payroll.overtimePay)}</strong>
             </div>
 
-            <div className="total">
-              <span>Net Salary</span>
-              <strong>{formatCurrency(payroll.netSalary)}</strong>
+            <div className="payroll-salary-row bonus">
+              <div>
+                <TrendingUp size={18} />
+                <span>Additional Payment</span>
+              </div>
+              <strong>+ {formatCurrency(payroll.additionalPayment)}</strong>
+            </div>
+
+            <div className="payroll-salary-total">
+              <div>
+                <Wallet size={19} />
+                <span>Total Payment</span>
+              </div>
+              <strong>{formatCurrency(totalPayment)}</strong>
             </div>
           </div>
-        </section>
+        </div>
 
-        {payroll.notes && (
-          <section className="hr-payroll-details-card">
-            <h3>Additional Notes</h3>
-            <p className="hr-payroll-details-notes">{payroll.notes}</p>
-          </section>
+        {payroll.description && (
+          <div className="payroll-details-section">
+            <h3>Description</h3>
+
+            <div className="payroll-detail-item">
+              <FileText size={18} />
+              <div>
+                <span>Additional Information</span>
+                <strong>{payroll.description}</strong>
+              </div>
+            </div>
+          </div>
         )}
       </div>
     </div>

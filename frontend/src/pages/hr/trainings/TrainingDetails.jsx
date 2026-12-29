@@ -3,200 +3,200 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
-  Edit,
-  GraduationCap,
+  Pencil,
   CalendarDays,
+  GraduationCap,
   Clock,
-  MapPin,
-  Users,
-  UserRound,
-  Building2,
+  Award,
 } from "lucide-react";
-import { getTrainingById } from "./trainingData";
+import { useAuth } from "../../../context/AuthContext";
+import api from "../../../api/axios";
 import "./TrainingDetails.css";
 
+const statusLabels = {
+  PLANNED: "Planned",
+  IN_PROGRESS: "In Progress",
+  COMPLETED: "Completed",
+  CANCELLED: "Cancelled",
+};
+
+const formatTrainingDate = (date) => {
+  if (!date) return "-";
+
+  return new Date(`${date}T00:00:00`).toLocaleDateString();
+};
+
 function TrainingDetails() {
-  const navigate = useNavigate();
   const { id } = useParams();
+  const navigate = useNavigate();
+  const { roles } = useAuth();
+
+  const canManage = roles.includes("ADMIN") || roles.includes("HR");
 
   const [training, setTraining] = useState(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    setTraining(getTrainingById(id));
+    const fetchTraining = async () => {
+      try {
+        const response = await api.get(`/trainings/${id}`);
+        setTraining(response.data);
+      } catch (err) {
+        console.error("Training details could not be loaded:", err);
+        setError(
+          err.response?.data?.message ||
+            "Training details could not be loaded."
+        );
+      }
+    };
+
+    fetchTraining();
   }, [id]);
 
-  const getStatusClass = (status) => {
-    return status.toLowerCase().replaceAll(" ", "-");
-  };
-
-  if (!training) {
+  if (error) {
     return (
-      <div className="hr-training-details-page">
+      <div className="training-details-page">
+        <p className="error-message">{error}</p>
         <button
-          className="hr-training-details-back"
+          className="training-details-back"
+          type="button"
           onClick={() => navigate("/hr/trainings")}
         >
-          <ArrowLeft size={18} />
-          Back to Trainings
+          <ArrowLeft size={17} /> Back to Trainings
         </button>
-        <h2>Training not found.</h2>
       </div>
     );
   }
 
+  if (!training) {
+    return (
+      <div className="training-details-page">
+        <p>Loading training details...</p>
+      </div>
+    );
+  }
+
+  const status = training.status || "PLANNED";
+
   return (
-    <div className="hr-training-details-page">
-      <div className="hr-training-details-header">
-        <button
-          className="hr-training-details-back"
-          onClick={() => navigate("/hr/trainings")}
-        >
-          <ArrowLeft size={18} />
-          Back to Trainings
-        </button>
+    <div className="training-details-page">
+      <div className="training-details-header">
+        <div>
+          <button
+            className="training-details-back"
+            type="button"
+            onClick={() => navigate("/hr/trainings")}
+          >
+            <ArrowLeft size={17} /> Back to Trainings
+          </button>
 
-        <button
-          className="hr-training-details-edit"
-          onClick={() => navigate(`/hr/trainings/${id}/edit`)}
-        >
-          <Edit size={17} />
-          Edit Training
-        </button>
-      </div>
-
-      <div className="hr-training-details-title-card">
-        <div className="hr-training-details-title-icon">
-          <GraduationCap size={28} />
+          <h1>Training Details</h1>
+          <p>View training program information.</p>
         </div>
 
-        <div className="hr-training-details-title-content">
-          <span className="hr-training-details-id">{training.id}</span>
-          <h1>{training.title}</h1>
-          <p>{training.category} · {training.trainingType}</p>
-        </div>
-
-        <span
-          className={`hr-training-details-status ${getStatusClass(training.status)}`}
-        >
-          {training.status}
-        </span>
+        {canManage && (
+          <button
+            className="training-details-edit"
+            type="button"
+            onClick={() => navigate(`/hr/trainings/${id}/edit`)}
+          >
+            <Pencil size={17} /> Edit Training
+          </button>
+        )}
       </div>
 
-      <div className="hr-training-details-stats">
-        <div className="hr-training-details-stat">
-          <Users size={21} />
+      <div className="training-details-card">
+        <div className="training-details-title">
+          <div className="training-details-icon">
+            <GraduationCap size={26} />
+          </div>
+
           <div>
-            <span>Participants</span>
-            <strong>
-              {training.enrolledCount} / {training.capacity}
-            </strong>
+            <h2>{training.title}</h2>
+            <span className={`training-details-status ${status.toLowerCase()}`}>
+              {statusLabels[status] || status}
+            </span>
           </div>
         </div>
 
-        <div className="hr-training-details-stat">
-          <CalendarDays size={21} />
+        <div className="training-details-grid">
+          <div>
+            <span>Employee</span>
+            <strong>
+              {training.employeeName ||
+                (training.employeeId
+                  ? `Employee ID: ${training.employeeId}`
+                  : "-")}
+            </strong>
+          </div>
+
+          <div>
+            <span>Provider</span>
+            <strong>{training.provider || "-"}</strong>
+          </div>
+
+          <div>
+            <span>Instructor</span>
+            <strong>{training.instructor || "-"}</strong>
+          </div>
+
           <div>
             <span>Start Date</span>
-            <strong>{training.startDate}</strong>
-          </div>
-        </div>
-
-        <div className="hr-training-details-stat">
-          <Clock size={21} />
-          <div>
-            <span>Schedule</span>
             <strong>
-              {training.startTime} - {training.endTime}
+              <CalendarDays size={15} />
+              {formatTrainingDate(training.startDate)}
+            </strong>
+          </div>
+
+          <div>
+            <span>End Date</span>
+            <strong>
+              <CalendarDays size={15} />
+              {formatTrainingDate(training.endDate)}
+            </strong>
+          </div>
+
+          <div>
+            <span>Duration</span>
+            <strong>
+              <Clock size={15} />
+              {training.durationHours != null
+                ? `${training.durationHours} hours`
+                : "-"}
+            </strong>
+          </div>
+
+          <div className="training-details-description">
+            <span>Description</span>
+            <p>{training.description || "No description provided."}</p>
+          </div>
+
+          <div className="training-details-description">
+            <span>Certificate</span>
+            <strong>
+              <Award size={15} />
+              {training.certificate || "No certificate information."}
+            </strong>
+          </div>
+
+          <div>
+            <span>Created At</span>
+            <strong>
+              {training.createdAt
+                ? new Date(training.createdAt).toLocaleString()
+                : "-"}
+            </strong>
+          </div>
+
+          <div>
+            <span>Last Updated</span>
+            <strong>
+              {training.updatedAt
+                ? new Date(training.updatedAt).toLocaleString()
+                : "-"}
             </strong>
           </div>
         </div>
-      </div>
-
-      <div className="hr-training-details-grid">
-        <div className="hr-training-details-card">
-          <h2>Training Information</h2>
-
-          <div className="hr-training-details-list">
-            <div>
-              <span>Training Title</span>
-              <strong>{training.title}</strong>
-            </div>
-
-            <div>
-              <span>Category</span>
-              <strong>{training.category}</strong>
-            </div>
-
-            <div>
-              <span>Training Type</span>
-              <strong>{training.trainingType}</strong>
-            </div>
-
-            <div>
-              <span>Trainer</span>
-              <strong>{training.trainer}</strong>
-            </div>
-
-            <div>
-              <span>Department</span>
-              <strong>{training.department}</strong>
-            </div>
-
-            <div>
-              <span>Location</span>
-              <strong>
-                <MapPin size={15} />
-                {training.location}
-              </strong>
-            </div>
-          </div>
-        </div>
-
-        <div className="hr-training-details-card">
-          <h2>Schedule Information</h2>
-
-          <div className="hr-training-details-list">
-            <div>
-              <span>Start Date</span>
-              <strong>{training.startDate}</strong>
-            </div>
-
-            <div>
-              <span>End Date</span>
-              <strong>{training.endDate}</strong>
-            </div>
-
-            <div>
-              <span>Start Time</span>
-              <strong>{training.startTime}</strong>
-            </div>
-
-            <div>
-              <span>End Time</span>
-              <strong>{training.endTime}</strong>
-            </div>
-
-            <div>
-              <span>Capacity</span>
-              <strong>{training.capacity} participants</strong>
-            </div>
-
-            <div>
-              <span>Enrolled</span>
-              <strong>{training.enrolledCount} participants</strong>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="hr-training-details-card hr-training-details-description">
-        <h2>Description</h2>
-        <p>{training.description || "No description provided."}</p>
-      </div>
-
-      <div className="hr-training-details-card hr-training-details-description">
-        <h2>Requirements</h2>
-        <p>{training.requirements || "No requirements specified."}</p>
       </div>
     </div>
   );

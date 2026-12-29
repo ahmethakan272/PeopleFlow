@@ -1,266 +1,350 @@
 
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Save } from "lucide-react";
-import {
-  getRecruitmentById,
-  getRecruitments,
-  updateRecruitment,
-} from "./recruitmentData";
-import "./EditRecruitment.css";
+import api from "../../../api/axios";
+import "./RecruitmentForm.css";
+
+const statusOptions = [
+  ["APPLIED", "Applied"],
+  ["UNDER_REVIEW", "Under Review"],
+  ["INTERVIEW_SCHEDULED", "Interview Scheduled"],
+  ["INTERVIEWED", "Interviewed"],
+  ["OFFER_SENT", "Offer Sent"],
+  ["HIRED", "Hired"],
+  ["REJECTED", "Rejected"],
+  ["WITHDRAWN", "Withdrawn"],
+];
 
 function EditRecruitment() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const [formData, setFormData] = useState(null);
+  const [form, setForm] = useState(null);
+  const [positions, setPositions] = useState([]);
+  const [employees, setEmployees] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [notFound, setNotFound] = useState(false);
+
+  const goBack = () => navigate("/hr/recruitments");
 
   useEffect(() => {
-    const recruitment = getRecruitmentById(id);
+    const fetchData = async () => {
+      setLoading(true);
+      setError("");
+      setNotFound(false);
 
-    if (recruitment) {
-      setFormData({ ...recruitment });
-    }
+      try {
+        const [candidateResponse, positionResponse, employeeResponse] =
+          await Promise.all([
+            api.get(`/recruitments/${id}`),
+            api.get("/positions/active"),
+            api.get("/employees"),
+          ]);
+
+        const candidate = candidateResponse.data;
+
+        setForm({
+          candidateFirstName: candidate.candidateFirstName || "",
+          candidateLastName: candidate.candidateLastName || "",
+          email: candidate.email || "",
+          phoneNumber: candidate.phoneNumber || "",
+          appliedPosition: candidate.appliedPosition || "",
+          applicationDate: candidate.applicationDate || "",
+          interviewDate: candidate.interviewDate || "",
+          status: candidate.status || "APPLIED",
+          notes: candidate.notes || "",
+          positionId: candidate.positionId
+            ? String(candidate.positionId)
+            : "",
+          reviewerId: candidate.reviewerId
+            ? String(candidate.reviewerId)
+            : "",
+        });
+
+        setPositions(positionResponse.data || []);
+        setEmployees(employeeResponse.data || []);
+      } catch (err) {
+        if (err.response?.status === 404) {
+          setNotFound(true);
+        } else {
+          setError(
+            err.response?.data?.message ||
+              "Candidate information could not be loaded."
+          );
+        }
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
   }, [id]);
 
-  if (!formData) {
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+
+    if (!form.candidateFirstName.trim() || !form.candidateLastName.trim()) {
+      setError("Candidate first and last names are required.");
+      return;
+    }
+
+    if (form.interviewDate && form.interviewDate < form.applicationDate) {
+      setError("Interview date cannot be before application date.");
+      return;
+    }
+
+    if (form.notes.length > 1000) {
+      setError("Notes can contain at most 1000 characters.");
+      return;
+    }
+
+    const requestData = {
+      candidateFirstName: form.candidateFirstName.trim(),
+      candidateLastName: form.candidateLastName.trim(),
+      email: form.email.trim(),
+      phoneNumber: form.phoneNumber.trim() || null,
+      appliedPosition: form.appliedPosition.trim() || null,
+      applicationDate: form.applicationDate,
+      interviewDate: form.interviewDate || null,
+      status: form.status,
+      notes: form.notes.trim() || null,
+      positionId: form.positionId ? Number(form.positionId) : null,
+      reviewerId: form.reviewerId ? Number(form.reviewerId) : null,
+    };
+
+    setSaving(true);
+
+    try {
+      await api.put(`/recruitments/${id}`, requestData);
+      goBack();
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          "Candidate could not be updated. Please check the information."
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading) {
     return (
-      <div className="hr-edit-recruitment-not-found">
-        <h2>Recruitment Not Found</h2>
-        <button onClick={() => navigate("/hr/recruitments")}>
-          Back to Recruitments
+      <div className="recruitment-form-page">
+        <button
+          type="button"
+          className="recruitment-form-back"
+          onClick={goBack}
+        >
+          ← Back to Recruitments
+        </button>
+
+        <p>Loading candidate information...</p>
+      </div>
+    );
+  }
+
+  if (notFound) {
+    return (
+      <div className="recruitment-not-found">
+        <h2>Candidate not found</h2>
+        <button
+          type="button"
+          className="recruitment-form-back"
+          onClick={goBack}
+        >
+          ← Back to Recruitments
         </button>
       </div>
     );
   }
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-
-    setFormData((prev) => ({
-      ...prev,
-      [name]: ["openings", "applicants"].includes(name)
-        ? Number(value)
-        : value,
-    }));
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-
-    if (formData.openings < 1 || formData.applicants < 0) {
-      setError("Openings must be at least 1 and applicants cannot be negative.");
-      return;
-    }
-
-    if (formData.deadline < formData.postedDate) {
-      setError("Deadline cannot be earlier than the posted date.");
-      return;
-    }
-
-    const duplicate = getRecruitments().some(
-      (item) =>
-        item.id !== id &&
-        item.jobTitle.trim().toLowerCase() ===
-          formData.jobTitle.trim().toLowerCase() &&
-        item.department.trim().toLowerCase() ===
-          formData.department.trim().toLowerCase() &&
-        item.status === "Open" &&
-        formData.status === "Open"
-    );
-
-    if (duplicate) {
-      setError("Another open recruitment for this job and department already exists.");
-      return;
-    }
-
-    updateRecruitment(id, {
-      ...formData,
-      jobTitle: formData.jobTitle.trim(),
-      department: formData.department.trim(),
-      location: formData.location.trim(),
-      hiringManager: formData.hiringManager.trim(),
-    });
-
-    navigate(`/hr/recruitments/${id}`);
-  };
+  if (!form) return null;
 
   return (
-    <div className="hr-edit-recruitment-page">
-      <div className="hr-edit-recruitment-header">
-        <button
-          type="button"
-          className="hr-edit-recruitment-back"
-          onClick={() => navigate(`/hr/recruitments/${id}`)}
-        >
-          <ArrowLeft size={18} />
-          Back to Details
-        </button>
+    <div className="recruitment-form-page">
+      <button
+        type="button"
+        className="recruitment-form-back"
+        onClick={goBack}
+      >
+        ← Back to Recruitments
+      </button>
 
-        <h1>Edit Recruitment</h1>
-        <p>Update the job opening information.</p>
+      <div className="recruitment-form-header">
+        <h1>Edit Candidate</h1>
+        <p>Update candidate application information.</p>
       </div>
 
-      <form className="hr-edit-recruitment-form" onSubmit={handleSubmit}>
-        <div className="hr-edit-recruitment-section">
-          <h3>Job Information</h3>
+      <div className="recruitment-form-card">
+        <h2>Candidate Information</h2>
 
-          <div className="hr-edit-recruitment-grid">
-            <div className="hr-edit-recruitment-field">
-              <label>Job Title *</label>
+        {error && <div className="recruitment-form-error">{error}</div>}
+
+        <form onSubmit={handleSubmit}>
+          <div className="recruitment-form-grid">
+            <label>
+              First Name
               <input
-                name="jobTitle"
-                value={formData.jobTitle}
+                name="candidateFirstName"
+                value={form.candidateFirstName}
                 onChange={handleChange}
+                maxLength={100}
                 required
               />
-            </div>
+            </label>
 
-            <div className="hr-edit-recruitment-field">
-              <label>Department *</label>
+            <label>
+              Last Name
               <input
-                name="department"
-                value={formData.department}
+                name="candidateLastName"
+                value={form.candidateLastName}
                 onChange={handleChange}
+                maxLength={100}
                 required
               />
-            </div>
+            </label>
 
-            <div className="hr-edit-recruitment-field">
-              <label>Employment Type *</label>
+            <label>
+              Email Address
+              <input
+                name="email"
+                type="email"
+                value={form.email}
+                onChange={handleChange}
+                maxLength={150}
+                required
+              />
+            </label>
+
+            <label>
+              Phone Number
+              <input
+                name="phoneNumber"
+                value={form.phoneNumber}
+                onChange={handleChange}
+                maxLength={20}
+              />
+            </label>
+
+            <label>
+              Applied Position
+              <input
+                name="appliedPosition"
+                value={form.appliedPosition}
+                onChange={handleChange}
+                maxLength={100}
+              />
+            </label>
+
+            <label>
+              Related Position
               <select
-                name="employmentType"
-                value={formData.employmentType}
+                name="positionId"
+                value={form.positionId}
                 onChange={handleChange}
               >
-                <option value="Full-time">Full-time</option>
-                <option value="Part-time">Part-time</option>
-                <option value="Contract">Contract</option>
-                <option value="Internship">Internship</option>
+                <option value="">No linked position</option>
+                {positions.map((position) => (
+                  <option key={position.id} value={position.id}>
+                    {position.title}
+                  </option>
+                ))}
               </select>
-            </div>
+            </label>
 
-            <div className="hr-edit-recruitment-field">
-              <label>Location *</label>
-              <input
-                name="location"
-                value={formData.location}
+            <label>
+              Reviewer
+              <select
+                name="reviewerId"
+                value={form.reviewerId}
                 onChange={handleChange}
-                required
-              />
-            </div>
+              >
+                <option value="">No reviewer assigned</option>
+                {employees.map((employee) => (
+                  <option key={employee.id} value={employee.id}>
+                    {employee.firstName} {employee.lastName}
+                  </option>
+                ))}
+              </select>
+            </label>
 
-            <div className="hr-edit-recruitment-field">
-              <label>Number of Openings *</label>
+            <label>
+              Application Date
               <input
-                type="number"
-                name="openings"
-                min="1"
-                value={formData.openings}
-                onChange={handleChange}
-                required
-              />
-            </div>
-
-            <div className="hr-edit-recruitment-field">
-              <label>Current Applicants</label>
-              <input
-                type="number"
-                name="applicants"
-                min="0"
-                value={formData.applicants}
-                onChange={handleChange}
-              />
-            </div>
-
-            <div className="hr-edit-recruitment-field">
-              <label>Posted Date *</label>
-              <input
+                name="applicationDate"
                 type="date"
-                name="postedDate"
-                value={formData.postedDate}
+                value={form.applicationDate}
                 onChange={handleChange}
                 required
               />
-            </div>
+            </label>
 
-            <div className="hr-edit-recruitment-field">
-              <label>Application Deadline *</label>
+            <label>
+              Interview Date
               <input
+                name="interviewDate"
                 type="date"
-                name="deadline"
-                value={formData.deadline}
-                min={formData.postedDate}
+                value={form.interviewDate}
                 onChange={handleChange}
-                required
               />
-            </div>
+            </label>
 
-            <div className="hr-edit-recruitment-field">
-              <label>Hiring Manager *</label>
-              <input
-                name="hiringManager"
-                value={formData.hiringManager}
-                onChange={handleChange}
-                required
-              />
-            </div>
-
-            <div className="hr-edit-recruitment-field">
-              <label>Status</label>
+            <label className="recruitment-full-field">
+              Application Status
               <select
                 name="status"
-                value={formData.status}
+                value={form.status}
                 onChange={handleChange}
+                required
               >
-                <option value="Open">Open</option>
-                <option value="Closed">Closed</option>
-                <option value="On Hold">On Hold</option>
+                {statusOptions.map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
               </select>
-            </div>
+            </label>
 
-            <div className="hr-edit-recruitment-field full-width">
-              <label>Job Description *</label>
+            <label className="recruitment-full-field">
+              Notes
               <textarea
-                name="description"
-                value={formData.description}
+                name="notes"
+                value={form.notes}
                 onChange={handleChange}
-                rows="4"
-                required
+                maxLength={1000}
+                rows={4}
               />
-            </div>
-
-            <div className="hr-edit-recruitment-field full-width">
-              <label>Requirements *</label>
-              <textarea
-                name="requirements"
-                value={formData.requirements}
-                onChange={handleChange}
-                rows="4"
-                required
-              />
-            </div>
+            </label>
           </div>
 
-          {error && <p className="hr-edit-recruitment-error">{error}</p>}
-        </div>
+          <div className="recruitment-form-actions">
+            <button
+              type="button"
+              className="recruitment-form-cancel"
+              onClick={goBack}
+              disabled={saving}
+            >
+              Cancel
+            </button>
 
-        <div className="hr-edit-recruitment-actions">
-          <button
-            type="button"
-            className="hr-edit-recruitment-cancel"
-            onClick={() => navigate(`/hr/recruitments/${id}`)}
-          >
-            Cancel
-          </button>
-
-          <button type="submit" className="hr-edit-recruitment-save">
-            <Save size={17} />
-            Save Changes
-          </button>
-        </div>
-      </form>
+            <button
+              type="submit"
+              className="recruitment-form-submit"
+              disabled={saving}
+            >
+              {saving ? "Saving..." : "Save Changes"}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }

@@ -57,7 +57,7 @@ public class ExpenseClaimController {
 
     // Get By Employee ID
     @GetMapping("/employee/{employeeId}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER', 'EMPLOYEE')")
     public ResponseEntity<List<ExpenseClaimResponseDto>> getExpenseClaimsByEmployeeId(
             @PathVariable Long employeeId) {
 

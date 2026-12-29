@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -5,36 +6,82 @@ import {
   Wallet,
   DollarSign,
   TrendingUp,
-  TrendingDown,
   CheckCircle,
 } from "lucide-react";
 
-import { getPayrollById } from "./payrollData";
+import api from "../../../api/axios";
 import "./PayrollDetails.css";
 
 function PayrollDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const payroll = getPayrollById(id);
+  const [payroll, setPayroll] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const fetchPayroll = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await api.get(`/payrolls/my/${id}`);
+        setPayroll(response.data);
+      } catch (err) {
+        console.error("Payroll details could not be loaded:", err);
+        setError("Payroll record could not be loaded.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchPayroll();
+  }, [id]);
 
   const formatCurrency = (amount) => {
     return new Intl.NumberFormat("en-US", {
       style: "currency",
       currency: "USD",
-    }).format(amount);
+    }).format(Number(amount || 0));
   };
 
-  if (!payroll) {
+  const formatDate = (date) => {
+    if (!date) return "-";
+    return new Date(`${date}T00:00:00`).toLocaleDateString("en-GB");
+  };
+
+  const getStatusLabel = (status) => {
+    switch (status) {
+      case "PAID":
+        return "Paid";
+      case "PENDING":
+        return "Pending";
+      case "CANCELLED":
+        return "Cancelled";
+      default:
+        return status || "-";
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="employee-payroll-details-page">
+        <div className="employee-payroll-not-found">
+          <p>Loading payroll details...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !payroll) {
     return (
       <div className="employee-payroll-details-page">
         <div className="employee-payroll-not-found">
           <h2>Payroll Not Found</h2>
-          <p>The payroll record you are looking for could not be found.</p>
+          <p>{error || "The payroll record could not be found."}</p>
 
-          <button
-            onClick={() => navigate("/employee/my-payrolls")}
-          >
+          <button onClick={() => navigate("/employee/my-payrolls")}>
             <ArrowLeft size={17} />
             Back to My Payroll
           </button>
@@ -42,6 +89,12 @@ function PayrollDetails() {
       </div>
     );
   }
+
+  const monthName = payroll.payrollMonth
+    ? new Date(2000, payroll.payrollMonth - 1).toLocaleString("en-US", {
+        month: "long",
+      })
+    : "-";
 
   return (
     <div className="employee-payroll-details-page">
@@ -67,14 +120,16 @@ function PayrollDetails() {
               {payroll.id}
             </span>
             <h2>
-              {payroll.month} {payroll.year} Payroll
+              {monthName} {payroll.payrollYear} Payroll
             </h2>
           </div>
 
           <span
-            className={`employee-payroll-details-status ${payroll.status.toLowerCase()}`}
+            className={`employee-payroll-details-status ${
+              payroll.status?.toLowerCase() || ""
+            }`}
           >
-            {payroll.status}
+            {getStatusLabel(payroll.status)}
           </span>
         </div>
 
@@ -84,8 +139,8 @@ function PayrollDetails() {
           </div>
 
           <div>
-            <span>Net Salary</span>
-            <h2>{formatCurrency(payroll.netSalary)}</h2>
+            <span>Gross Salary</span>
+            <h2>{formatCurrency(payroll.grossSalary)}</h2>
           </div>
         </div>
 
@@ -97,20 +152,20 @@ function PayrollDetails() {
               <CalendarDays size={19} />
               <span>Payroll Period</span>
               <strong>
-                {payroll.month} {payroll.year}
+                {monthName} {payroll.payrollYear}
               </strong>
             </div>
 
             <div>
               <CheckCircle size={19} />
               <span>Payment Date</span>
-              <strong>{payroll.paymentDate}</strong>
+              <strong>{formatDate(payroll.paymentDate)}</strong>
             </div>
 
             <div>
               <DollarSign size={19} />
               <span>Employee</span>
-              <strong>{payroll.employeeName}</strong>
+              <strong>{payroll.employeeName || "-"}</strong>
             </div>
           </div>
         </div>
@@ -121,32 +176,47 @@ function PayrollDetails() {
           <div className="employee-payroll-breakdown-row">
             <div>
               <Wallet size={18} />
-              <span>Basic Salary</span>
+              <span>Gross Salary</span>
             </div>
-            <strong>{formatCurrency(payroll.basicSalary)}</strong>
+            <strong>{formatCurrency(payroll.grossSalary)}</strong>
           </div>
 
           <div className="employee-payroll-breakdown-row positive">
             <div>
               <TrendingUp size={18} />
-              <span>Allowances</span>
+              <span>Bonus</span>
             </div>
-            <strong>+ {formatCurrency(payroll.allowances)}</strong>
+            <strong>+ {formatCurrency(payroll.bonus)}</strong>
           </div>
 
-          <div className="employee-payroll-breakdown-row negative">
+          <div className="employee-payroll-breakdown-row positive">
             <div>
-              <TrendingDown size={18} />
-              <span>Deductions</span>
+              <TrendingUp size={18} />
+              <span>Overtime Pay</span>
             </div>
-            <strong>- {formatCurrency(payroll.deductions)}</strong>
+            <strong>+ {formatCurrency(payroll.overtimePay)}</strong>
+          </div>
+
+          <div className="employee-payroll-breakdown-row positive">
+            <div>
+              <TrendingUp size={18} />
+              <span>Additional Payment</span>
+            </div>
+            <strong>+ {formatCurrency(payroll.additionalPayment)}</strong>
           </div>
 
           <div className="employee-payroll-breakdown-total">
-            <span>Net Salary</span>
-            <strong>{formatCurrency(payroll.netSalary)}</strong>
+            <span>Gross Salary</span>
+            <strong>{formatCurrency(payroll.grossSalary)}</strong>
           </div>
         </div>
+
+        {payroll.description && (
+          <div className="employee-payroll-information">
+            <h3>Description</h3>
+            <p>{payroll.description}</p>
+          </div>
+        )}
       </div>
     </div>
   );

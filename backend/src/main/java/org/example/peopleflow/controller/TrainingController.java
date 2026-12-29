@@ -67,8 +67,7 @@ public class TrainingController {
 
     // Get By Employee ID
     @GetMapping("/employee/{employeeId}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER') or " +
-            "(hasRole('EMPLOYEE') and @securityService.isCurrentEmployee(#employeeId))")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER', 'EMPLOYEE')")
     public ResponseEntity<List<TrainingResponseDto>> getTrainingsByEmployeeId(
             @PathVariable Long employeeId) {
 

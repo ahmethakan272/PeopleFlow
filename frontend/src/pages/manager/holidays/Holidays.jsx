@@ -1,37 +1,75 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { getHolidays, getHolidayStats } from "./holidayData";
+import api from "../../../api/axios";
 import "./Holidays.css";
 
 function Holidays() {
   const navigate = useNavigate();
 
-  const [holidays] = useState(() => getHolidays());
+  const [holidays, setHolidays] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
   const [searchTerm, setSearchTerm] = useState("");
   const [typeFilter, setTypeFilter] = useState("All");
   const [statusFilter, setStatusFilter] = useState("All");
 
-  const stats = useMemo(() => getHolidayStats(), []);
+  useEffect(() => {
+    const fetchHolidays = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await api.get("/holidays");
+        setHolidays(Array.isArray(response.data) ? response.data : []);
+      } catch (err) {
+        console.error("Holiday fetch error:", err);
+        setError("Holidays could not be loaded.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchHolidays();
+  }, []);
+
+  const stats = useMemo(() => ({
+    total: holidays.length,
+    official: holidays.filter((holiday) => holiday.officialHoliday).length,
+    unofficial: holidays.filter((holiday) => !holiday.officialHoliday).length,
+    active: holidays.filter((holiday) => holiday.active).length,
+    inactive: holidays.filter((holiday) => !holiday.active).length,
+  }), [holidays]);
+
+  const formatDate = (date) => {
+    if (!date) return "-";
+
+    return new Date(`${date}T00:00:00`).toLocaleDateString("en-GB");
+  };
 
   const filteredHolidays = holidays.filter((holiday) => {
     const search = searchTerm.toLowerCase();
 
     const matchesSearch =
-      holiday.id.toLowerCase().includes(search) ||
-      holiday.name.toLowerCase().includes(search) ||
-      holiday.description.toLowerCase().includes(search);
+      String(holiday.id).includes(search) ||
+      (holiday.name || "").toLowerCase().includes(search) ||
+      (holiday.description || "").toLowerCase().includes(search);
 
     const matchesType =
-      typeFilter === "All" || holiday.type === typeFilter;
+      typeFilter === "All" ||
+      (typeFilter === "Official" && holiday.officialHoliday) ||
+      (typeFilter === "Unofficial" && !holiday.officialHoliday);
 
     const matchesStatus =
-      statusFilter === "All" || holiday.status === statusFilter;
+      statusFilter === "All" ||
+      (statusFilter === "Active" && holiday.active) ||
+      (statusFilter === "Inactive" && !holiday.active);
 
     return matchesSearch && matchesType && matchesStatus;
   });
 
-  const getStatusClass = (status) => {
-    return status === "Active"
+  const getStatusClass = (active) => {
+    return active
       ? "holiday-status-active"
       : "holiday-status-inactive";
   };
@@ -52,23 +90,23 @@ function Holidays() {
         </div>
 
         <div className="holiday-stat-card">
-          <span>National Holidays</span>
-          <h2>{stats.national}</h2>
-        </div>
-
-        <div className="holiday-stat-card">
-          <span>Company Holidays</span>
-          <h2>{stats.company}</h2>
-        </div>
-
-        <div className="holiday-stat-card">
           <span>Official Holidays</span>
           <h2>{stats.official}</h2>
         </div>
 
         <div className="holiday-stat-card">
+          <span>Unofficial Holidays</span>
+          <h2>{stats.unofficial}</h2>
+        </div>
+
+        <div className="holiday-stat-card">
           <span>Active Holidays</span>
           <h2>{stats.active}</h2>
+        </div>
+
+        <div className="holiday-stat-card">
+          <span>Inactive Holidays</span>
+          <h2>{stats.inactive}</h2>
         </div>
       </div>
 
@@ -85,8 +123,8 @@ function Holidays() {
           onChange={(e) => setTypeFilter(e.target.value)}
         >
           <option value="All">All Types</option>
-          <option value="National">National</option>
-          <option value="Company">Company</option>
+          <option value="Official">Official</option>
+          <option value="Unofficial">Unofficial</option>
         </select>
 
         <select
@@ -106,7 +144,6 @@ function Holidays() {
               <th>Holiday</th>
               <th>Start Date</th>
               <th>End Date</th>
-              <th>Type</th>
               <th>Official</th>
               <th>Status</th>
               <th>Action</th>
@@ -114,32 +151,49 @@ function Holidays() {
           </thead>
 
           <tbody>
-            {filteredHolidays.length > 0 ? (
+            {loading ? (
+              <tr>
+                <td colSpan="6" className="holiday-empty">
+                  Loading holidays...
+                </td>
+              </tr>
+            ) : error ? (
+              <tr>
+                <td colSpan="6" className="holiday-empty">
+                  {error}
+                </td>
+              </tr>
+            ) : filteredHolidays.length > 0 ? (
               filteredHolidays.map((holiday) => (
                 <tr key={holiday.id}>
                   <td>
                     <strong>{holiday.name}</strong>
-                    <small>{holiday.id}</small>
+                    <small>#{holiday.id}</small>
                   </td>
-                  <td>{holiday.date}</td>
-                  <td>{holiday.endDate}</td>
-                  <td>{holiday.type}</td>
+
+                  <td>{formatDate(holiday.startDate)}</td>
+                  <td>{formatDate(holiday.endDate)}</td>
+
                   <td>
                     <span
                       className={
-                        holiday.isOfficial
+                        holiday.officialHoliday
                           ? "holiday-official"
                           : "holiday-unofficial"
                       }
                     >
-                      {holiday.isOfficial ? "Yes" : "No"}
+                      {holiday.officialHoliday ? "Yes" : "No"}
                     </span>
                   </td>
+
                   <td>
-                    <span className={`holiday-status ${getStatusClass(holiday.status)}`}>
-                      {holiday.status}
+                    <span
+                      className={`holiday-status ${getStatusClass(holiday.active)}`}
+                    >
+                      {holiday.active ? "Active" : "Inactive"}
                     </span>
                   </td>
+
                   <td>
                     <button
                       className="holiday-view-btn"
@@ -154,7 +208,7 @@ function Holidays() {
               ))
             ) : (
               <tr>
-                <td colSpan="7" className="holiday-empty">
+                <td colSpan="6" className="holiday-empty">
                   No holidays found.
                 </td>
               </tr>
@@ -167,3 +221,4 @@ function Holidays() {
 }
 
 export default Holidays;
+

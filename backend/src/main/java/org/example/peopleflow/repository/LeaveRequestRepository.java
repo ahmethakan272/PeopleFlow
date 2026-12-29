@@ -1,3 +1,4 @@
+
 package org.example.peopleflow.repository;
 
 import org.example.peopleflow.entity.LeaveRequest;
@@ -15,6 +16,12 @@ public interface LeaveRequestRepository {
     List<LeaveRequest> findAll();
 
     Optional<LeaveRequest> findById(Long id);
+
+    // Department-scoped queries for Manager
+    List<LeaveRequest> findByDepartmentId(Long departmentId);
+
+    Optional<LeaveRequest> findByIdAndDepartmentId(
+            Long id, Long departmentId);
 
     List<LeaveRequest> findByEmployeeId(Long employeeId);
 

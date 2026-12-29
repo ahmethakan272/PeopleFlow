@@ -1,9 +1,10 @@
-
 import { Routes, Route, Navigate } from "react-router-dom";
 
 import Login from "./pages/auth/Login";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import RoleLayout from "./layouts/RoleLayout";
+
+import ManagerCreateLeave from "./pages/manager/leave-requests/CreateLeave";
 
 import Forbidden from "./pages/errors/Forbidden";
 import NotFound from "./pages/errors/NotFound";
@@ -86,6 +87,11 @@ import CreateNotification from "./pages/admin/notifications/CreateNotification";
 import EditNotification from "./pages/admin/notifications/EditNotification";
 import NotificationDetails from "./pages/admin/notifications/NotificationDetails";
 
+import HRUsers from "./pages/hr/users/UserManagement";
+import HRCreateUser from "./pages/hr/users/CreateUser";
+import HREditUser from "./pages/hr/users/EditUser";
+import HRUserDetails from "./pages/hr/users/UserDetails";
+
 import HRPositions from "./pages/hr/positions/Positions";
 import HRCreatePosition from "./pages/hr/positions/CreatePosition";
 import HREditPosition from "./pages/hr/positions/EditPosition";
@@ -162,9 +168,6 @@ import MyTeam from "./pages/manager/my-team/MyTeam";
 import TeamMemberDetails from "./pages/manager/my-team/TeamMemberDetails";
 import ManagerDashboard from "./pages/manager/dashboard/ManagerDashboard";
 
-import ManagerDepartments from "./pages/manager/departments/Departments";
-import ManagerDepartmentDetails from "./pages/manager/departments/DepartmentDetails";
-
 import LeaveRequests from "./pages/manager/leave-requests/LeaveRequests";
 import LeaveRequestDetails from "./pages/manager/leave-requests/LeaveRequestDetails";
 
@@ -180,11 +183,9 @@ import ManagerTrainingDetails from "./pages/manager/trainings/TrainingDetails";
 
 import ManagerOnboardingTasks from "./pages/manager/onboarding-tasks/OnboardingTasks";
 import ManagerOnboardingTaskDetails from "./pages/manager/onboarding-tasks/OnboardingTaskDetails";
-import ManagerExpenseClaims from "./pages/manager/expense-claims/ExpenseClaims";
-import ManagerExpenseClaimDetails from "./pages/manager/expense-claims/ExpenseClaimDetails";
 
-import ManagerRecruitments from "./pages/manager/recruitments/Recruitments";
-import ManagerRecruitmentDetails from "./pages/manager/recruitments/RecruitmentDetails";
+
+
 
 import ManagerAssets from "./pages/manager/assets/Assets";
 import ManagerAssetDetails from "./pages/manager/assets/AssetDetails";
@@ -231,224 +232,241 @@ function App() {
         <Route element={<RoleLayout />}>
 
           {/* ADMIN */}
-          <Route path="admin/dashboard" element={<AdminDashboard />} />
+          <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
+            <Route path="admin/dashboard" element={<AdminDashboard />} />
 
-          <Route path="admin/employees" element={<Employees />} />
-          <Route path="admin/employees/create" element={<CreateEmployee />} />
-          <Route path="admin/employees/:id/edit" element={<EditEmployee />} />
-          <Route path="admin/employees/:id" element={<EmployeeDetails />} />
+            <Route path="admin/employees" element={<Employees />} />
+            <Route path="admin/employees/create" element={<CreateEmployee />} />
+            <Route path="admin/employees/:id/edit" element={<EditEmployee />} />
+            <Route path="admin/employees/:id" element={<EmployeeDetails />} />
 
-          <Route path="admin/users" element={<UserManagement />} />
-          <Route path="admin/users/create" element={<CreateUser />} />
-          <Route path="admin/users/:id/edit" element={<EditUser />} />
-          <Route path="admin/users/:id" element={<UserDetails />} />
+            <Route path="admin/users" element={<UserManagement />} />
+            <Route path="admin/users/create" element={<CreateUser />} />
+            <Route path="admin/users/:id/edit" element={<EditUser />} />
+            <Route path="admin/users/:id" element={<UserDetails />} />
 
-          <Route path="admin/departments" element={<Departments />} />
-          <Route path="admin/departments/create" element={<CreateDepartment />} />
-          <Route path="admin/departments/:id/edit" element={<EditDepartment />} />
-          <Route path="admin/departments/:id" element={<DepartmentDetails />} />
+            <Route path="admin/departments" element={<Departments />} />
+            <Route path="admin/departments/create" element={<CreateDepartment />} />
+            <Route path="admin/departments/:id/edit" element={<EditDepartment />} />
+            <Route path="admin/departments/:id" element={<DepartmentDetails />} />
 
-          <Route path="admin/recruitments" element={<Recruitments />} />
-          <Route path="admin/recruitments/create" element={<CreateRecruitment />} />
-          <Route path="admin/recruitments/:id/edit" element={<EditRecruitment />} />
-          <Route path="admin/recruitments/:id" element={<RecruitmentDetails />} />
+            <Route path="admin/recruitments" element={<Recruitments />} />
+            <Route path="admin/recruitments/create" element={<CreateRecruitment />} />
+            <Route path="admin/recruitments/:id/edit" element={<EditRecruitment />} />
+            <Route path="admin/recruitments/:id" element={<RecruitmentDetails />} />
 
-          <Route path="admin/positions" element={<Positions />} />
-          <Route path="admin/positions/create" element={<CreatePosition />} />
-          <Route path="admin/positions/:id/edit" element={<EditPosition />} />
-          <Route path="admin/positions/:id" element={<PositionDetails />} />
+            <Route path="admin/positions" element={<Positions />} />
+            <Route path="admin/positions/create" element={<CreatePosition />} />
+            <Route path="admin/positions/:id/edit" element={<EditPosition />} />
+            <Route path="admin/positions/:id" element={<PositionDetails />} />
 
-          <Route path="admin/leave-requests" element={<LeaveManagement />} />
-          <Route path="admin/leave-requests/create" element={<CreateLeave />} />
-          <Route path="admin/leave-requests/:id/edit" element={<EditLeave />} />
-          <Route path="admin/leave-requests/:id" element={<LeaveDetails />} />
+            <Route path="admin/leave-requests" element={<LeaveManagement />} />
+            <Route path="admin/leave-requests/create" element={<CreateLeave />} />
+            <Route path="admin/leave-requests/:id/edit" element={<EditLeave />} />
+            <Route path="admin/leave-requests/:id" element={<LeaveDetails />} />
 
-          <Route path="admin/payrolls" element={<Payrolls />} />
-          <Route path="admin/payrolls/create" element={<CreatePayroll />} />
-          <Route path="admin/payrolls/:id/edit" element={<EditPayroll />} />
-          <Route path="admin/payrolls/:id" element={<PayrollDetails />} />
+            <Route path="admin/payrolls" element={<Payrolls />} />
+            <Route path="admin/payrolls/create" element={<CreatePayroll />} />
+            <Route path="admin/payrolls/:id/edit" element={<EditPayroll />} />
+            <Route path="admin/payrolls/:id" element={<PayrollDetails />} />
 
-          <Route path="admin/attendances" element={<Attendances />} />
-          <Route path="admin/attendances/create" element={<CreateAttendance />} />
-          <Route path="admin/attendances/:id/edit" element={<EditAttendance />} />
-          <Route path="admin/attendances/:id" element={<AttendanceDetails />} />
+            <Route path="admin/attendances" element={<Attendances />} />
+            <Route path="admin/attendances/create" element={<CreateAttendance />} />
+            <Route path="admin/attendances/:id/edit" element={<EditAttendance />} />
+            <Route path="admin/attendances/:id" element={<AttendanceDetails />} />
 
-          <Route path="admin/performances" element={<Performances />} />
-          <Route path="admin/performances/create" element={<CreatePerformance />} />
-          <Route path="admin/performances/:id/edit" element={<EditPerformance />} />
-          <Route path="admin/performances/:id" element={<PerformanceDetails />} />
+            <Route path="admin/performances" element={<Performances />} />
+            <Route path="admin/performances/create" element={<CreatePerformance />} />
+            <Route path="admin/performances/:id/edit" element={<EditPerformance />} />
+            <Route path="admin/performances/:id" element={<PerformanceDetails />} />
 
-          <Route path="admin/assets" element={<Assets />} />
-          <Route path="admin/assets/create" element={<CreateAsset />} />
-          <Route path="admin/assets/:id/edit" element={<EditAsset />} />
-          <Route path="admin/assets/:id" element={<AssetDetails />} />
+            <Route path="admin/assets" element={<Assets />} />
+            <Route path="admin/assets/create" element={<CreateAsset />} />
+            <Route path="admin/assets/:id/edit" element={<EditAsset />} />
+            <Route path="admin/assets/:id" element={<AssetDetails />} />
 
-          <Route path="admin/expense-claims" element={<ExpenseClaims />} />
-          <Route path="admin/expense-claims/create" element={<CreateExpenseClaim />} />
-          <Route path="admin/expense-claims/:id/edit" element={<EditExpenseClaim />} />
-          <Route path="admin/expense-claims/:id" element={<ExpenseClaimDetails />} />
+            <Route path="admin/expense-claims" element={<ExpenseClaims />} />
+            <Route path="admin/expense-claims/create" element={<CreateExpenseClaim />} />
+            <Route path="admin/expense-claims/:id/edit" element={<EditExpenseClaim />} />
+            <Route path="admin/expense-claims/:id" element={<ExpenseClaimDetails />} />
 
-          <Route path="admin/onboarding-tasks" element={<OnboardingTasks />} />
-          <Route path="admin/onboarding-tasks/create" element={<CreateOnboardingTask />} />
-          <Route path="admin/onboarding-tasks/:id/edit" element={<EditOnboardingTask />} />
-          <Route path="admin/onboarding-tasks/:id" element={<OnboardingTaskDetails />} />
+            <Route path="admin/onboarding-tasks" element={<OnboardingTasks />} />
+            <Route path="admin/onboarding-tasks/create" element={<CreateOnboardingTask />} />
+            <Route path="admin/onboarding-tasks/:id/edit" element={<EditOnboardingTask />} />
+            <Route path="admin/onboarding-tasks/:id" element={<OnboardingTaskDetails />} />
 
-          <Route path="admin/trainings" element={<Trainings />} />
-          <Route path="admin/trainings/create" element={<CreateTraining />} />
-          <Route path="admin/trainings/:id/edit" element={<EditTraining />} />
-          <Route path="admin/trainings/:id" element={<TrainingDetails />} />
+            <Route path="admin/trainings" element={<Trainings />} />
+            <Route path="admin/trainings/create" element={<CreateTraining />} />
+            <Route path="admin/trainings/:id/edit" element={<EditTraining />} />
+            <Route path="admin/trainings/:id" element={<TrainingDetails />} />
 
-          <Route path="admin/holidays" element={<Holidays />} />
-          <Route path="admin/holidays/create" element={<CreateHoliday />} />
-          <Route path="admin/holidays/:id/edit" element={<EditHoliday />} />
-          <Route path="admin/holidays/:id" element={<HolidayDetails />} />
+            <Route path="admin/holidays" element={<Holidays />} />
+            <Route path="admin/holidays/create" element={<CreateHoliday />} />
+            <Route path="admin/holidays/:id/edit" element={<EditHoliday />} />
+            <Route path="admin/holidays/:id" element={<HolidayDetails />} />
 
-          <Route path="admin/notifications" element={<Notifications />} />
-          <Route path="admin/notifications/create" element={<CreateNotification />} />
-          <Route path="admin/notifications/:id/edit" element={<EditNotification />} />
-          <Route path="admin/notifications/:id" element={<NotificationDetails />} />
+            <Route path="admin/notifications" element={<Notifications />} />
+            <Route path="admin/notifications/create" element={<CreateNotification />} />
+            <Route path="admin/notifications/:id/edit" element={<EditNotification />} />
+            <Route path="admin/notifications/:id" element={<NotificationDetails />} />
+          </Route>
 
           {/* HR */}
-          <Route path="hr/dashboard" element={<HRDashboard />} />
+          <Route element={<ProtectedRoute allowedRoles={["HR"]} />}>
+            <Route path="hr/dashboard" element={<HRDashboard />} />
 
-          <Route path="hr/employees" element={<HREmployees />} />
-          <Route path="hr/employees/create" element={<HRCreateEmployee />} />
-          <Route path="hr/employees/:id/edit" element={<HREditEmployee />} />
-          <Route path="hr/employees/:id" element={<HREmployeeDetails />} />
+            <Route path="hr/employees" element={<HREmployees />} />
+            <Route path="hr/employees/create" element={<HRCreateEmployee />} />
+            <Route path="hr/employees/:id/edit" element={<HREditEmployee />} />
+            <Route path="hr/employees/:id" element={<HREmployeeDetails />} />
 
-          <Route path="hr/departments" element={<HRDepartments />} />
-          <Route path="hr/departments/create" element={<HRCreateDepartment />} />
-          <Route path="hr/departments/:id/edit" element={<HREditDepartment />} />
-          <Route path="hr/departments/:id" element={<HRDepartmentDetails />} />
+            <Route path="hr/departments" element={<HRDepartments />} />
+            <Route path="hr/departments/create" element={<HRCreateDepartment />} />
+            <Route path="hr/departments/:id/edit" element={<HREditDepartment />} />
+            <Route path="hr/departments/:id" element={<HRDepartmentDetails />} />
 
-          <Route path="hr/recruitments" element={<HRRecruitments />} />
-          <Route path="hr/recruitments/create" element={<HRCreateRecruitment />} />
-          <Route path="hr/recruitments/:id/edit" element={<HREditRecruitment />} />
-          <Route path="hr/recruitments/:id" element={<HRRecruitmentDetails />} />
+            <Route path="hr/recruitments" element={<HRRecruitments />} />
+            <Route path="hr/recruitments/create" element={<HRCreateRecruitment />} />
+            <Route path="hr/recruitments/:id/edit" element={<HREditRecruitment />} />
+            <Route path="hr/recruitments/:id" element={<HRRecruitmentDetails />} />
 
-          <Route path="hr/payrolls" element={<HRPayrolls />} />
-          <Route path="hr/payrolls/create" element={<HRCreatePayroll />} />
-          <Route path="hr/payrolls/:id/edit" element={<HREditPayroll />} />
-          <Route path="hr/payrolls/:id" element={<HRPayrollDetails />} />
+            <Route path="hr/payrolls" element={<HRPayrolls />} />
+            <Route path="hr/payrolls/create" element={<HRCreatePayroll />} />
+            <Route path="hr/payrolls/:id/edit" element={<HREditPayroll />} />
+            <Route path="hr/payrolls/:id" element={<HRPayrollDetails />} />
 
-          <Route path="hr/attendances" element={<HRAttendances />} />
-          <Route path="hr/attendances/create" element={<HRCreateAttendance />} />
-          <Route path="hr/attendances/:id/edit" element={<HREditAttendance />} />
-          <Route path="hr/attendances/:id" element={<HRAttendanceDetails />} />
+            <Route path="hr/attendances" element={<HRAttendances />} />
+            <Route path="hr/attendances/create" element={<HRCreateAttendance />} />
+            <Route path="hr/attendances/:id/edit" element={<HREditAttendance />} />
+            <Route path="hr/attendances/:id" element={<HRAttendanceDetails />} />
 
-          <Route path="hr/performances" element={<HRPerformances />} />
-          <Route path="hr/performances/create" element={<HRCreatePerformance />} />
-          <Route path="hr/performances/:id/edit" element={<HREditPerformance />} />
-          <Route path="hr/performances/:id" element={<HRPerformanceDetails />} />
+            <Route path="hr/performances" element={<HRPerformances />} />
+            <Route path="hr/performances/create" element={<HRCreatePerformance />} />
+            <Route path="hr/performances/:id/edit" element={<HREditPerformance />} />
+            <Route path="hr/performances/:id" element={<HRPerformanceDetails />} />
 
-          <Route path="hr/assets" element={<HRAssets />} />
-          <Route path="hr/assets/create" element={<HRCreateAsset />} />
-          <Route path="hr/assets/:id/edit" element={<HREditAsset />} />
-          <Route path="hr/assets/:id" element={<HRAssetDetails />} />
+            <Route path="hr/assets" element={<HRAssets />} />
+            <Route path="hr/assets/create" element={<HRCreateAsset />} />
+            <Route path="hr/assets/:id/edit" element={<HREditAsset />} />
+            <Route path="hr/assets/:id" element={<HRAssetDetails />} />
 
-          <Route path="hr/expense-claims" element={<HRExpenseClaims />} />
-          <Route path="hr/expense-claims/create" element={<HRCreateExpenseClaim />} />
-          <Route path="hr/expense-claims/:id/edit" element={<HREditExpenseClaim />} />
-          <Route path="hr/expense-claims/:id" element={<HRExpenseClaimDetails />} />
+            <Route path="hr/expense-claims" element={<HRExpenseClaims />} />
+            <Route path="hr/expense-claims/create" element={<HRCreateExpenseClaim />} />
+            <Route path="hr/expense-claims/:id/edit" element={<HREditExpenseClaim />} />
+            <Route path="hr/expense-claims/:id" element={<HRExpenseClaimDetails />} />
 
-          <Route path="hr/onboarding-tasks" element={<HROnboardingTasks />} />
-          <Route path="hr/onboarding-tasks/create" element={<HRCreateOnboardingTask />} />
-          <Route path="hr/onboarding-tasks/:id/edit" element={<HREditOnboardingTask />} />
-          <Route path="hr/onboarding-tasks/:id" element={<HROnboardingTaskDetails />} />
+            <Route path="hr/onboarding-tasks" element={<HROnboardingTasks />} />
+            <Route path="hr/onboarding-tasks/create" element={<HRCreateOnboardingTask />} />
+            <Route path="hr/onboarding-tasks/:id/edit" element={<HREditOnboardingTask />} />
+            <Route path="hr/onboarding-tasks/:id" element={<HROnboardingTaskDetails />} />
 
-          <Route path="hr/trainings" element={<HRTrainings />} />
-          <Route path="hr/trainings/create" element={<HRCreateTraining />} />
-          <Route path="hr/trainings/:id/edit" element={<HREditTraining />} />
-          <Route path="hr/trainings/:id" element={<HRTrainingDetails />} />
+            <Route path="hr/trainings" element={<HRTrainings />} />
+            <Route path="hr/trainings/create" element={<HRCreateTraining />} />
+            <Route path="hr/trainings/:id/edit" element={<HREditTraining />} />
+            <Route path="hr/trainings/:id" element={<HRTrainingDetails />} />
 
-          <Route path="hr/holidays" element={<HRHolidays />} />
-          <Route path="hr/holidays/create" element={<HRCreateHoliday />} />
-          <Route path="hr/holidays/:id/edit" element={<HREditHoliday />} />
-          <Route path="hr/holidays/:id" element={<HRHolidayDetails />} />
+            <Route path="hr/holidays" element={<HRHolidays />} />
+            <Route path="hr/holidays/create" element={<HRCreateHoliday />} />
+            <Route path="hr/holidays/:id/edit" element={<HREditHoliday />} />
+            <Route path="hr/holidays/:id" element={<HRHolidayDetails />} />
 
-          <Route path="hr/notifications" element={<HRNotifications />} />
-          <Route path="hr/notifications/create" element={<HRCreateNotification />} />
-          <Route path="hr/notifications/:id/edit" element={<HREditNotification />} />
-          <Route path="hr/notifications/:id" element={<HRNotificationDetails />} />
+            <Route path="hr/notifications" element={<HRNotifications />} />
+            <Route path="hr/notifications/create" element={<HRCreateNotification />} />
+            <Route path="hr/notifications/:id/edit" element={<HREditNotification />} />
+            <Route path="hr/notifications/:id" element={<HRNotificationDetails />} />
 
-          <Route path="hr/leave-requests" element={<HRLeaveManagement />} />
-          <Route path="hr/leave-requests/create" element={<HRCreateLeave />} />
-          <Route path="hr/leave-requests/:id/edit" element={<HREditLeave />} />
-          <Route path="hr/leave-requests/:id" element={<HRLeaveDetails />} />
+            <Route path="hr/leave-requests" element={<HRLeaveManagement />} />
+            <Route path="hr/leave-requests/create" element={<HRCreateLeave />} />
+            <Route path="hr/leave-requests/:id/edit" element={<HREditLeave />} />
+            <Route path="hr/leave-requests/:id" element={<HRLeaveDetails />} />
 
-          <Route path="hr/positions" element={<HRPositions />} />
-          <Route path="hr/positions/create" element={<HRCreatePosition />} />
-          <Route path="hr/positions/:id/edit" element={<HREditPosition />} />
-          <Route path="hr/positions/:id" element={<HRPositionDetails />} />
+            <Route path="hr/positions" element={<HRPositions />} />
+            <Route path="hr/positions/create" element={<HRCreatePosition />} />
+            <Route path="hr/positions/:id/edit" element={<HREditPosition />} />
+            <Route path="hr/positions/:id" element={<HRPositionDetails />} />
+
+            <Route path="hr/users" element={<HRUsers />} />
+            <Route path="hr/users/create" element={<HRCreateUser />} />
+            <Route path="hr/users/:id/edit" element={<HREditUser />} />
+            <Route path="hr/users/:id" element={<HRUserDetails />} />
+          </Route>
 
           {/* MANAGER */}
-          <Route path="manager/dashboard" element={<ManagerDashboard />} />
+          <Route element={<ProtectedRoute allowedRoles={["MANAGER"]} />}>
+            <Route path="manager/dashboard" element={<ManagerDashboard />} />
 
-          <Route path="manager/my-team" element={<MyTeam />} />
-          <Route path="manager/my-team/:id" element={<TeamMemberDetails />} />
+            <Route path="manager/leave-requests" element={<LeaveRequests />} />
+            <Route
+              path="manager/leave-requests/create"
+              element={<ManagerCreateLeave />}
+            />
+            <Route
+              path="manager/leave-requests/:id"
+              element={<LeaveRequestDetails />}
+            />
 
-          <Route path="manager/departments" element={<ManagerDepartments />} />
-          <Route path="manager/departments/:id" element={<ManagerDepartmentDetails />} />
+            <Route path="manager/my-team" element={<MyTeam />} />
+            <Route path="manager/my-team/:id" element={<TeamMemberDetails />} />
 
-          <Route path="manager/leave-requests" element={<LeaveRequests />} />
-          <Route path="manager/leave-requests/:id" element={<LeaveRequestDetails />} />
+            <Route path="manager/leave-requests" element={<LeaveRequests />} />
+            <Route path="manager/leave-requests/:id" element={<LeaveRequestDetails />} />
 
-          <Route path="manager/attendances" element={<ManagerAttendance />} />
-          <Route path="manager/attendances/:id" element={<ManagerAttendanceDetails />} />
+            <Route path="manager/attendances" element={<ManagerAttendance />} />
+            <Route path="manager/attendances/:id" element={<ManagerAttendanceDetails />} />
 
-          <Route path="manager/performances" element={<ManagerPerformance />} />
-          <Route path="manager/performances/create" element={<CreateEvaluation />} />
-          <Route path="manager/performances/:id" element={<ManagerPerformanceDetails />} />
+            <Route path="manager/performances" element={<ManagerPerformance />} />
+            <Route path="manager/performances/create" element={<CreateEvaluation />} />
+            <Route path="manager/performances/:id" element={<ManagerPerformanceDetails />} />
 
-          <Route path="manager/trainings" element={<ManagerTrainings />} />
-          <Route path="manager/trainings/:id" element={<ManagerTrainingDetails />} />
+            <Route path="manager/trainings" element={<ManagerTrainings />} />
+            <Route path="manager/trainings/:id" element={<ManagerTrainingDetails />} />
 
-          <Route path="manager/onboarding-tasks" element={<ManagerOnboardingTasks />} />
-          <Route path="manager/onboarding-tasks/:id" element={<ManagerOnboardingTaskDetails />} />
+            <Route path="manager/onboarding-tasks" element={<ManagerOnboardingTasks />} />
+            <Route path="manager/onboarding-tasks/:id" element={<ManagerOnboardingTaskDetails />} />
 
-          <Route path="manager/expense-claims" element={<ManagerExpenseClaims />} />
-          <Route path="manager/expense-claims/:id" element={<ManagerExpenseClaimDetails />} />
 
-          <Route path="manager/recruitments" element={<ManagerRecruitments />} />
-          <Route path="manager/recruitments/:id" element={<ManagerRecruitmentDetails />} />
+            <Route path="manager/assets" element={<ManagerAssets />} />
+            <Route path="manager/assets/:id" element={<ManagerAssetDetails />} />
 
-          <Route path="manager/assets" element={<ManagerAssets />} />
-          <Route path="manager/assets/:id" element={<ManagerAssetDetails />} />
+            <Route path="manager/holidays" element={<ManagerHolidays />} />
+            <Route path="manager/holidays/:id" element={<ManagerHolidayDetails />} />
 
-          <Route path="manager/holidays" element={<ManagerHolidays />} />
-          <Route path="manager/holidays/:id" element={<ManagerHolidayDetails />} />
+            <Route path="manager/my-payrolls" element={<ManagerMyPayrolls />} />
+            <Route path="manager/my-payrolls/:id" element={<ManagerPayrollDetails />} />
 
-          <Route path="manager/my-payrolls" element={<ManagerMyPayrolls />} />
-          <Route path="manager/my-payrolls/:id" element={<ManagerPayrollDetails />} />
+          </Route>
 
           {/* EMPLOYEE */}
-          <Route path="employee/dashboard" element={<EmployeeDashboard />} />
+          <Route element={<ProtectedRoute allowedRoles={["EMPLOYEE"]} />}>
+            <Route path="employee/dashboard" element={<EmployeeDashboard />} />
 
-          <Route path="employee/my-leave-requests" element={<MyLeaveRequests />} />
-          <Route path="employee/my-leave-requests/create" element={<CreateEmployeeLeaveRequest />} />
-          <Route path="employee/my-leave-requests/:id" element={<EmployeeLeaveRequestDetails />} />
+            <Route path="employee/my-leave-requests" element={<MyLeaveRequests />} />
+            <Route path="employee/my-leave-requests/create" element={<CreateEmployeeLeaveRequest />} />
+            <Route path="employee/my-leave-requests/:id" element={<EmployeeLeaveRequestDetails />} />
 
-          <Route path="employee/my-payrolls" element={<MyPayrolls />} />
-          <Route path="employee/my-payrolls/:id" element={<EmployeePayrollDetails />} />
+            <Route path="employee/my-payrolls" element={<MyPayrolls />} />
+            <Route path="employee/my-payrolls/:id" element={<EmployeePayrollDetails />} />
 
-          <Route path="employee/my-performances" element={<MyPerformance />} />
-          <Route path="employee/my-performances/:id" element={<EmployeePerformanceDetails />} />
+            <Route path="employee/my-performances" element={<MyPerformance />} />
+            <Route path="employee/my-performances/:id" element={<EmployeePerformanceDetails />} />
 
-          <Route path="employee/my-trainings" element={<MyTrainings />} />
-          <Route path="employee/my-trainings/:id" element={<EmployeeTrainingDetails />} />
+            <Route path="employee/my-trainings" element={<MyTrainings />} />
+            <Route path="employee/my-trainings/:id" element={<EmployeeTrainingDetails />} />
 
-          <Route path="employee/my-onboarding" element={<MyOnboarding />} />
-          <Route path="employee/my-onboarding/:id" element={<EmployeeOnboardingDetails />} />
+            <Route path="employee/my-onboarding" element={<MyOnboarding />} />
+            <Route path="employee/my-onboarding/:id" element={<EmployeeOnboardingDetails />} />
 
-          <Route path="employee/holidays" element={<EmployeeHolidays />} />
-          <Route path="employee/holidays/:id" element={<EmployeeHolidayDetails />} />
+            <Route path="employee/holidays" element={<EmployeeHolidays />} />
+            <Route path="employee/holidays/:id" element={<EmployeeHolidayDetails />} />
 
-          <Route path="employee/attendances" element={<EmployeeAttendances />} />
-          <Route path="employee/attendances/:id" element={<EmployeeAttendanceDetails />} />
+            <Route path="employee/attendances" element={<EmployeeAttendances />} />
+            <Route path="employee/attendances/:id" element={<EmployeeAttendanceDetails />} />
 
-          <Route path="employee/submit-expense" element={<MyExpenses />} />
-          <Route path="employee/submit-expense/create" element={<SubmitExpense />} />
-          <Route path="employee/submit-expense/:id" element={<ExpenseDetails />} />
+            <Route path="employee/submit-expense" element={<MyExpenses />} />
+            <Route path="employee/submit-expense/create" element={<SubmitExpense />} />
+            <Route path="employee/submit-expense/:id" element={<ExpenseDetails />} />
+          </Route>
+
 
         </Route>
       </Route>

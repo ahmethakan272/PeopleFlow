@@ -1,189 +1,143 @@
-
-.hr-expense-form-page {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
+.expense-form-page {
+  width: 100%;
+  padding: 28px;
 }
 
-.hr-expense-form-header {
+.expense-form-header {
   display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.hr-expense-back-btn {
-  display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 8px;
-  width: fit-content;
-  padding: 8px 0;
-  border: none;
-  background: transparent;
-  color: #64748b;
-  font-size: 13px;
-  cursor: pointer;
+  gap: 16px;
+  margin-bottom: 24px;
 }
 
-.hr-expense-back-btn:hover {
-  color: #2563eb;
-}
-
-.hr-expense-form-header h1 {
+.expense-form-header h1 {
   margin: 0 0 6px;
-  color: #1e293b;
+  color: #172033;
   font-size: 26px;
 }
 
-.hr-expense-form-header p {
+.expense-form-header p {
   margin: 0;
-  color: #64748b;
+  color: #7b8495;
   font-size: 14px;
 }
 
-.hr-expense-form {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  padding: 24px;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+.expense-form-card {
+  width: 100%;
+  padding: 28px;
   background: #fff;
+  border: 1px solid #e8ebf0;
+  border-radius: 12px;
 }
 
-.hr-expense-form-section {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.hr-expense-form-section h2 {
-  margin: 0;
-  padding-bottom: 12px;
-  border-bottom: 1px solid #e2e8f0;
-  color: #334155;
+.expense-form-card h3 {
+  margin: 0 0 22px;
+  color: #202a3b;
   font-size: 17px;
 }
 
-.hr-expense-form-grid {
+.expense-form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  gap: 20px;
 }
 
-.hr-expense-form-group {
+.expense-form-grid label {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  color: #374151;
+  font-size: 13px;
+  font-weight: 600;
 }
 
-.hr-expense-form-group.full-width {
+.expense-form-grid input,
+.expense-form-grid select,
+.expense-form-grid textarea {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #dfe3ea;
+  border-radius: 7px;
+  outline: none;
+  background: #fff;
+  color: #273244;
+  font: inherit;
+  font-size: 14px;
+}
+
+.expense-form-grid input:focus,
+.expense-form-grid select:focus,
+.expense-form-grid textarea:focus {
+  border-color: #3978e8;
+  box-shadow: 0 0 0 3px rgba(57, 120, 232, 0.1);
+}
+
+.expense-form-grid textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.expense-form-full {
   grid-column: 1 / -1;
 }
 
-.hr-expense-form-group label {
-  color: #475569;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.hr-expense-form-group input,
-.hr-expense-form-group select,
-.hr-expense-form-group textarea {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 11px 12px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  outline: none;
-  background: #fff;
-  color: #334155;
-  font: inherit;
-  font-size: 13px;
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-
-.hr-expense-form-group input:focus,
-.hr-expense-form-group select:focus,
-.hr-expense-form-group textarea:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px #dbeafe;
-}
-
-.hr-expense-form-group input:disabled {
-  background: #f1f5f9;
-  cursor: not-allowed;
-}
-
-.hr-expense-form-group textarea {
-  resize: vertical;
-}
-
-.hr-expense-form-error {
-  padding: 12px 14px;
-  border: 1px solid #fecaca;
-  border-radius: 8px;
-  background: #fef2f2;
-  color: #b91c1c;
-  font-size: 13px;
-}
-
-.hr-expense-form-actions {
+.expense-form-actions {
   display: flex;
   justify-content: flex-end;
   gap: 12px;
-  padding-top: 18px;
-  border-top: 1px solid #e2e8f0;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid #edf0f4;
 }
 
-.hr-expense-cancel-btn,
-.hr-expense-submit-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 11px 17px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 600;
+.expense-form-btn {
+  min-height: 40px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 7px;
   cursor: pointer;
-  transition: all 0.2s;
+  font-size: 14px;
+  font-weight: 600;
 }
 
-.hr-expense-cancel-btn {
-  border: 1px solid #cbd5e1;
-  background: #fff;
-  color: #475569;
-}
-
-.hr-expense-cancel-btn:hover {
-  background: #f8fafc;
-}
-
-.hr-expense-submit-btn {
-  border: 1px solid #2563eb;
-  background: #2563eb;
+.expense-form-btn.primary {
+  background: #2869d8;
   color: #fff;
 }
 
-.hr-expense-submit-btn:hover {
-  background: #1d4ed8;
+.expense-form-btn.primary:hover {
+  background: #1e56b8;
+}
+
+.expense-form-btn.cancel {
+  background: #f0f2f5;
+  color: #4b5563;
+}
+
+.expense-form-btn.cancel:hover {
+  background: #e3e7ed;
 }
 
 @media (max-width: 650px) {
-  .hr-expense-form {
-    padding: 16px;
+  .expense-form-page {
+    padding: 18px;
   }
 
-  .hr-expense-form-grid {
+  .expense-form-card {
+    padding: 18px;
+  }
+
+  .expense-form-grid {
     grid-template-columns: 1fr;
   }
 
-  .hr-expense-form-actions {
-    flex-direction: column-reverse;
+  .expense-form-full {
+    grid-column: auto;
   }
 
-  .hr-expense-cancel-btn,
-  .hr-expense-submit-btn {
-    width: 100%;
+  .expense-form-header {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }

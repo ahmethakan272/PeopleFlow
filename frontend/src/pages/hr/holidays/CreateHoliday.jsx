@@ -1,207 +1,169 @@
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Save } from "lucide-react";
-import { addHoliday, getHolidays } from "./holidaysData";
+import api from "../../../api/axios";
 import "./HolidayForm.css";
+
+const emptyForm = {
+  name: "",
+  startDate: "",
+  endDate: "",
+  officialHoliday: false,
+  active: true,
+  description: "",
+};
 
 function CreateHoliday() {
   const navigate = useNavigate();
-
-  const [formData, setFormData] = useState({
-    name: "",
-    date: "",
-    endDate: "",
-    type: "National",
-    description: "",
-    isOfficial: true,
-    status: "Active",
-  });
-
-  const [error, setError] = useState("");
+  const [form, setForm] = useState(emptyForm);
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
 
-    setFormData((prev) => ({
+    setForm((prev) => ({
       ...prev,
       [name]: type === "checkbox" ? checked : value,
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setError("");
 
-    if (
-      !formData.name.trim() ||
-      !formData.date ||
-      !formData.endDate ||
-      !formData.type
-    ) {
-      setError("Please fill in all required fields.");
+    if (form.endDate < form.startDate) {
+      alert("End date cannot be earlier than start date.");
       return;
     }
 
-    if (formData.endDate < formData.date) {
-      setError("End date cannot be before start date.");
-      return;
+    const holidayData = {
+      name: form.name.trim(),
+      startDate: form.startDate,
+      endDate: form.endDate,
+      officialHoliday: form.officialHoliday,
+      active: form.active,
+      description: form.description.trim() || null,
+    };
+
+    try {
+      setLoading(true);
+      await api.post("/holidays", holidayData);
+      alert("Holiday created successfully.");
+      navigate("/hr/holidays");
+    } catch (error) {
+      console.error("Holiday creation error:", error);
+      alert(
+        error.response?.data?.message ||
+          "Holiday could not be created. Please try again."
+      );
+    } finally {
+      setLoading(false);
     }
-
-    const duplicate = getHolidays().some(
-      (holiday) =>
-        holiday.name.trim().toLowerCase() ===
-          formData.name.trim().toLowerCase() &&
-        holiday.date === formData.date
-    );
-
-    if (duplicate) {
-      setError("A holiday with this name and start date already exists.");
-      return;
-    }
-
-    addHoliday({
-      ...formData,
-      name: formData.name.trim(),
-      description: formData.description.trim(),
-    });
-
-    navigate("/hr/holidays");
   };
 
   return (
-    <div className="hr-holiday-form-page">
-      <div className="hr-holiday-form-header">
-        <button
-          type="button"
-          className="hr-holiday-back-btn"
-          onClick={() => navigate("/hr/holidays")}
-        >
-          <ArrowLeft size={18} />
-          Back to Holidays
-        </button>
-
+    <div className="holiday-form-page">
+      <div className="holiday-form-header">
         <div>
-          <h1>Add Holiday</h1>
-          <p>Create a new public or company holiday.</p>
+          <button
+            className="holiday-back-btn"
+            type="button"
+            onClick={() => navigate("/hr/holidays")}
+          >
+            <ArrowLeft size={17} /> Back to Holidays
+          </button>
+
+          <h1>Create Holiday</h1>
+          <p>Add a new company holiday or public holiday.</p>
         </div>
       </div>
 
-      <form className="hr-holiday-form" onSubmit={handleSubmit}>
-        {error && (
-          <div className="hr-holiday-form-error">{error}</div>
-        )}
+      <form className="holiday-form-card" onSubmit={handleSubmit}>
+        <div className="holiday-form-grid">
+          <label className="holiday-full-field">
+            Holiday Name *
+            <input
+              name="name"
+              value={form.name}
+              onChange={handleChange}
+              placeholder="Holiday name"
+              maxLength={150}
+              required
+            />
+          </label>
 
-        <div className="hr-holiday-form-section">
-          <h2>Holiday Information</h2>
+          <label>
+            Start Date *
+            <input
+              type="date"
+              name="startDate"
+              value={form.startDate}
+              onChange={handleChange}
+              required
+            />
+          </label>
 
-          <div className="hr-holiday-form-grid">
-            <div className="hr-holiday-field">
-              <label>Holiday Name *</label>
-              <input
-                type="text"
-                name="name"
-                value={formData.name}
-                onChange={handleChange}
-                placeholder="Enter holiday name"
-                required
-              />
-            </div>
+          <label>
+            End Date *
+            <input
+              type="date"
+              name="endDate"
+              value={form.endDate}
+              onChange={handleChange}
+              min={form.startDate || undefined}
+              required
+            />
+          </label>
 
-            <div className="hr-holiday-field">
-              <label>Holiday Type *</label>
-              <select
-                name="type"
-                value={formData.type}
-                onChange={handleChange}
-                required
-              >
-                <option value="National">National</option>
-                <option value="Religious">Religious</option>
-                <option value="Company">Company</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
+          <label className="holiday-checkbox-field">
+            <input
+              type="checkbox"
+              name="officialHoliday"
+              checked={form.officialHoliday}
+              onChange={handleChange}
+            />
+            Official holiday
+          </label>
 
-            <div className="hr-holiday-field">
-              <label>Start Date *</label>
-              <input
-                type="date"
-                name="date"
-                value={formData.date}
-                onChange={handleChange}
-                required
-              />
-            </div>
+          <label className="holiday-checkbox-field">
+            <input
+              type="checkbox"
+              name="active"
+              checked={form.active}
+              onChange={handleChange}
+            />
+            Active
+          </label>
 
-            <div className="hr-holiday-field">
-              <label>End Date *</label>
-              <input
-                type="date"
-                name="endDate"
-                value={formData.endDate}
-                min={formData.date || undefined}
-                onChange={handleChange}
-                required
-              />
-            </div>
-
-            <div className="hr-holiday-field">
-              <label>Status *</label>
-              <select
-                name="status"
-                value={formData.status}
-                onChange={handleChange}
-              >
-                <option value="Active">Active</option>
-                <option value="Inactive">Inactive</option>
-              </select>
-            </div>
-
-            <div className="hr-holiday-field hr-holiday-checkbox-field">
-              <label>
-                <input
-                  type="checkbox"
-                  name="isOfficial"
-                  checked={formData.isOfficial}
-                  onChange={handleChange}
-                />
-                Official Public Holiday
-              </label>
-            </div>
-          </div>
-        </div>
-
-        <div className="hr-holiday-form-section">
-          <h2>Description</h2>
-
-          <div className="hr-holiday-field">
-            <label>Holiday Description</label>
+          <label className="holiday-full-field">
+            Description
             <textarea
               name="description"
-              value={formData.description}
-              onChange={handleChange}
-              placeholder="Enter additional information..."
               rows="4"
+              value={form.description}
+              onChange={handleChange}
+              placeholder="Holiday description..."
+              maxLength={500}
             />
-          </div>
+          </label>
         </div>
 
-        <div className="hr-holiday-form-actions">
+        <div className="holiday-form-actions">
           <button
             type="button"
-            className="hr-holiday-cancel-btn"
+            className="holiday-cancel-btn"
             onClick={() => navigate("/hr/holidays")}
+            disabled={loading}
           >
             Cancel
           </button>
 
           <button
             type="submit"
-            className="hr-holiday-save-btn"
+            className="holiday-save-btn"
+            disabled={loading}
           >
-            <Save size={18} />
-            Save Holiday
+            <Save size={17} />
+            {loading ? "Creating..." : "Create Holiday"}
           </button>
         </div>
       </form>

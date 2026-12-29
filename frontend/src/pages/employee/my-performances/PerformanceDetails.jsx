@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { getEvaluationById } from "./performanceData";
+import api from "../../../api/axios";
 import "./PerformanceDetails.css";
 
 function PerformanceDetails() {
@@ -8,17 +8,44 @@ function PerformanceDetails() {
   const navigate = useNavigate();
 
   const [evaluation, setEvaluation] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    setEvaluation(getEvaluationById(id));
+    const fetchEvaluation = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await api.get(`/performance-evaluations/my/${id}`);
+        setEvaluation(response.data);
+      } catch (err) {
+        console.error("Performance evaluation could not be loaded:", err);
+        setError("The requested performance evaluation could not be found.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchEvaluation();
   }, [id]);
 
-  if (!evaluation) {
+  if (loading) {
+    return (
+      <div className="performance-details-page">
+        <div className="performance-details-not-found">
+          <p>Loading performance evaluation...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !evaluation) {
     return (
       <div className="performance-details-page">
         <div className="performance-details-not-found">
           <h2>Evaluation Not Found</h2>
-          <p>The requested performance evaluation could not be found.</p>
+          <p>{error || "The requested performance evaluation could not be found."}</p>
           <button onClick={() => navigate("/employee/my-performances")}>
             Back to Performance
           </button>
@@ -28,10 +55,13 @@ function PerformanceDetails() {
   }
 
   const scoreItems = [
-    { label: "Technical Skills", score: evaluation.technicalSkills },
-    { label: "Communication", score: evaluation.communication },
-    { label: "Teamwork", score: evaluation.teamwork },
-    { label: "Problem Solving", score: evaluation.problemSolving },
+    { label: "Productivity", score: evaluation.productivityScore },
+    { label: "Work Quality", score: evaluation.workQualityScore },
+    { label: "Teamwork", score: evaluation.teamworkScore },
+    { label: "Communication", score: evaluation.communicationScore },
+    { label: "Responsibility", score: evaluation.responsibilityScore },
+    { label: "Problem Solving", score: evaluation.problemSolvingScore },
+    { label: "Discipline", score: evaluation.disciplineScore },
   ];
 
   return (
@@ -48,31 +78,31 @@ function PerformanceDetails() {
           <h1>Performance Details</h1>
           <p>Review your evaluation results and manager feedback.</p>
         </div>
-
-        <span className="performance-details-status">
-          {evaluation.status}
-        </span>
       </div>
 
       <div className="performance-overview-card">
         <div>
           <span className="performance-overview-label">Review Period</span>
-          <h2>{evaluation.reviewPeriod}</h2>
+          <h2>{evaluation.evaluationPeriod || "-"}</h2>
         </div>
 
         <div>
           <span className="performance-overview-label">Review Date</span>
-          <h2>{evaluation.reviewDate}</h2>
+          <h2>{evaluation.evaluationDate || "-"}</h2>
         </div>
 
         <div>
           <span className="performance-overview-label">Reviewer</span>
-          <h2>{evaluation.reviewer}</h2>
+          <h2>{evaluation.evaluatorName || "-"}</h2>
         </div>
 
         <div className="performance-overall-score">
           <span className="performance-overview-label">Overall Score</span>
-          <h2>{evaluation.overallScore}/5</h2>
+          <h2>
+            {evaluation.averageScore != null
+              ? `${Number(evaluation.averageScore).toFixed(2)}/10`
+              : "-"}
+          </h2>
         </div>
       </div>
 
@@ -84,14 +114,20 @@ function PerformanceDetails() {
             <div className="performance-score-item" key={item.label}>
               <div className="performance-score-heading">
                 <span>{item.label}</span>
-                <strong>{item.score}/5</strong>
+                <strong>
+                  {item.score != null ? `${item.score}/10` : "-"}
+                </strong>
               </div>
 
               <div className="performance-progress-track">
                 <div
                   className="performance-progress-fill"
                   style={{
-                    width: `${(item.score / 5) * 100}%`,
+                    width: `${
+                      item.score != null
+                        ? Math.min(Math.max(Number(item.score), 0), 10) * 10
+                        : 0
+                    }%`,
                   }}
                 />
               </div>
@@ -109,14 +145,15 @@ function PerformanceDetails() {
         <div className="performance-details-card">
           <h2>Areas for Improvement</h2>
           <p>
-            {evaluation.improvements || "No improvement areas provided."}
+            {evaluation.areasForImprovement ||
+              "No improvement areas provided."}
           </p>
         </div>
       </div>
 
       <div className="performance-details-card performance-comments-card">
         <h2>Manager Comments</h2>
-        <p>{evaluation.comments || "No additional comments."}</p>
+        <p>{evaluation.comment || "No additional comments."}</p>
       </div>
     </div>
   );

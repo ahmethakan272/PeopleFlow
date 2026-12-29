@@ -1,305 +1,347 @@
-import { useState } from "react";
+
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { addAsset, getAssets } from "./assetsData";
+import api from "../../../api/axios";
 import "./AssetForm.css";
+
+const initialForm = {
+  assetName: "",
+  assetType: "LAPTOP",
+  serialNumber: "",
+  brand: "",
+  model: "",
+  purchaseDate: "",
+  assignmentDate: "",
+  returnDate: "",
+  status: "AVAILABLE",
+  description: "",
+  employeeId: "",
+  assignedById: "",
+};
+
+const assetTypes = [
+  { value: "LAPTOP", label: "Laptop" },
+  { value: "PHONE", label: "Phone" },
+  { value: "MONITOR", label: "Monitor" },
+  { value: "VEHICLE", label: "Vehicle" },
+  { value: "ACCESS_CARD", label: "Access Card" },
+  { value: "OTHER", label: "Other" },
+];
+
+const assetStatuses = [
+  { value: "AVAILABLE", label: "Available" },
+  { value: "ASSIGNED", label: "Assigned" },
+  { value: "RETURNED", label: "Returned" },
+  { value: "DAMAGED", label: "Damaged" },
+  { value: "LOST", label: "Lost" },
+];
 
 function CreateAsset() {
   const navigate = useNavigate();
 
-  const [formData, setFormData] = useState({
-    assetName: "",
-    serialNumber: "",
-    category: "Laptop",
-    brand: "",
-    purchaseDate: "",
-    purchasePrice: "",
-    condition: "Good",
-    status: "Available",
-    assignedTo: "",
-    employeeId: "",
-    assignedDate: "",
-    location: "",
-    notes: "",
-  });
-
+  const [form, setForm] = useState(initialForm);
+  const [employees, setEmployees] = useState([]);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [employeesLoading, setEmployeesLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setEmployeesLoading(true);
+
+        const [employeesResponse, currentEmployeeResponse] =
+          await Promise.all([
+            api.get("/employees"),
+            api.get("/employees/me"),
+          ]);
+
+        setEmployees(employeesResponse.data);
+
+        const currentEmployee = currentEmployeeResponse.data;
+
+        setForm((prev) => ({
+          ...prev,
+          assignedById: currentEmployee.id
+            ? String(currentEmployee.id)
+            : "",
+        }));
+      } catch (err) {
+        console.error("Form data could not be loaded:", err);
+        setError(
+          "Employee information could not be loaded. Please check your access permissions."
+        );
+      } finally {
+        setEmployeesLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
+    if (form.status === "ASSIGNED" && !form.employeeId) {
+      setError("Please select an employee for an assigned asset.");
+      return;
+    }
+
+    if (!form.assignedById) {
+      setError("The assigning employee could not be identified.");
+      return;
+    }
+
     if (
-      !formData.assetName.trim() ||
-      !formData.serialNumber.trim() ||
-      !formData.category ||
-      !formData.purchaseDate ||
-      !formData.location.trim()
+      form.assignmentDate &&
+      form.purchaseDate &&
+      form.assignmentDate < form.purchaseDate
     ) {
-      setError("Please fill in all required fields.");
+      setError("Assignment date cannot be earlier than purchase date.");
       return;
     }
 
-    if (Number(formData.purchasePrice) < 0) {
-      setError("Purchase price cannot be negative.");
+    if (
+      form.returnDate &&
+      form.assignmentDate &&
+      form.returnDate < form.assignmentDate
+    ) {
+      setError("Return date cannot be earlier than assignment date.");
       return;
     }
 
-    const assets = getAssets();
+    try {
+      setLoading(true);
 
-    const duplicateSerial = assets.some(
-      (asset) =>
-        asset.serialNumber.toLowerCase() ===
-        formData.serialNumber.trim().toLowerCase()
-    );
+      if (form.serialNumber.trim()) {
+        const existingResponse = await api.get("/assets");
+        const serialExists = existingResponse.data.some(
+          (asset) =>
+            asset.serialNumber?.toLowerCase() ===
+            form.serialNumber.trim().toLowerCase()
+        );
 
-    if (duplicateSerial) {
-      setError("An asset with this serial number already exists.");
-      return;
-    }
-
-    if (formData.status === "Assigned") {
-      if (!formData.assignedTo.trim() || !formData.employeeId.trim()) {
-        setError("Assigned assets must have an employee name and ID.");
-        return;
+        if (serialExists) {
+          setError("This serial number is already registered.");
+          return;
+        }
       }
 
-      if (!formData.assignedDate) {
-        setError("Please enter the assignment date.");
-        return;
-      }
+      const payload = {
+        assetName: form.assetName.trim(),
+        assetType: form.assetType,
+        serialNumber: form.serialNumber.trim() || null,
+        brand: form.brand.trim() || null,
+        model: form.model.trim() || null,
+        purchaseDate: form.purchaseDate || null,
+        assignmentDate: form.assignmentDate || null,
+        returnDate: form.returnDate || null,
+        status: form.status,
+        description: form.description.trim() || null,
+        employeeId: form.employeeId ? Number(form.employeeId) : null,
+        assignedById: Number(form.assignedById),
+      };
+
+      await api.post("/assets", payload);
+      navigate("/hr/assets");
+    } catch (err) {
+      console.error("Asset could not be created:", err);
+      setError(
+        err.response?.data?.message ||
+          "Asset could not be created. Please check the information."
+      );
+    } finally {
+      setLoading(false);
     }
-
-    addAsset({
-      ...formData,
-      assetName: formData.assetName.trim(),
-      serialNumber: formData.serialNumber.trim(),
-      brand: formData.brand.trim(),
-      purchasePrice: Number(formData.purchasePrice) || 0,
-      assignedTo:
-        formData.status === "Assigned" ? formData.assignedTo.trim() : "",
-      employeeId:
-        formData.status === "Assigned" ? formData.employeeId.trim() : "",
-      assignedDate:
-        formData.status === "Assigned" ? formData.assignedDate : "",
-      notes: formData.notes.trim(),
-    });
-
-    navigate("/hr/assets");
   };
 
   return (
-    <div className="hr-asset-form-page">
-      <div className="hr-asset-form-header">
+    <div className="asset-form-page">
+      <button
+        type="button"
+        className="asset-form-back"
+        onClick={() => navigate("/hr/assets")}
+      >
+        ← Back to Assets
+      </button>
+
+      <div className="asset-form-header">
         <h1>Add New Asset</h1>
-        <p>Register a new company asset.</p>
+        <p>Enter the company asset information below.</p>
       </div>
 
-      {error && <div className="hr-asset-form-error">{error}</div>}
-
-      <form className="hr-asset-form" onSubmit={handleSubmit}>
-        <div className="hr-asset-form-section">
-          <h3>Asset Information</h3>
-
-          <div className="hr-asset-form-grid">
-            <div className="hr-asset-form-group">
+      <div className="asset-form-card">
+        <form onSubmit={handleSubmit}>
+          <div className="asset-form-grid">
+            <div className="asset-form-group">
               <label>Asset Name *</label>
               <input
                 name="assetName"
-                value={formData.assetName}
+                value={form.assetName}
                 onChange={handleChange}
-                placeholder="e.g. MacBook Pro 16"
+                placeholder="e.g. MacBook Pro"
+                maxLength={100}
                 required
               />
             </div>
 
-            <div className="hr-asset-form-group">
-              <label>Serial Number *</label>
-              <input
-                name="serialNumber"
-                value={formData.serialNumber}
-                onChange={handleChange}
-                placeholder="Enter serial number"
-                required
-              />
-            </div>
-
-            <div className="hr-asset-form-group">
-              <label>Category *</label>
+            <div className="asset-form-group">
+              <label>Asset Type *</label>
               <select
-                name="category"
-                value={formData.category}
+                name="assetType"
+                value={form.assetType}
                 onChange={handleChange}
+                required
               >
-                <option value="Laptop">Laptop</option>
-                <option value="Desktop">Desktop</option>
-                <option value="Monitor">Monitor</option>
-                <option value="Mobile Phone">Mobile Phone</option>
-                <option value="Tablet">Tablet</option>
-                <option value="Keyboard">Keyboard</option>
-                <option value="Mouse">Mouse</option>
-                <option value="Furniture">Furniture</option>
-                <option value="Other">Other</option>
+                {assetTypes.map((type) => (
+                  <option key={type.value} value={type.value}>
+                    {type.label}
+                  </option>
+                ))}
               </select>
             </div>
 
-            <div className="hr-asset-form-group">
+            <div className="asset-form-group">
+              <label>Serial Number</label>
+              <input
+                name="serialNumber"
+                value={form.serialNumber}
+                onChange={handleChange}
+                placeholder="e.g. PF-LT-006"
+                maxLength={100}
+              />
+            </div>
+
+            <div className="asset-form-group">
               <label>Brand</label>
               <input
                 name="brand"
-                value={formData.brand}
+                value={form.brand}
                 onChange={handleChange}
-                placeholder="e.g. Apple, Dell"
+                placeholder="Brand"
+                maxLength={100}
               />
             </div>
 
-            <div className="hr-asset-form-group">
-              <label>Condition</label>
-              <select
-                name="condition"
-                value={formData.condition}
+            <div className="asset-form-group">
+              <label>Model</label>
+              <input
+                name="model"
+                value={form.model}
                 onChange={handleChange}
+                placeholder="Model"
+                maxLength={100}
+              />
+            </div>
+
+            <div className="asset-form-group">
+              <label>Assigned To</label>
+              <select
+                name="employeeId"
+                value={form.employeeId}
+                onChange={handleChange}
+                disabled={employeesLoading}
               >
-                <option value="Excellent">Excellent</option>
-                <option value="Good">Good</option>
-                <option value="Fair">Fair</option>
-                <option value="Poor">Poor</option>
+                <option value="">Not assigned</option>
+                {employees.map((employee) => (
+                  <option key={employee.id} value={employee.id}>
+                    {employee.firstName} {employee.lastName} (
+                    {employee.employeeNumber})
+                  </option>
+                ))}
               </select>
             </div>
 
-            <div className="hr-asset-form-group">
+            <div className="asset-form-group">
               <label>Status *</label>
               <select
                 name="status"
-                value={formData.status}
+                value={form.status}
                 onChange={handleChange}
+                required
               >
-                <option value="Available">Available</option>
-                <option value="Assigned">Assigned</option>
-                <option value="Maintenance">Maintenance</option>
-                <option value="Retired">Retired</option>
+                {assetStatuses.map((status) => (
+                  <option key={status.value} value={status.value}>
+                    {status.label}
+                  </option>
+                ))}
               </select>
             </div>
-          </div>
-        </div>
 
-        <div className="hr-asset-form-section">
-          <h3>Purchase Information</h3>
-
-          <div className="hr-asset-form-grid">
-            <div className="hr-asset-form-group">
-              <label>Purchase Date *</label>
+            <div className="asset-form-group">
+              <label>Purchase Date</label>
               <input
                 type="date"
                 name="purchaseDate"
-                value={formData.purchaseDate}
-                onChange={handleChange}
-                required
-              />
-            </div>
-
-            <div className="hr-asset-form-group">
-              <label>Purchase Price (TRY)</label>
-              <input
-                type="number"
-                name="purchasePrice"
-                min="0"
-                step="0.01"
-                value={formData.purchasePrice}
+                value={form.purchaseDate}
                 onChange={handleChange}
               />
             </div>
 
-            <div className="hr-asset-form-group">
-              <label>Location *</label>
-              <input
-                name="location"
-                value={formData.location}
-                onChange={handleChange}
-                placeholder="e.g. IT Storage"
-                required
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="hr-asset-form-section">
-          <h3>Assignment Information</h3>
-
-          <div className="hr-asset-form-grid">
-            <div className="hr-asset-form-group">
-              <label>Assigned Employee</label>
-              <input
-                name="assignedTo"
-                value={formData.assignedTo}
-                onChange={handleChange}
-                placeholder="Employee name"
-                disabled={formData.status !== "Assigned"}
-              />
-            </div>
-
-            <div className="hr-asset-form-group">
-              <label>Employee ID</label>
-              <input
-                name="employeeId"
-                value={formData.employeeId}
-                onChange={handleChange}
-                placeholder="e.g. EMP-001"
-                disabled={formData.status !== "Assigned"}
-              />
-            </div>
-
-            <div className="hr-asset-form-group">
+            <div className="asset-form-group">
               <label>Assignment Date</label>
               <input
                 type="date"
-                name="assignedDate"
-                value={formData.assignedDate}
+                name="assignmentDate"
+                value={form.assignmentDate}
                 onChange={handleChange}
-                disabled={formData.status !== "Assigned"}
               />
             </div>
-          </div>
-        </div>
 
-        <div className="hr-asset-form-section">
-          <h3>Additional Information</h3>
+            <div className="asset-form-group">
+              <label>Return Date</label>
+              <input
+                type="date"
+                name="returnDate"
+                value={form.returnDate}
+                onChange={handleChange}
+              />
+            </div>
 
-          <div className="hr-asset-form-grid">
-            <div className="hr-asset-form-group full">
-              <label>Notes</label>
+            <div className="asset-form-group">
+              <label>Description</label>
               <textarea
-                name="notes"
-                value={formData.notes}
+                name="description"
+                value={form.description}
                 onChange={handleChange}
-                placeholder="Additional information about this asset..."
+                placeholder="Additional information..."
+                maxLength={500}
               />
             </div>
           </div>
-        </div>
 
-        <div className="hr-asset-form-actions">
-          <button
-            type="button"
-            className="hr-asset-cancel-btn"
-            onClick={() => navigate("/hr/assets")}
-          >
-            Cancel
-          </button>
+          {error && (
+            <p style={{ color: "#dc2626", fontSize: 13, marginTop: 15 }}>
+              {error}
+            </p>
+          )}
 
-          <button type="submit" className="hr-asset-submit-btn">
-            Create Asset
-          </button>
-        </div>
-      </form>
+          <div className="asset-form-actions">
+            <button
+              type="button"
+              className="asset-form-cancel-btn"
+              onClick={() => navigate("/hr/assets")}
+              disabled={loading}
+            >
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              className="asset-form-primary-btn"
+              disabled={loading || employeesLoading}
+            >
+              {loading ? "Saving..." : "Add Asset"}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }

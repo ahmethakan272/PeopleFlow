@@ -1,154 +1,139 @@
+
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import {
-  getPerformanceById,
-  getPerformances,
-  updatePerformance,
-  getPerformanceRating,
-} from "./performanceData";
+import { ArrowLeft } from "lucide-react";
+import api from "../../../api/axios";
 import "./PerformanceForm.css";
+
+const scoreFields = [
+  { name: "productivityScore", label: "Productivity" },
+  { name: "workQualityScore", label: "Work Quality" },
+  { name: "teamworkScore", label: "Teamwork" },
+  { name: "communicationScore", label: "Communication" },
+  { name: "responsibilityScore", label: "Responsibility" },
+  { name: "problemSolvingScore", label: "Problem Solving" },
+  { name: "disciplineScore", label: "Discipline" },
+];
 
 function EditPerformance() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const [formData, setFormData] = useState({
-    employeeId: "",
-    employeeName: "",
-    department: "",
-    position: "",
-    reviewer: "",
-    reviewPeriod: "",
-    reviewDate: "",
-    score: "",
-    goals: "",
-    achievements: "",
-    strengths: "",
-    improvements: "",
-    comments: "",
-    status: "Pending",
-  });
-
-  const [error, setError] = useState("");
+  const [form, setForm] = useState(null);
+  const [employeeName, setEmployeeName] = useState("");
+  const [employeeNumber, setEmployeeNumber] = useState("");
+  const [evaluatorName, setEvaluatorName] = useState("");
+  const [evaluatorNumber, setEvaluatorNumber] = useState("");
   const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    const performance = getPerformanceById(id);
+    const fetchEvaluation = async () => {
+      try {
+        const response = await api.get(`/performance-evaluations/${id}`);
+        const evaluation = response.data;
 
-    if (!performance) {
-      setError("Performance evaluation not found.");
-      setLoading(false);
-      return;
-    }
+        setForm({
+          evaluationPeriod: evaluation.evaluationPeriod,
+          evaluationDate: evaluation.evaluationDate,
+          productivityScore: evaluation.productivityScore,
+          workQualityScore: evaluation.workQualityScore,
+          teamworkScore: evaluation.teamworkScore,
+          communicationScore: evaluation.communicationScore,
+          responsibilityScore: evaluation.responsibilityScore,
+          problemSolvingScore: evaluation.problemSolvingScore,
+          disciplineScore: evaluation.disciplineScore,
+          comment: evaluation.comment || "",
+          strengths: evaluation.strengths || "",
+          areasForImprovement: evaluation.areasForImprovement || "",
+          periodStartDate: evaluation.periodStartDate,
+          periodEndDate: evaluation.periodEndDate,
+        });
 
-    setFormData({
-      employeeId: performance.employeeId || "",
-      employeeName: performance.employeeName || "",
-      department: performance.department || "",
-      position: performance.position || "",
-      reviewer: performance.reviewer || "",
-      reviewPeriod: performance.reviewPeriod || "",
-      reviewDate: performance.reviewDate || "",
-      score: performance.score ?? "",
-      goals: performance.goals || "",
-      achievements: performance.achievements || "",
-      strengths: performance.strengths || "",
-      improvements: performance.improvements || "",
-      comments: performance.comments || "",
-      status: performance.status || "Pending",
-    });
+        setEmployeeName(evaluation.employeeName || "");
+        setEmployeeNumber(evaluation.employeeNumber || "");
+        setEvaluatorName(evaluation.evaluatorName || "");
+        setEvaluatorNumber(evaluation.evaluatorNumber || "");
+      } catch (err) {
+        setError(
+          err.response?.data?.message ||
+            "Performance evaluation could not be loaded."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
 
-    setLoading(false);
+    fetchEvaluation();
   }, [id]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
 
-    setFormData((prev) => ({
-      ...prev,
+    setForm((current) => ({
+      ...current,
       [name]: value,
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
-    const requiredFields = [
-      "employeeId",
-      "employeeName",
-      "department",
-      "position",
-      "reviewer",
-      "reviewPeriod",
-      "reviewDate",
-    ];
-
-    const missingField = requiredFields.some(
-      (field) => !String(formData[field]).trim()
-    );
-
-    if (missingField) {
-      setError("Please fill in all required fields.");
+    if (form.periodStartDate > form.periodEndDate) {
+      setError("Period start date cannot be after period end date.");
       return;
     }
 
-    const score = Number(formData.score);
-
-    if (formData.status === "Completed" && formData.score === "") {
-      setError("A score is required for completed evaluations.");
+    if (
+      form.evaluationDate < form.periodStartDate ||
+      form.evaluationDate > form.periodEndDate
+    ) {
+      setError("Evaluation date must be within the evaluation period.");
       return;
     }
 
-    if (formData.score !== "" && (score < 0 || score > 100)) {
-      setError("Score must be between 0 and 100.");
-      return;
-    }
-
-    if (formData.status === "Completed" && score <= 0) {
-      setError("Completed evaluations must have a score greater than 0.");
-      return;
-    }
-
-    const duplicate = getPerformances().some(
-      (performance) =>
-        performance.id !== id &&
-        performance.employeeId === formData.employeeId &&
-        performance.reviewPeriod === formData.reviewPeriod
-    );
-
-    if (duplicate) {
-      setError("An evaluation already exists for this employee and period.");
-      return;
-    }
-
-    const updatedData = {
-      ...formData,
-      score: formData.score === "" ? 0 : score,
-      rating:
-        formData.status === "Pending"
-          ? "Not Rated"
-          : getPerformanceRating(score),
+    const payload = {
+      ...form,
+      productivityScore: Number(form.productivityScore),
+      workQualityScore: Number(form.workQualityScore),
+      teamworkScore: Number(form.teamworkScore),
+      communicationScore: Number(form.communicationScore),
+      responsibilityScore: Number(form.responsibilityScore),
+      problemSolvingScore: Number(form.problemSolvingScore),
+      disciplineScore: Number(form.disciplineScore),
     };
 
-    updatePerformance(id, updatedData);
-    navigate(`/hr/performances/${id}`);
+    try {
+      setSubmitting(true);
+      await api.put(`/performance-evaluations/${id}`, payload);
+      navigate("/hr/performances");
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          "Performance evaluation could not be updated."
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (loading) {
-    return <div className="performance-form-page">Loading...</div>;
+    return <div className="performance-form-page">Loading evaluation...</div>;
   }
 
-  if (error && !formData.employeeId) {
+  if (!form) {
     return (
       <div className="performance-form-page">
-        <div className="performance-error">{error}</div>
+        <p className="performance-form-error">
+          {error || "Performance evaluation not found."}
+        </p>
         <button
-          type="button"
-          className="performance-cancel-btn"
+          className="performance-back-btn"
           onClick={() => navigate("/hr/performances")}
         >
-          Back to Performances
+          Back to Evaluations
         </button>
       </div>
     );
@@ -161,189 +146,151 @@ function EditPerformance() {
           <h1>Edit Performance Evaluation</h1>
           <p>Update employee performance evaluation details.</p>
         </div>
+
+        <button
+          className="performance-back-btn"
+          type="button"
+          onClick={() => navigate("/hr/performances")}
+        >
+          <ArrowLeft size={17} />
+          Back
+        </button>
       </div>
 
-      {error && <div className="performance-error">{error}</div>}
-
-      <form className="performance-form" onSubmit={handleSubmit}>
-        <div className="performance-form-section">
-          <h3>Employee Information</h3>
-
-          <div className="performance-form-grid">
-            <div className="performance-form-group">
-              <label>Employee ID *</label>
-              <input
-                name="employeeId"
-                value={formData.employeeId}
-                onChange={handleChange}
-                required
-              />
-            </div>
-
-            <div className="performance-form-group">
-              <label>Employee Name *</label>
-              <input
-                name="employeeName"
-                value={formData.employeeName}
-                onChange={handleChange}
-                required
-              />
-            </div>
-
-            <div className="performance-form-group">
-              <label>Department *</label>
-              <input
-                name="department"
-                value={formData.department}
-                onChange={handleChange}
-                required
-              />
-            </div>
-
-            <div className="performance-form-group">
-              <label>Position *</label>
-              <input
-                name="position"
-                value={formData.position}
-                onChange={handleChange}
-                required
-              />
-            </div>
+      <form className="performance-form-card" onSubmit={handleSubmit}>
+        <div className="performance-form-grid">
+          <div className="performance-form-group">
+            <label>Employee</label>
+            <input
+              value={`${employeeName} (${employeeNumber})`}
+              readOnly
+            />
           </div>
-        </div>
 
-        <div className="performance-form-section">
-          <h3>Evaluation Details</h3>
+          <div className="performance-form-group">
+            <label>Evaluator</label>
+            <input
+              value={`${evaluatorName} (${evaluatorNumber})`}
+              readOnly
+            />
+          </div>
 
-          <div className="performance-form-grid">
-            <div className="performance-form-group">
-              <label>Reviewer *</label>
-              <input
-                name="reviewer"
-                value={formData.reviewer}
-                onChange={handleChange}
-                required
-              />
-            </div>
+          <div className="performance-form-group">
+            <label>Evaluation Period</label>
+            <select
+              name="evaluationPeriod"
+              value={form.evaluationPeriod}
+              onChange={handleChange}
+              required
+            >
+              <option value="MONTHLY">Monthly</option>
+              <option value="QUARTERLY">Quarterly</option>
+              <option value="SEMI_ANNUALLY">Semi-annually</option>
+              <option value="ANNUALLY">Annually</option>
+            </select>
+          </div>
 
-            <div className="performance-form-group">
-              <label>Review Period *</label>
-              <input
-                name="reviewPeriod"
-                value={formData.reviewPeriod}
-                onChange={handleChange}
-                placeholder="e.g. Q4 2026"
-                required
-              />
-            </div>
+          <div className="performance-form-group">
+            <label>Evaluation Date</label>
+            <input
+              type="date"
+              name="evaluationDate"
+              value={form.evaluationDate}
+              onChange={handleChange}
+              max={new Date().toISOString().slice(0, 10)}
+              required
+            />
+          </div>
 
-            <div className="performance-form-group">
-              <label>Review Date *</label>
-              <input
-                type="date"
-                name="reviewDate"
-                value={formData.reviewDate}
-                onChange={handleChange}
-                required
-              />
-            </div>
+          <div className="performance-form-group">
+            <label>Period Start Date</label>
+            <input
+              type="date"
+              name="periodStartDate"
+              value={form.periodStartDate}
+              onChange={handleChange}
+              required
+            />
+          </div>
 
-            <div className="performance-form-group">
-              <label>Score (0–100)</label>
+          <div className="performance-form-group">
+            <label>Period End Date</label>
+            <input
+              type="date"
+              name="periodEndDate"
+              value={form.periodEndDate}
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          {scoreFields.map((field) => (
+            <div className="performance-form-group" key={field.name}>
+              <label>{field.label} Score (1-10)</label>
               <input
                 type="number"
-                name="score"
-                min="0"
-                max="100"
-                value={formData.score}
+                name={field.name}
+                min="1"
+                max="10"
+                step="1"
+                value={form[field.name]}
                 onChange={handleChange}
+                required
               />
-              <div className="performance-score-preview">
-                Rating:{" "}
-                {formData.status === "Pending"
-                  ? "Not Rated"
-                  : formData.score !== ""
-                    ? getPerformanceRating(Number(formData.score))
-                    : "Not Rated"}
-              </div>
             </div>
+          ))}
 
-            <div className="performance-form-group">
-              <label>Status *</label>
-              <select
-                name="status"
-                value={formData.status}
-                onChange={handleChange}
-              >
-                <option value="Pending">Pending</option>
-                <option value="Completed">Completed</option>
-              </select>
-            </div>
+          <div className="performance-form-group full">
+            <label>Comment</label>
+            <textarea
+              name="comment"
+              value={form.comment}
+              onChange={handleChange}
+              maxLength={500}
+              rows="3"
+            />
+          </div>
+
+          <div className="performance-form-group full">
+            <label>Strengths</label>
+            <textarea
+              name="strengths"
+              value={form.strengths}
+              onChange={handleChange}
+              maxLength={1000}
+              rows="3"
+            />
+          </div>
+
+          <div className="performance-form-group full">
+            <label>Areas for Improvement</label>
+            <textarea
+              name="areasForImprovement"
+              value={form.areasForImprovement}
+              onChange={handleChange}
+              maxLength={1000}
+              rows="3"
+            />
           </div>
         </div>
 
-        <div className="performance-form-section">
-          <h3>Performance Feedback</h3>
+        {error && <p className="performance-form-error">{error}</p>}
 
-          <div className="performance-form-grid">
-            <div className="performance-form-group full">
-              <label>Goals</label>
-              <textarea
-                name="goals"
-                value={formData.goals}
-                onChange={handleChange}
-              />
-            </div>
-
-            <div className="performance-form-group full">
-              <label>Achievements</label>
-              <textarea
-                name="achievements"
-                value={formData.achievements}
-                onChange={handleChange}
-              />
-            </div>
-
-            <div className="performance-form-group full">
-              <label>Strengths</label>
-              <textarea
-                name="strengths"
-                value={formData.strengths}
-                onChange={handleChange}
-              />
-            </div>
-
-            <div className="performance-form-group full">
-              <label>Areas for Improvement</label>
-              <textarea
-                name="improvements"
-                value={formData.improvements}
-                onChange={handleChange}
-              />
-            </div>
-
-            <div className="performance-form-group full">
-              <label>Additional Comments</label>
-              <textarea
-                name="comments"
-                value={formData.comments}
-                onChange={handleChange}
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="performance-form-actions">
+        <div className="performance-form-footer">
           <button
             type="button"
             className="performance-cancel-btn"
-            onClick={() => navigate(`/hr/performances/${id}`)}
+            onClick={() => navigate("/hr/performances")}
           >
             Cancel
           </button>
 
-          <button type="submit" className="performance-submit-btn">
-            Update Evaluation
+          <button
+            type="submit"
+            className="performance-submit-btn"
+            disabled={submitting}
+          >
+            {submitting ? "Saving..." : "Save Changes"}
           </button>
         </div>
       </form>

@@ -1,7 +1,7 @@
+
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Pencil, ExternalLink } from "lucide-react";
-import { useAuth } from "../../../context/AuthContext";
 import api from "../../../api/axios";
 import "./ExpenseClaimDetails.css";
 
@@ -45,13 +45,10 @@ const formatDateTime = (dateTime) => {
 function ExpenseClaimDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { roles } = useAuth();
 
   const [claim, setClaim] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
-  const canManage = roles.includes("ADMIN") || roles.includes("HR");
 
   useEffect(() => {
     const fetchClaim = async () => {
@@ -114,17 +111,15 @@ function ExpenseClaimDetails() {
             <ArrowLeft size={16} /> Back
           </button>
 
-          {canManage && (
-            <button
-              type="button"
-              className="expense-details-edit"
-              onClick={() =>
-                navigate(`/admin/expense-claims/${claim.id}/edit`)
-              }
-            >
-              <Pencil size={16} /> Edit Claim
-            </button>
-          )}
+          <button
+            type="button"
+            className="expense-details-edit"
+            onClick={() =>
+              navigate(`/admin/expense-claims/${claim.id}/edit`)
+            }
+          >
+            <Pencil size={16} /> Edit Claim
+          </button>
         </div>
       </div>
 

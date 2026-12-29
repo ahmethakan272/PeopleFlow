@@ -1,211 +1,338 @@
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  Plus, Search, Eye, Edit, Trash2, BriefcaseBusiness, Users
+  Search,
+  Plus,
+  Users,
+  UserCheck,
+  CalendarDays,
+  Clock,
+  Pencil,
+  Eye,
+  BriefcaseBusiness,
 } from "lucide-react";
-import {
-  getRecruitments,
-  deleteRecruitment,
-} from "./recruitmentData";
+import api from "../../../api/axios";
 import "./Recruitments.css";
+
+const statusLabels = {
+  APPLIED: "Applied",
+  UNDER_REVIEW: "Under Review",
+  INTERVIEW_SCHEDULED: "Interview Scheduled",
+  INTERVIEWED: "Interviewed",
+  OFFER_SENT: "Offer Sent",
+  HIRED: "Hired",
+  REJECTED: "Rejected",
+  WITHDRAWN: "Withdrawn",
+};
+
+function formatDate(date) {
+  if (!date) return "—";
+
+  return new Date(`${date}T00:00:00`).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
 
 function Recruitments() {
   const navigate = useNavigate();
-  const [recruitments, setRecruitments] = useState(getRecruitments());
-  const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("All");
 
-  const filteredRecruitments = recruitments.filter((item) => {
-    const search = searchTerm.toLowerCase();
+  const [candidates, setCandidates] = useState([]);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("ALL");
+  const [positionFilter, setPositionFilter] = useState("ALL");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-    const matchesSearch =
-      item.jobTitle.toLowerCase().includes(search) ||
-      item.department.toLowerCase().includes(search) ||
-      item.location.toLowerCase().includes(search);
+  useEffect(() => {
+    fetchRecruitments();
+  }, []);
 
-    const matchesStatus =
-      statusFilter === "All" || item.status === statusFilter;
+  const fetchRecruitments = async () => {
+    setLoading(true);
+    setError("");
 
-    return matchesSearch && matchesStatus;
-  });
-
-  const handleDelete = (id) => {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this recruitment?"
-    );
-
-    if (!confirmed) return;
-
-    deleteRecruitment(id);
-    setRecruitments(getRecruitments());
+    try {
+      const response = await api.get("/recruitments");
+      setCandidates(response.data || []);
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          "Recruitment applications could not be loaded."
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const openCount = recruitments.filter(
-    (item) => item.status === "Open"
-  ).length;
-
-  const totalApplicants = recruitments.reduce(
-    (total, item) => total + Number(item.applicants || 0),
-    0
+  const positions = useMemo(
+    () => [
+      ...new Set(
+        candidates
+          .map((item) => item.appliedPosition || item.positionTitle)
+          .filter(Boolean)
+      ),
+    ],
+    [candidates]
   );
 
+  const filteredCandidates = useMemo(() => {
+    return candidates.filter((candidate) => {
+      const searchValue = search.toLowerCase();
+
+      const fullName =
+        `${candidate.candidateFirstName || ""} ${
+          candidate.candidateLastName || ""
+        }`.toLowerCase();
+
+      const searchMatch =
+        fullName.includes(searchValue) ||
+        (candidate.email || "").toLowerCase().includes(searchValue);
+
+      const statusMatch =
+        statusFilter === "ALL" || candidate.status === statusFilter;
+
+      const candidatePosition =
+        candidate.appliedPosition || candidate.positionTitle || "";
+
+      const positionMatch =
+        positionFilter === "ALL" ||
+        candidatePosition === positionFilter;
+
+      return searchMatch && statusMatch && positionMatch;
+    });
+  }, [candidates, search, statusFilter, positionFilter]);
+
+  const stats = {
+    total: candidates.length,
+    reviewing: candidates.filter(
+      (item) => item.status === "UNDER_REVIEW"
+    ).length,
+    interviews: candidates.filter((item) =>
+      ["INTERVIEW_SCHEDULED", "INTERVIEWED"].includes(item.status)
+    ).length,
+    accepted: candidates.filter(
+      (item) => item.status === "HIRED"
+    ).length,
+  };
+
   return (
-    <div className="hr-recruitments-page">
-      <div className="hr-recruitments-header">
+    <div className="recruitments-page">
+      <div className="recruitments-header">
         <div>
-          <h1>Recruitments</h1>
-          <p>Manage job openings and recruitment processes.</p>
+          <h1>Recruitment</h1>
+          <p>Manage candidates and track the hiring process.</p>
         </div>
 
         <button
-          className="hr-recruitment-add-btn"
+          className="recruitment-primary-btn"
           onClick={() => navigate("/hr/recruitments/create")}
         >
           <Plus size={18} />
-          Add Recruitment
+          Add Candidate
         </button>
       </div>
 
-      <div className="hr-recruitment-stats">
-        <div className="hr-recruitment-stat-card">
-          <div className="hr-recruitment-stat-icon blue">
-            <BriefcaseBusiness size={22} />
+      {error && <div className="recruitment-form-error">{error}</div>}
+
+      <div className="recruitment-stats">
+        <div className="recruitment-stat-card">
+          <div className="recruitment-stat-icon blue">
+            <Users size={21} />
           </div>
           <div>
-            <span>Total Job Openings</span>
-            <strong>{recruitments.length}</strong>
+            <span>Total Candidates</span>
+            <h3>{stats.total}</h3>
           </div>
         </div>
 
-        <div className="hr-recruitment-stat-card">
-          <div className="hr-recruitment-stat-icon green">
-            <BriefcaseBusiness size={22} />
+        <div className="recruitment-stat-card">
+          <div className="recruitment-stat-icon orange">
+            <Clock size={21} />
           </div>
           <div>
-            <span>Open Positions</span>
-            <strong>{openCount}</strong>
+            <span>Under Review</span>
+            <h3>{stats.reviewing}</h3>
           </div>
         </div>
 
-        <div className="hr-recruitment-stat-card">
-          <div className="hr-recruitment-stat-icon purple">
-            <Users size={22} />
+        <div className="recruitment-stat-card">
+          <div className="recruitment-stat-icon purple">
+            <CalendarDays size={21} />
           </div>
           <div>
-            <span>Total Applicants</span>
-            <strong>{totalApplicants}</strong>
+            <span>Interviews</span>
+            <h3>{stats.interviews}</h3>
+          </div>
+        </div>
+
+        <div className="recruitment-stat-card">
+          <div className="recruitment-stat-icon green">
+            <UserCheck size={21} />
+          </div>
+          <div>
+            <span>Hired</span>
+            <h3>{stats.accepted}</h3>
           </div>
         </div>
       </div>
 
-      <div className="hr-recruitment-content">
-        <div className="hr-recruitment-toolbar">
-          <div className="hr-recruitment-search">
-            <Search size={18} />
-            <input
-              type="text"
-              placeholder="Search job title, department or location..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
+      <div className="recruitment-table-card">
+        <div className="recruitment-table-header">
+          <div>
+            <h2>Candidate Applications</h2>
+            <p>View and manage all candidate applications.</p>
           </div>
 
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-          >
-            <option value="All">All Statuses</option>
-            <option value="Open">Open</option>
-            <option value="Closed">Closed</option>
-            <option value="On Hold">On Hold</option>
-          </select>
+          <div className="recruitment-filters">
+            <div className="recruitment-search">
+              <Search size={17} />
+              <input
+                type="text"
+                placeholder="Search candidates..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+            >
+              <option value="ALL">All Statuses</option>
+              {Object.entries(statusLabels).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={positionFilter}
+              onChange={(e) => setPositionFilter(e.target.value)}
+            >
+              <option value="ALL">All Positions</option>
+              {positions.map((position) => (
+                <option key={position} value={position}>
+                  {position}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
-        <div className="hr-recruitment-table-wrapper">
-          <table className="hr-recruitment-table">
+        <div className="recruitment-table-wrapper">
+          <table className="recruitment-table">
             <thead>
               <tr>
-                <th>Job Title</th>
-                <th>Department</th>
-                <th>Employment Type</th>
-                <th>Location</th>
-                <th>Openings</th>
-                <th>Applicants</th>
-                <th>Deadline</th>
+                <th>Candidate</th>
+                <th>Position</th>
+                <th>Applied Date</th>
+                <th>Interview Date</th>
+                <th>Reviewer</th>
                 <th>Status</th>
                 <th>Actions</th>
               </tr>
             </thead>
 
             <tbody>
-              {filteredRecruitments.length > 0 ? (
-                filteredRecruitments.map((item) => (
-                  <tr key={item.id}>
-                    <td>
-                      <div className="hr-recruitment-job">
-                        <div className="hr-recruitment-avatar">
-                          <BriefcaseBusiness size={18} />
+              {loading ? (
+                <tr>
+                  <td colSpan={7} className="recruitment-empty">
+                    Loading candidates...
+                  </td>
+                </tr>
+              ) : filteredCandidates.length > 0 ? (
+                filteredCandidates.map((candidate) => {
+                  const fullName =
+                    `${candidate.candidateFirstName || ""} ${
+                      candidate.candidateLastName || ""
+                    }`.trim();
+
+                  const statusLabel =
+                    statusLabels[candidate.status] || candidate.status;
+
+                  const position =
+                    candidate.appliedPosition ||
+                    candidate.positionTitle ||
+                    "—";
+
+                  return (
+                    <tr key={candidate.id}>
+                      <td>
+                        <div className="candidate-cell">
+                          <div className="candidate-avatar">
+                            {fullName.charAt(0).toUpperCase() || "?"}
+                          </div>
+                          <div>
+                            <strong>{fullName || "Unnamed Candidate"}</strong>
+                            <span>{candidate.email}</span>
+                          </div>
                         </div>
-                        <strong>{item.jobTitle}</strong>
-                      </div>
-                    </td>
+                      </td>
 
-                    <td>{item.department}</td>
-                    <td>{item.employmentType}</td>
-                    <td>{item.location}</td>
-                    <td>{item.openings}</td>
-                    <td>{item.applicants}</td>
-                    <td>{item.deadline}</td>
+                      <td>
+                        <div className="candidate-position">
+                          <BriefcaseBusiness size={15} />
+                          {position}
+                        </div>
+                      </td>
 
-                    <td>
-                      <span
-                        className={`hr-recruitment-status ${item.status.toLowerCase().replace(" ", "-")}`}
-                      >
-                        {item.status}
-                      </span>
-                    </td>
+                      <td>{formatDate(candidate.applicationDate)}</td>
+                      <td>{formatDate(candidate.interviewDate)}</td>
+                      <td>{candidate.reviewerName || "—"}</td>
 
-                    <td>
-                      <div className="hr-recruitment-actions">
-                        <button
-                          title="View"
-                          onClick={() =>
-                            navigate(`/hr/recruitments/${item.id}`)
-                          }
+                      <td>
+                        <span
+                          className={`recruitment-status ${(candidate.status || "unknown").toLowerCase()}`}
                         >
-                          <Eye size={17} />
-                        </button>
+                          {statusLabel}
+                        </span>
+                      </td>
 
-                        <button
-                          title="Edit"
-                          onClick={() =>
-                            navigate(`/hr/recruitments/${item.id}/edit`)
-                          }
-                        >
-                          <Edit size={17} />
-                        </button>
+                      <td>
+                        <div className="recruitment-actions">
+                          <button
+                            className="recruitment-icon-btn"
+                            title="View Details"
+                            onClick={() =>
+                              navigate(`/hr/recruitments/${candidate.id}`)
+                            }
+                          >
+                            <Eye size={16} />
+                          </button>
 
-                        <button
-                          title="Delete"
-                          className="delete"
-                          onClick={() => handleDelete(item.id)}
-                        >
-                          <Trash2 size={17} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
+                          <button
+                            className="recruitment-icon-btn edit"
+                            title="Edit"
+                            onClick={() =>
+                              navigate(
+                                `/hr/recruitments/${candidate.id}/edit`
+                              )
+                            }
+                          >
+                            <Pencil size={16} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
               ) : (
                 <tr>
-                  <td colSpan="9" className="hr-recruitment-empty">
-                    No recruitment records found.
+                  <td colSpan={7} className="recruitment-empty">
+                    No candidates found.
                   </td>
                 </tr>
               )}
             </tbody>
           </table>
+        </div>
+
+        <div className="recruitment-table-footer">
+          Showing {filteredCandidates.length} of {candidates.length} candidates
         </div>
       </div>
     </div>

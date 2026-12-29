@@ -1,3 +1,4 @@
+
 package org.example.peopleflow.controller;
 
 import org.example.peopleflow.dto.request.UserCreateRequestDto;
@@ -26,7 +27,7 @@ public class UserController {
     }
 
     // CREATE USER
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @PostMapping
     public ResponseEntity<UserResponseDto> createUser(
             @Valid @RequestBody UserCreateRequestDto dto) {
@@ -36,7 +37,7 @@ public class UserController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    // GET CURRENT LOGGED-IN USER kendi bılgısıne erişme saglar
+    // GET CURRENT LOGGED-IN USER
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/me")
     public ResponseEntity<UserResponseDto> getCurrentUser(
@@ -48,7 +49,7 @@ public class UserController {
     }
 
     // FIND ALL USERS
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @GetMapping
     public ResponseEntity<List<UserResponseDto>> getAllUsers() {
 
@@ -56,7 +57,7 @@ public class UserController {
     }
 
     // FIND BY USERNAME
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @GetMapping("/username/{username}")
     public ResponseEntity<UserResponseDto> getUserByUsername(
             @PathVariable String username) {
@@ -65,7 +66,7 @@ public class UserController {
     }
 
     // FIND BY EMAIL
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @GetMapping("/email/{email}")
     public ResponseEntity<UserResponseDto> getUserByEmail(
             @PathVariable String email) {
@@ -74,7 +75,7 @@ public class UserController {
     }
 
     // EXISTS BY USERNAME
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @GetMapping("/exists/username/{username}")
     public ResponseEntity<Boolean> existsByUsername(
             @PathVariable String username) {
@@ -83,7 +84,7 @@ public class UserController {
     }
 
     // EXISTS BY EMAIL
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @GetMapping("/exists/email/{email}")
     public ResponseEntity<Boolean> existsByEmail(
             @PathVariable String email) {
@@ -92,7 +93,7 @@ public class UserController {
     }
 
     // EXISTS BY ID
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @GetMapping("/exists/{id}")
     public ResponseEntity<Boolean> existsById(@PathVariable Long id) {
 
@@ -100,7 +101,7 @@ public class UserController {
     }
 
     // COUNT USERS
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @GetMapping("/count")
     public ResponseEntity<Long> countUsers() {
 
@@ -108,7 +109,7 @@ public class UserController {
     }
 
     // FIND BY ID
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @GetMapping("/{id}")
     public ResponseEntity<UserResponseDto> getUserById(
             @PathVariable Long id) {
@@ -117,7 +118,7 @@ public class UserController {
     }
 
     // UPDATE USER
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @PutMapping("/{id}")
     public ResponseEntity<UserResponseDto> updateUser(
             @PathVariable Long id,
@@ -127,7 +128,7 @@ public class UserController {
     }
 
     // UPDATE PASSWORD
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @PutMapping("/{id}/password")
     public ResponseEntity<Void> updatePassword(
             @PathVariable Long id,
@@ -138,7 +139,7 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
 
-    // DELETE USER
+    // DELETE USER - ADMIN ONLY
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteUser(@PathVariable Long id) {

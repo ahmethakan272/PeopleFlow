@@ -1,138 +1,112 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import {
-  ArrowLeft,
-  Edit,
-  CalendarDays,
-  PartyPopper,
-  Building2,
-  Clock,
-} from "lucide-react";
-import {
-  getHolidayById,
-  formatHolidayDate,
-} from "./holidaysData";
+import { ArrowLeft, Pencil, CalendarDays } from "lucide-react";
+import { useAuth } from "../../../context/AuthContext";
+import api from "../../../api/axios";
 import "./HolidayDetails.css";
 
+function formatHolidayDate(date) {
+  if (!date) return "-";
+
+  return new Date(`${date}T00:00:00`).toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  });
+}
+
 function HolidayDetails() {
-  const navigate = useNavigate();
   const { id } = useParams();
+  const navigate = useNavigate();
+  const { roles } = useAuth();
+
+  const canManage =
+    roles.includes("ADMIN") || roles.includes("HR");
 
   const [holiday, setHoliday] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setHoliday(getHolidayById(id));
-  }, [id]);
+    const fetchHoliday = async () => {
+      try {
+        setLoading(true);
 
-  if (!holiday) {
-    return (
-      <div className="hr-holiday-details-page">
-        <button
-          className="hr-holiday-details-back"
-          onClick={() => navigate("/hr/holidays")}
-        >
-          <ArrowLeft size={18} />
-          Back to Holidays
-        </button>
+        const response = await api.get(`/holidays/${id}`);
+        setHoliday(response.data);
+      } catch (error) {
+        console.error("Holiday details error:", error);
 
-        <h2>Holiday not found.</h2>
-      </div>
-    );
+        alert(
+          error.response?.data?.message ||
+            "Holiday could not be found."
+        );
+
+        navigate("/hr/holidays");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchHoliday();
+  }, [id, navigate]);
+
+  if (loading) {
+    return <p>Loading holiday details...</p>;
   }
 
+  if (!holiday) return null;
+
   return (
-    <div className="hr-holiday-details-page">
-      <div className="hr-holiday-details-header">
-        <button
-          className="hr-holiday-details-back"
-          onClick={() => navigate("/hr/holidays")}
-        >
-          <ArrowLeft size={18} />
-          Back to Holidays
-        </button>
+    <div className="holiday-details-page">
+      <div className="holiday-details-header">
+        <div>
+          <button
+            className="holiday-details-back"
+            type="button"
+            onClick={() => navigate("/hr/holidays")}
+          >
+            <ArrowLeft size={17} /> Back to Holidays
+          </button>
 
-        <button
-          className="hr-holiday-details-edit"
-          onClick={() => navigate(`/hr/holidays/${id}/edit`)}
-        >
-          <Edit size={17} />
-          Edit Holiday
-        </button>
-      </div>
-
-      <div className="hr-holiday-details-title-card">
-        <div className="hr-holiday-details-icon">
-          {holiday.isOfficial ? (
-            <PartyPopper size={28} />
-          ) : (
-            <Building2 size={28} />
-          )}
+          <h1>Holiday Details</h1>
+          <p>View holiday information.</p>
         </div>
 
-        <div className="hr-holiday-details-title-content">
-          <span className="hr-holiday-details-id">{holiday.id}</span>
-          <h1>{holiday.name}</h1>
-          <p>{holiday.type} Holiday</p>
-        </div>
-
-        <span
-          className={`hr-holiday-details-status ${
-            holiday.status?.toLowerCase()
-          }`}
-        >
-          {holiday.status}
-        </span>
+        {canManage && (
+          <button
+            className="holiday-details-edit"
+            type="button"
+            onClick={() => navigate(`/hr/holidays/${id}/edit`)}
+          >
+            <Pencil size={17} /> Edit Holiday
+          </button>
+        )}
       </div>
 
-      <div className="hr-holiday-details-stats">
-        <div className="hr-holiday-details-stat">
-          <CalendarDays size={22} />
+      <div className="holiday-details-card">
+        <div className="holiday-details-title">
+          <div className="holiday-details-icon">
+            <CalendarDays size={26} />
+          </div>
+
+          <div>
+            <h2>{holiday.name}</h2>
+            <span
+              className={`holiday-type-badge ${
+                holiday.officialHoliday ? "official" : "company"
+              }`}
+            >
+              {holiday.officialHoliday
+                ? "Official Holiday"
+                : "Company Holiday"}
+            </span>
+          </div>
+        </div>
+
+        <div className="holiday-details-grid">
           <div>
             <span>Start Date</span>
-            <strong>{formatHolidayDate(holiday.date)}</strong>
-          </div>
-        </div>
-
-        <div className="hr-holiday-details-stat">
-          <Clock size={22} />
-          <div>
-            <span>End Date</span>
-            <strong>{formatHolidayDate(holiday.endDate)}</strong>
-          </div>
-        </div>
-
-        <div className="hr-holiday-details-stat">
-          <PartyPopper size={22} />
-          <div>
-            <span>Official Holiday</span>
-            <strong>{holiday.isOfficial ? "Yes" : "No"}</strong>
-          </div>
-        </div>
-      </div>
-
-      <div className="hr-holiday-details-card">
-        <h2>Holiday Information</h2>
-
-        <div className="hr-holiday-details-list">
-          <div>
-            <span>Holiday Name</span>
-            <strong>{holiday.name}</strong>
-          </div>
-
-          <div>
-            <span>Holiday ID</span>
-            <strong>{holiday.id}</strong>
-          </div>
-
-          <div>
-            <span>Type</span>
-            <strong>{holiday.type}</strong>
-          </div>
-
-          <div>
-            <span>Start Date</span>
-            <strong>{formatHolidayDate(holiday.date)}</strong>
+            <strong>{formatHolidayDate(holiday.startDate)}</strong>
           </div>
 
           <div>
@@ -141,22 +115,30 @@ function HolidayDetails() {
           </div>
 
           <div>
-            <span>Official Holiday</span>
-            <strong>{holiday.isOfficial ? "Yes" : "No"}</strong>
+            <span>Holiday Type</span>
+            <strong>
+              {holiday.officialHoliday ? "Official" : "Company"}
+            </strong>
           </div>
 
           <div>
             <span>Status</span>
-            <strong>{holiday.status}</strong>
+            <strong
+              className={
+                holiday.active ? "active-text" : "inactive-text"
+              }
+            >
+              {holiday.active ? "Active" : "Inactive"}
+            </strong>
+          </div>
+
+          <div className="holiday-details-description">
+            <span>Description</span>
+            <p>
+              {holiday.description || "No description provided."}
+            </p>
           </div>
         </div>
-      </div>
-
-      <div className="hr-holiday-details-card">
-        <h2>Description</h2>
-        <p className="hr-holiday-details-description">
-          {holiday.description || "No description provided."}
-        </p>
       </div>
     </div>
   );

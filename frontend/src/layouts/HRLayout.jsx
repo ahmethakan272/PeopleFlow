@@ -14,6 +14,7 @@ import {
   GraduationCap,
   CalendarDays,
   Bell,
+   UserCog,
 } from "lucide-react";
 
 import Sidebar from "../components/layout/Sidebar";
@@ -37,6 +38,7 @@ const menuItems = [
   { path: "hr/onboarding-tasks", label: "Onboarding", icon: Rocket },
   { path: "hr/trainings", label: "Training", icon: GraduationCap },
   { path: "hr/holidays", label: "Holidays", icon: CalendarDays },
+  { path: "hr/users", label: "User Management", icon: UserCog },
 ];
 
 function HRLayout() {

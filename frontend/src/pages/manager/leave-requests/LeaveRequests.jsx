@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -9,13 +8,10 @@ import {
   XCircle,
   Eye,
   Users,
+  Plus,
 } from "lucide-react";
 
-import {
-  getLeaveRequests,
-  updateLeaveRequestStatus,
-} from "./leaveRequestsData";
-
+import api from "../../../api/axios";
 import "./LeaveRequests.css";
 
 function LeaveRequests() {
@@ -24,27 +20,61 @@ function LeaveRequests() {
   const [requests, setRequests] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [actionLoading, setActionLoading] = useState(null);
+
+  const fetchRequests = async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const response = await api.get("/leave-requests/department");
+
+      const departmentRequests = Array.isArray(response.data)
+        ? response.data
+        : [];
+
+      departmentRequests.sort(
+        (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+      );
+
+      setRequests(departmentRequests);
+    } catch (err) {
+      console.error("Leave requests fetch error:", err);
+      setError(
+        err.response?.data?.message ||
+          "Leave requests could not be loaded."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    setRequests(getLeaveRequests());
+    fetchRequests();
   }, []);
 
-  const stats = useMemo(() => ({
-    total: requests.length,
-    pending: requests.filter((item) => item.status === "Pending").length,
-    approved: requests.filter((item) => item.status === "Approved").length,
-    rejected: requests.filter((item) => item.status === "Rejected").length,
-  }), [requests]);
+  const stats = useMemo(
+    () => ({
+      total: requests.length,
+      pending: requests.filter((item) => item.status === "PENDING").length,
+      approved: requests.filter((item) => item.status === "APPROVED").length,
+      rejected: requests.filter((item) => item.status === "REJECTED").length,
+    }),
+    [requests]
+  );
 
   const filteredRequests = useMemo(() => {
     return requests.filter((request) => {
       const search = searchTerm.toLowerCase();
 
       const matchesSearch =
-        request.employeeName.toLowerCase().includes(search) ||
-        request.employeeId.toLowerCase().includes(search) ||
-        request.leaveType.toLowerCase().includes(search) ||
-        request.department.toLowerCase().includes(search);
+        (request.employeeName || "").toLowerCase().includes(search) ||
+        String(request.employeeId || "").includes(search) ||
+        (request.employeeNumber || "").toLowerCase().includes(search) ||
+        (request.leaveType || "").toLowerCase().includes(search) ||
+        String(request.id).includes(search);
 
       const matchesStatus =
         statusFilter === "All" || request.status === statusFilter;
@@ -53,20 +83,61 @@ function LeaveRequests() {
     });
   }, [requests, searchTerm, statusFilter]);
 
-  const handleStatusChange = (id, status) => {
-    const message =
-      status === "Approved"
-        ? "Are you sure you want to approve this leave request?"
-        : "Are you sure you want to reject this leave request?";
+  const handleStatusChange = async (id, status) => {
+    const isApprove = status === "APPROVED";
+
+    const message = isApprove
+      ? "Are you sure you want to approve this leave request?"
+      : "Are you sure you want to reject this leave request?";
 
     if (!window.confirm(message)) return;
 
-    const updatedRequests = updateLeaveRequestStatus(id, status);
-    setRequests(updatedRequests);
+    try {
+      setActionLoading(id);
+      setError("");
+
+      if (isApprove) {
+        await api.patch(`/leave-requests/${id}/approve`);
+      } else {
+        const rejectionReason = window.prompt(
+          "Please enter the rejection reason:"
+        );
+
+        if (!rejectionReason || !rejectionReason.trim()) return;
+
+        await api.patch(`/leave-requests/${id}/reject`, {
+          rejectionReason: rejectionReason.trim(),
+        });
+      }
+
+      await fetchRequests();
+    } catch (err) {
+      console.error("Leave request status update error:", err);
+      setError(
+        err.response?.data?.message ||
+          "Leave request status could not be updated."
+      );
+    } finally {
+      setActionLoading(null);
+    }
   };
 
   const formatDate = (date) => {
+    if (!date) return "-";
     return new Date(`${date}T00:00:00`).toLocaleDateString("en-GB");
+  };
+
+  const calculateDays = (startDate, endDate) => {
+    if (!startDate || !endDate) return "-";
+
+    const start = new Date(`${startDate}T00:00:00`);
+    const end = new Date(`${endDate}T00:00:00`);
+
+    const difference = Math.round(
+      (end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)
+    );
+
+    return difference >= 0 ? difference + 1 : "-";
   };
 
   return (
@@ -76,6 +147,15 @@ function LeaveRequests() {
           <h1>Leave Requests</h1>
           <p>Review and manage your team's leave requests.</p>
         </div>
+
+        <button
+          type="button"
+          className="manager-create-leave-button"
+          onClick={() => navigate("/manager/leave-requests/create")}
+        >
+          <Plus size={18} />
+          Create Leave Request
+        </button>
       </div>
 
       <div className="manager-leaves-stats">
@@ -126,7 +206,7 @@ function LeaveRequests() {
             <Search size={18} />
             <input
               type="text"
-              placeholder="Search employee, department or leave type..."
+              placeholder="Search employee, employee number or leave type..."
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
             />
@@ -137,11 +217,13 @@ function LeaveRequests() {
             onChange={(event) => setStatusFilter(event.target.value)}
           >
             <option value="All">All Statuses</option>
-            <option value="Pending">Pending</option>
-            <option value="Approved">Approved</option>
-            <option value="Rejected">Rejected</option>
+            <option value="PENDING">Pending</option>
+            <option value="APPROVED">Approved</option>
+            <option value="REJECTED">Rejected</option>
           </select>
         </div>
+
+        {error && <p className="manager-leaves-error">{error}</p>}
 
         <div className="manager-leaves-table-wrapper">
           <table className="manager-leaves-table">
@@ -159,74 +241,90 @@ function LeaveRequests() {
             </thead>
 
             <tbody>
-              {filteredRequests.map((request) => (
-                <tr key={request.id}>
-                  <td>
-                    <div className="manager-leave-employee">
-                      <div className="manager-leave-avatar">
-                        <Users size={17} />
-                      </div>
-                      <div>
-                        <strong>{request.employeeName}</strong>
-                        <span>{request.department}</span>
-                      </div>
-                    </div>
-                  </td>
-
-                  <td>{request.leaveType}</td>
-                  <td>{formatDate(request.startDate)}</td>
-                  <td>{formatDate(request.endDate)}</td>
-                  <td>{request.days}</td>
-                  <td>{formatDate(request.requestDate)}</td>
-
-                  <td>
-                    <span
-                      className={`manager-leave-status ${request.status.toLowerCase()}`}
-                    >
-                      {request.status}
-                    </span>
-                  </td>
-
-                  <td>
-                    <div className="manager-leave-actions">
-                      <button
-                        title="View Details"
-                        onClick={() =>
-                          navigate(`/manager/leave-requests/${request.id}`)
-                        }
-                      >
-                        <Eye size={17} />
-                      </button>
-
-                      {request.status === "Pending" && (
-                        <>
-                          <button
-                            className="approve"
-                            title="Approve"
-                            onClick={() =>
-                              handleStatusChange(request.id, "Approved")
-                            }
-                          >
-                            <CheckCircle size={17} />
-                          </button>
-
-                          <button
-                            className="reject"
-                            title="Reject"
-                            onClick={() =>
-                              handleStatusChange(request.id, "Rejected")
-                            }
-                          >
-                            <XCircle size={17} />
-                          </button>
-                        </>
-                      )}
+              {loading ? (
+                <tr>
+                  <td colSpan="8">
+                    <div className="manager-leaves-empty">
+                      Loading leave requests...
                     </div>
                   </td>
                 </tr>
-              ))}
+              ) : filteredRequests.length > 0 ? (
+                filteredRequests.map((request) => (
+                  <tr key={request.id}>
+                    <td>
+                      <div className="manager-leave-employee">
+                        <div className="manager-leave-avatar">
+                          <Users size={17} />
+                        </div>
+                        <div>
+                          <strong>{request.employeeName || "-"}</strong>
+                          <span>{request.employeeNumber || "-"}</span>
+                        </div>
+                      </div>
+                    </td>
 
-              {filteredRequests.length === 0 && (
+                    <td>{request.leaveType || "-"}</td>
+                    <td>{formatDate(request.startDate)}</td>
+                    <td>{formatDate(request.endDate)}</td>
+                    <td>
+                      {calculateDays(request.startDate, request.endDate)}
+                    </td>
+                    <td>
+                      {request.createdAt
+                        ? formatDate(request.createdAt.slice(0, 10))
+                        : "-"}
+                    </td>
+
+                    <td>
+                      <span
+                        className={`manager-leave-status ${(request.status || "").toLowerCase()}`}
+                      >
+                        {request.status || "-"}
+                      </span>
+                    </td>
+
+                    <td>
+                      <div className="manager-leave-actions">
+                        <button
+                          title="View Details"
+                          onClick={() =>
+                            navigate(`/manager/leave-requests/${request.id}`)
+                          }
+                        >
+                          <Eye size={17} />
+                        </button>
+
+                        {request.status === "PENDING" && (
+                          <>
+                            <button
+                              className="approve"
+                              title="Approve"
+                              disabled={actionLoading === request.id}
+                              onClick={() =>
+                                handleStatusChange(request.id, "APPROVED")
+                              }
+                            >
+                              <CheckCircle size={17} />
+                            </button>
+
+                            <button
+                              className="reject"
+                              title="Reject"
+                              disabled={actionLoading === request.id}
+                              onClick={() =>
+                                handleStatusChange(request.id, "REJECTED")
+                              }
+                            >
+                              <XCircle size={17} />
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              ) : (
                 <tr>
                   <td colSpan="8">
                     <div className="manager-leaves-empty">

@@ -1,28 +1,68 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { getHolidays, getHolidayStats } from "./holidayData";
+import api from "../../../api/axios";
 import "./Holidays.css";
 
 function Holidays() {
   const navigate = useNavigate();
-  const [holidays] = useState(getHolidays);
+
+  const [holidays, setHolidays] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedType, setSelectedType] = useState("All");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const stats = useMemo(() => getHolidayStats(), [holidays]);
+  useEffect(() => {
+    const fetchHolidays = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await api.get("/holidays");
+        setHolidays(Array.isArray(response.data) ? response.data : []);
+      } catch (err) {
+        console.error("Holidays could not be loaded:", err);
+        setError("Holidays could not be loaded. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchHolidays();
+  }, []);
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const stats = useMemo(() => {
+    return {
+      total: holidays.length,
+      upcoming: holidays.filter(
+        (holiday) => new Date(`${holiday.startDate}T00:00:00`) >= today
+      ).length,
+      official: holidays.filter(
+        (holiday) => holiday.officialHoliday
+      ).length,
+    };
+  }, [holidays]);
 
   const filteredHolidays = holidays.filter((holiday) => {
+    const searchText = searchTerm.toLowerCase();
+
     const matchesSearch =
-      holiday.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      holiday.description.toLowerCase().includes(searchTerm.toLowerCase());
+      (holiday.name || "").toLowerCase().includes(searchText);
 
     const matchesType =
-      selectedType === "All" || holiday.type === selectedType;
+      selectedType === "All" ||
+      (selectedType === "Official" && holiday.officialHoliday) ||
+      (selectedType === "Non-official" && !holiday.officialHoliday);
 
     return matchesSearch && matchesType;
   });
 
   const formatDate = (date) => {
+    if (!date) return "-";
+
     return new Date(`${date}T00:00:00`).toLocaleDateString("en-GB", {
       day: "2-digit",
       month: "long",
@@ -69,7 +109,8 @@ function Holidays() {
           onChange={(event) => setSelectedType(event.target.value)}
         >
           <option value="All">All Types</option>
-          <option value="National Holiday">National Holiday</option>
+          <option value="Official">Official Holidays</option>
+          <option value="Non-official">Non-official Holidays</option>
         </select>
       </div>
 
@@ -79,7 +120,15 @@ function Holidays() {
           <span>{filteredHolidays.length} holidays</span>
         </div>
 
-        {filteredHolidays.length === 0 ? (
+        {loading ? (
+          <div className="employee-holidays-empty">
+            Loading holidays...
+          </div>
+        ) : error ? (
+          <div className="employee-holidays-empty">
+            {error}
+          </div>
+        ) : filteredHolidays.length === 0 ? (
           <div className="employee-holidays-empty">
             No holidays found.
           </div>
@@ -99,8 +148,7 @@ function Holidays() {
               <tbody>
                 {filteredHolidays.map((holiday) => {
                   const isUpcoming =
-                    new Date(`${holiday.date}T00:00:00`) >=
-                    new Date(new Date().setHours(0, 0, 0, 0));
+                    new Date(`${holiday.startDate}T00:00:00`) >= today;
 
                   return (
                     <tr key={holiday.id}>
@@ -111,8 +159,11 @@ function Holidays() {
                         </div>
                       </td>
 
-                      <td>{formatDate(holiday.date)}</td>
-                      <td>{holiday.type}</td>
+                      <td>{formatDate(holiday.startDate)}</td>
+
+                      <td>
+                        {holiday.officialHoliday ? "Official" : "Non-official"}
+                      </td>
 
                       <td>
                         <span

@@ -1,337 +1,260 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Save } from "lucide-react";
-import { addTraining, getTrainings } from "./trainingData";
+import api from "../../../api/axios";
 import "./TrainingForm.css";
+
+const emptyForm = {
+  title: "",
+  provider: "",
+  instructor: "",
+  startDate: "",
+  endDate: "",
+  durationHours: "",
+  status: "PLANNED",
+  employeeId: "",
+  description: "",
+  certificate: "",
+};
 
 function CreateTraining() {
   const navigate = useNavigate();
 
-  const [formData, setFormData] = useState({
-    title: "",
-    category: "Technical",
-    trainer: "",
-    department: "",
-    trainingType: "Internal",
-    location: "",
-    startDate: "",
-    endDate: "",
-    startTime: "",
-    endTime: "",
-    capacity: 20,
-    enrolledCount: 0,
-    status: "Open",
-    description: "",
-    requirements: "",
-  });
-
+  const [form, setForm] = useState(emptyForm);
+  const [employees, setEmployees] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [loadingEmployees, setLoadingEmployees] = useState(true);
   const [error, setError] = useState("");
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
+  useEffect(() => {
+    const fetchEmployees = async () => {
+      try {
+        const response = await api.get("/employees");
+        setEmployees(response.data || []);
+      } catch (err) {
+        console.error("Employees could not be loaded:", err);
+        setError("Employees could not be loaded.");
+      } finally {
+        setLoadingEmployees(false);
+      }
+    };
 
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    fetchEmployees();
+  }, []);
+
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
-    if (
-      !formData.title.trim() ||
-      !formData.trainer.trim() ||
-      !formData.department.trim() ||
-      !formData.location.trim() ||
-      !formData.startDate ||
-      !formData.endDate ||
-      !formData.startTime ||
-      !formData.endTime
-    ) {
-      setError("Please fill in all required fields.");
+    if (!form.employeeId) {
+      setError("Please select an employee.");
       return;
     }
 
-    if (formData.endDate < formData.startDate) {
+    if (
+      form.startDate &&
+      form.endDate &&
+      form.endDate < form.startDate
+    ) {
       setError("End date cannot be before start date.");
       return;
     }
 
-    if (
-      formData.startDate === formData.endDate &&
-      formData.endTime <= formData.startTime
-    ) {
-      setError("End time must be after start time.");
-      return;
+    const payload = {
+      title: form.title.trim(),
+      provider: form.provider.trim() || null,
+      instructor: form.instructor.trim() || null,
+      startDate: form.startDate || null,
+      endDate: form.endDate || null,
+      durationHours:
+        form.durationHours === "" ? null : Number(form.durationHours),
+      status: form.status,
+      employeeId: Number(form.employeeId),
+      description: form.description.trim() || null,
+      certificate: form.certificate.trim() || null,
+    };
+
+    try {
+      setLoading(true);
+      await api.post("/trainings", payload);
+      navigate("/hr/trainings");
+    } catch (err) {
+      console.error("Training creation failed:", err);
+      setError(
+        err.response?.data?.message ||
+          "Training could not be created. Please try again."
+      );
+    } finally {
+      setLoading(false);
     }
-
-    const capacity = Number(formData.capacity);
-    const enrolledCount = Number(formData.enrolledCount);
-
-    if (capacity < 1 || enrolledCount < 0 || enrolledCount > capacity) {
-      setError("Please enter valid capacity and participant numbers.");
-      return;
-    }
-
-    const duplicate = getTrainings().some(
-      (training) =>
-        training.title.toLowerCase() === formData.title.trim().toLowerCase() &&
-        training.startDate === formData.startDate
-    );
-
-    if (duplicate) {
-      setError("A training with this title and start date already exists.");
-      return;
-    }
-
-    addTraining({
-      ...formData,
-      title: formData.title.trim(),
-      trainer: formData.trainer.trim(),
-      department: formData.department.trim(),
-      location: formData.location.trim(),
-      capacity,
-      enrolledCount,
-    });
-
-    navigate("/hr/trainings");
   };
 
   return (
-    <div className="hr-training-form-page">
-      <div className="hr-training-form-header">
-        <button
-          type="button"
-          className="hr-training-back-btn"
-          onClick={() => navigate("/hr/trainings")}
-        >
-          <ArrowLeft size={18} />
-          Back to Trainings
-        </button>
-
+    <div className="training-form-page">
+      <div className="training-form-header">
         <div>
+          <button
+            className="training-back-btn"
+            type="button"
+            onClick={() => navigate("/hr/trainings")}
+          >
+            <ArrowLeft size={17} /> Back to Trainings
+          </button>
           <h1>Create Training</h1>
           <p>Add a new employee training program.</p>
         </div>
       </div>
 
-      <form className="hr-training-form" onSubmit={handleSubmit}>
-        {error && <div className="hr-training-form-error">{error}</div>}
+      <form className="training-form-card" onSubmit={handleSubmit}>
+        {error && <p className="error-message">{error}</p>}
 
-        <div className="hr-training-form-section">
-          <h2>Training Information</h2>
+        <div className="training-form-grid">
+          <label>
+            Training Title *
+            <input
+              name="title"
+              value={form.title}
+              onChange={handleChange}
+              placeholder="Training title"
+              maxLength={150}
+              required
+            />
+          </label>
 
-          <div className="hr-training-form-grid">
-            <div className="hr-training-field">
-              <label>Training Title *</label>
-              <input
-                name="title"
-                value={formData.title}
-                onChange={handleChange}
-                placeholder="Enter training title"
-                required
-              />
-            </div>
+          <label>
+            Employee *
+            <select
+              name="employeeId"
+              value={form.employeeId}
+              onChange={handleChange}
+              required
+              disabled={loadingEmployees}
+            >
+              <option value="" disabled>
+                {loadingEmployees ? "Loading employees..." : "Select employee"}
+              </option>
+              {employees.map((employee) => (
+                <option key={employee.id} value={employee.id}>
+                  {employee.firstName} {employee.lastName} (ID: {employee.id})
+                </option>
+              ))}
+            </select>
+          </label>
 
-            <div className="hr-training-field">
-              <label>Category *</label>
-              <select
-                name="category"
-                value={formData.category}
-                onChange={handleChange}
-              >
-                <option value="Technical">Technical</option>
-                <option value="Soft Skills">Soft Skills</option>
-                <option value="Management">Management</option>
-                <option value="Compliance">Compliance</option>
-                <option value="Safety">Safety</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
+          <label>
+            Provider
+            <input
+              name="provider"
+              value={form.provider}
+              onChange={handleChange}
+              placeholder="Training provider"
+              maxLength={150}
+            />
+          </label>
 
-            <div className="hr-training-field">
-              <label>Trainer *</label>
-              <input
-                name="trainer"
-                value={formData.trainer}
-                onChange={handleChange}
-                placeholder="Enter trainer name"
-                required
-              />
-            </div>
+          <label>
+            Instructor
+            <input
+              name="instructor"
+              value={form.instructor}
+              onChange={handleChange}
+              placeholder="Instructor name"
+              maxLength={150}
+            />
+          </label>
 
-            <div className="hr-training-field">
-              <label>Department *</label>
-              <input
-                name="department"
-                value={formData.department}
-                onChange={handleChange}
-                placeholder="Enter department"
-                required
-              />
-            </div>
+          <label>
+            Start Date
+            <input
+              type="date"
+              name="startDate"
+              value={form.startDate}
+              onChange={handleChange}
+            />
+          </label>
 
-            <div className="hr-training-field">
-              <label>Training Type *</label>
-              <select
-                name="trainingType"
-                value={formData.trainingType}
-                onChange={handleChange}
-              >
-                <option value="Internal">Internal</option>
-                <option value="External">External</option>
-                <option value="Online">Online</option>
-              </select>
-            </div>
+          <label>
+            End Date
+            <input
+              type="date"
+              name="endDate"
+              value={form.endDate}
+              onChange={handleChange}
+              min={form.startDate || undefined}
+            />
+          </label>
 
-            <div className="hr-training-field">
-              <label>Location *</label>
-              <input
-                name="location"
-                value={formData.location}
-                onChange={handleChange}
-                placeholder="Enter training location"
-                required
-              />
-            </div>
-          </div>
-        </div>
+          <label>
+            Duration (Hours)
+            <input
+              type="number"
+              name="durationHours"
+              min="0"
+              value={form.durationHours}
+              onChange={handleChange}
+              placeholder="Duration in hours"
+            />
+          </label>
 
-        <div className="hr-training-form-section">
-          <h2>Schedule</h2>
+          <label>
+            Status
+            <select
+              name="status"
+              value={form.status}
+              onChange={handleChange}
+            >
+              <option value="PLANNED">Planned</option>
+              <option value="IN_PROGRESS">In Progress</option>
+              <option value="COMPLETED">Completed</option>
+              <option value="CANCELLED">Cancelled</option>
+            </select>
+          </label>
 
-          <div className="hr-training-form-grid">
-            <div className="hr-training-field">
-              <label>Start Date *</label>
-              <input
-                type="date"
-                name="startDate"
-                value={formData.startDate}
-                onChange={handleChange}
-                required
-              />
-            </div>
+          <label className="training-full-field">
+            Certificate
+            <input
+              name="certificate"
+              value={form.certificate}
+              onChange={handleChange}
+              placeholder="Certificate information"
+              maxLength={500}
+            />
+          </label>
 
-            <div className="hr-training-field">
-              <label>End Date *</label>
-              <input
-                type="date"
-                name="endDate"
-                value={formData.endDate}
-                onChange={handleChange}
-                min={formData.startDate || undefined}
-                required
-              />
-            </div>
-
-            <div className="hr-training-field">
-              <label>Start Time *</label>
-              <input
-                type="time"
-                name="startTime"
-                value={formData.startTime}
-                onChange={handleChange}
-                required
-              />
-            </div>
-
-            <div className="hr-training-field">
-              <label>End Time *</label>
-              <input
-                type="time"
-                name="endTime"
-                value={formData.endTime}
-                onChange={handleChange}
-                required
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="hr-training-form-section">
-          <h2>Participants and Status</h2>
-
-          <div className="hr-training-form-grid">
-            <div className="hr-training-field">
-              <label>Capacity *</label>
-              <input
-                type="number"
-                name="capacity"
-                min="1"
-                value={formData.capacity}
-                onChange={handleChange}
-                required
-              />
-            </div>
-
-            <div className="hr-training-field">
-              <label>Enrolled Participants</label>
-              <input
-                type="number"
-                name="enrolledCount"
-                min="0"
-                value={formData.enrolledCount}
-                onChange={handleChange}
-              />
-            </div>
-
-            <div className="hr-training-field">
-              <label>Status *</label>
-              <select
-                name="status"
-                value={formData.status}
-                onChange={handleChange}
-              >
-                <option value="Open">Open</option>
-                <option value="Scheduled">Scheduled</option>
-                <option value="Completed">Completed</option>
-                <option value="Cancelled">Cancelled</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <div className="hr-training-form-section">
-          <h2>Additional Information</h2>
-
-          <div className="hr-training-field">
-            <label>Description</label>
+          <label className="training-full-field">
+            Description
             <textarea
               name="description"
-              value={formData.description}
-              onChange={handleChange}
-              placeholder="Describe the training program..."
               rows="4"
-            />
-          </div>
-
-          <div className="hr-training-field">
-            <label>Requirements</label>
-            <textarea
-              name="requirements"
-              value={formData.requirements}
+              value={form.description}
               onChange={handleChange}
-              placeholder="Enter participant requirements..."
-              rows="3"
+              placeholder="Training description..."
+              maxLength={1000}
             />
-          </div>
+          </label>
         </div>
 
-        <div className="hr-training-form-actions">
+        <div className="training-form-actions">
           <button
             type="button"
-            className="hr-training-cancel-btn"
+            className="training-cancel-btn"
             onClick={() => navigate("/hr/trainings")}
           >
             Cancel
           </button>
 
-          <button type="submit" className="hr-training-save-btn">
-            <Save size={18} />
-            Create Training
+          <button
+            type="submit"
+            className="training-save-btn"
+            disabled={loading || loadingEmployees}
+          >
+            <Save size={17} />
+            {loading ? "Creating..." : "Create Training"}
           </button>
         </div>
       </form>

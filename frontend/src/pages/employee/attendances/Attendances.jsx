@@ -1,21 +1,72 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { getAttendances, getAttendanceStats } from "./attendanceData";
+import api from "../../../api/axios";
 import "./Attendances.css";
 
 function Attendance() {
   const navigate = useNavigate();
 
-  const [attendances] = useState(getAttendances);
+  const [attendances, setAttendances] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("All");
 
-  const stats = getAttendanceStats();
+  useEffect(() => {
+    const fetchAttendances = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        // Giriş yapan çalışanın profilini getir
+        const employeeResponse = await api.get("/employees/me");
+        const employeeId = employeeResponse.data.id;
+
+        // Sadece giriş yapan çalışanın attendance kayıtlarını getir
+        const attendanceResponse = await api.get(
+          `/attendances/employee/${employeeId}`
+        );
+
+        setAttendances(
+          Array.isArray(attendanceResponse.data)
+            ? attendanceResponse.data
+            : []
+        );
+      } catch (err) {
+        console.error("Attendances could not be loaded:", err);
+        setError("Attendance records could not be loaded. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchAttendances();
+  }, []);
+
+  const stats = useMemo(
+    () => ({
+      total: attendances.length,
+      present: attendances.filter(
+        (attendance) => attendance.status === "PRESENT"
+      ).length,
+      late: attendances.filter(
+        (attendance) => attendance.status === "LATE"
+      ).length,
+      absent: attendances.filter(
+        (attendance) => attendance.status === "ABSENT"
+      ).length,
+    }),
+    [attendances]
+  );
 
   const filteredAttendances = attendances.filter((attendance) => {
+    const date = attendance.workDate || "";
+    const id = String(attendance.id ?? "");
+
     const matchesSearch =
-      attendance.date.includes(searchTerm) ||
-      attendance.id.toLowerCase().includes(searchTerm.toLowerCase());
+      date.includes(searchTerm) ||
+      id.toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesStatus =
       selectedStatus === "All" || attendance.status === selectedStatus;
@@ -24,23 +75,43 @@ function Attendance() {
   });
 
   const formatDate = (date) =>
-    new Date(`${date}T00:00:00`).toLocaleDateString("en-GB", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    });
+    date
+      ? new Date(`${date}T00:00:00`).toLocaleDateString("en-GB", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        })
+      : "-";
+
+  const formatStatus = (status) => {
+    switch (status) {
+      case "PRESENT":
+        return "Present";
+      case "LATE":
+        return "Late";
+      case "ABSENT":
+        return "Absent";
+      default:
+        return status || "-";
+    }
+  };
 
   const getStatusClass = (status) => {
     switch (status) {
-      case "Present":
+      case "PRESENT":
         return "attendance-present";
-      case "Late":
+      case "LATE":
         return "attendance-late";
-      case "Absent":
+      case "ABSENT":
         return "attendance-absent";
       default:
         return "";
     }
+  };
+
+  const formatWorkingHours = (minutes) => {
+    if (minutes == null) return "-";
+    return `${(minutes / 60).toFixed(2)} hrs`;
   };
 
   return (
@@ -87,9 +158,9 @@ function Attendance() {
           onChange={(event) => setSelectedStatus(event.target.value)}
         >
           <option value="All">All Statuses</option>
-          <option value="Present">Present</option>
-          <option value="Late">Late</option>
-          <option value="Absent">Absent</option>
+          <option value="PRESENT">Present</option>
+          <option value="LATE">Late</option>
+          <option value="ABSENT">Absent</option>
         </select>
       </div>
 
@@ -99,7 +170,13 @@ function Attendance() {
           <span>{filteredAttendances.length} records</span>
         </div>
 
-        {filteredAttendances.length === 0 ? (
+        {loading ? (
+          <div className="employee-attendance-empty">
+            Loading attendance records...
+          </div>
+        ) : error ? (
+          <div className="employee-attendance-empty">{error}</div>
+        ) : filteredAttendances.length === 0 ? (
           <div className="employee-attendance-empty">
             No attendance records found.
           </div>
@@ -122,17 +199,17 @@ function Attendance() {
                 {filteredAttendances.map((attendance) => (
                   <tr key={attendance.id}>
                     <td>{attendance.id}</td>
-                    <td>{formatDate(attendance.date)}</td>
-                    <td>{attendance.checkIn}</td>
-                    <td>{attendance.checkOut}</td>
-                    <td>{attendance.workingHours} hrs</td>
+                    <td>{formatDate(attendance.workDate)}</td>
+                    <td>{attendance.checkIn || "-"}</td>
+                    <td>{attendance.checkOut || "-"}</td>
+                    <td>{formatWorkingHours(attendance.totalWorkMinutes)}</td>
                     <td>
                       <span
                         className={`employee-attendance-status ${getStatusClass(
                           attendance.status
                         )}`}
                       >
-                        {attendance.status}
+                        {formatStatus(attendance.status)}
                       </span>
                     </td>
                     <td>

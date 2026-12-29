@@ -1,108 +1,93 @@
 
-const STORAGE_KEY = "peopleflow_hr_holidays";
-
 const initialHolidays = [
   {
-    id: "HRH-001",
+    id: 1,
     name: "New Year's Day",
-    date: "2027-01-01",
+    startDate: "2027-01-01",
     endDate: "2027-01-01",
-    type: "National",
-    description: "New Year's Day public holiday.",
-    isOfficial: true,
-    status: "Active",
+    officialHoliday: true,
+    active: true,
+    description: "New Year public holiday.",
   },
   {
-    id: "HRH-002",
+    id: 2,
     name: "National Sovereignty and Children's Day",
-    date: "2027-04-23",
+    startDate: "2027-04-23",
     endDate: "2027-04-23",
-    type: "National",
-    description: "A national public holiday in Türkiye.",
-    isOfficial: true,
-    status: "Active",
+    officialHoliday: true,
+    active: true,
+    description: "National public holiday.",
   },
   {
-    id: "HRH-003",
+    id: 3,
     name: "Labour and Solidarity Day",
-    date: "2027-05-01",
+    startDate: "2027-05-01",
     endDate: "2027-05-01",
-    type: "National",
-    description: "Labour Day public holiday.",
-    isOfficial: true,
-    status: "Active",
+    officialHoliday: true,
+    active: true,
+    description: "International Workers' Day.",
   },
   {
-    id: "HRH-004",
+    id: 4,
     name: "Company Summer Break",
-    date: "2027-08-02",
-    endDate: "2027-08-06",
-    type: "Company",
+    startDate: "2027-07-12",
+    endDate: "2027-07-16",
+    officialHoliday: false,
+    active: true,
     description: "Company-wide summer break.",
-    isOfficial: false,
-    status: "Active",
+  },
+  {
+    id: 5,
+    name: "Republic Day",
+    startDate: "2027-10-29",
+    endDate: "2027-10-29",
+    officialHoliday: true,
+    active: true,
+    description: "Republic Day celebration.",
   },
 ];
 
-export const getHolidays = () => {
-  const stored = localStorage.getItem(STORAGE_KEY);
+const STORAGE_KEY = "peopleflow_holidays";
 
-  if (!stored) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(initialHolidays));
-    return initialHolidays;
+export function getHolidays() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+
+  if (saved) {
+    try {
+      return JSON.parse(saved);
+    } catch {
+      localStorage.removeItem(STORAGE_KEY);
+    }
   }
 
-  try {
-    return JSON.parse(stored);
-  } catch {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(initialHolidays));
-    return initialHolidays;
-  }
-};
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(initialHolidays));
+  return initialHolidays;
+}
 
-export const saveHolidays = (holidays) => {
+export function saveHolidays(holidays) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(holidays));
-};
+}
 
-export const getHolidayById = (id) => {
-  return getHolidays().find((holiday) => holiday.id === id);
-};
-
-export const addHoliday = (holiday) => {
-  const holidays = getHolidays();
-
-  const newHoliday = {
-    ...holiday,
-    id: `HRH-${Date.now()}`,
-  };
-
-  saveHolidays([...holidays, newHoliday]);
-  return newHoliday;
-};
-
-export const updateHoliday = (id, updatedData) => {
-  const holidays = getHolidays();
-
-  const updatedHolidays = holidays.map((holiday) =>
-    holiday.id === id
-      ? { ...holiday, ...updatedData }
-      : holiday
+export function getHolidayById(id) {
+  return getHolidays().find(
+    (holiday) => String(holiday.id) === String(id)
   );
+}
 
-  saveHolidays(updatedHolidays);
-};
-
-export const deleteHoliday = (id) => {
+export function getNextHolidayId() {
   const holidays = getHolidays();
-  saveHolidays(holidays.filter((holiday) => holiday.id !== id));
-};
 
-export const formatHolidayDate = (date) => {
+  return holidays.length
+    ? Math.max(...holidays.map((holiday) => Number(holiday.id) || 0)) + 1
+    : 1;
+}
+
+export function formatHolidayDate(date) {
   if (!date) return "-";
 
-  return new Date(`${date}T00:00:00`).toLocaleDateString("en-US", {
-    year: "numeric",
+  return new Date(`${date}T00:00:00`).toLocaleDateString("en-GB", {
+    day: "2-digit",
     month: "short",
-    day: "numeric",
+    year: "numeric",
   });
-};
+}

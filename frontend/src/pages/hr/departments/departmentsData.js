@@ -1,55 +1,69 @@
 
-const STORAGE_KEY = "peopleflow_hr_departments";
-
 const initialDepartments = [
   {
-    id: "HRD-001",
-    name: "Human Resources",
-    code: "HR",
-    description: "Employee management and HR operations.",
-    manager: "Sarah Johnson",
-    location: "Head Office",
-    employeeCount: 8,
-    status: "Active",
-  },
-  {
-    id: "HRD-002",
+    id: 1,
     name: "Engineering",
-    code: "ENG",
-    description: "Software development and technical operations.",
-    manager: "Michael Brown",
-    location: "Technology Office",
-    employeeCount: 25,
-    status: "Active",
+    description: "Software development and technology",
+    manager: "John Smith",
+    email: "john@peopleflow.com",
+    employees: 24,
+    color: "blue",
   },
   {
-    id: "HRD-003",
-    name: "Finance",
-    code: "FIN",
-    description: "Financial planning and accounting.",
-    manager: "Emily Davis",
-    location: "Head Office",
-    employeeCount: 6,
-    status: "Active",
+    id: 2,
+    name: "Human Resources",
+    description: "People operations and recruitment",
+    manager: "Sarah Johnson",
+    email: "sarah@peopleflow.com",
+    employees: 12,
+    color: "purple",
   },
   {
-    id: "HRD-004",
+    id: 3,
+    name: "Design",
+    description: "Product design and user experience",
+    manager: "Olivia Rhye",
+    email: "olivia@peopleflow.com",
+    employees: 8,
+    color: "pink",
+  },
+  {
+    id: 4,
     name: "Marketing",
-    code: "MKT",
-    description: "Marketing and brand management.",
-    manager: "David Wilson",
-    location: "Marketing Office",
-    employeeCount: 10,
-    status: "Inactive",
+    description: "Brand, growth and communications",
+    manager: "Demi Wilkinson",
+    email: "demi@peopleflow.com",
+    employees: 15,
+    color: "orange",
+  },
+  {
+    id: 5,
+    name: "Finance",
+    description: "Financial planning and accounting",
+    manager: "Michael Foster",
+    email: "michael@peopleflow.com",
+    employees: 9,
+    color: "green",
+  },
+  {
+    id: 6,
+    name: "Operations",
+    description: "Business operations and administration",
+    manager: "Phoenix Baker",
+    email: "phoenix@peopleflow.com",
+    employees: 11,
+    color: "cyan",
   },
 ];
 
-export const getDepartments = () => {
-  const stored = localStorage.getItem(STORAGE_KEY);
+const STORAGE_KEY = "peopleflow_departments";
 
-  if (stored) {
+export const getDepartments = () => {
+  const storedDepartments = localStorage.getItem(STORAGE_KEY);
+
+  if (storedDepartments) {
     try {
-      return JSON.parse(stored);
+      return JSON.parse(storedDepartments);
     } catch {
       localStorage.removeItem(STORAGE_KEY);
     }
@@ -64,35 +78,7 @@ export const saveDepartments = (departments) => {
 };
 
 export const getDepartmentById = (id) => {
-  return getDepartments().find((department) => department.id === id);
-};
-
-export const addDepartment = (department) => {
-  const departments = getDepartments();
-
-  const newDepartment = {
-    ...department,
-    id: `HRD-${Date.now()}`,
-  };
-
-  saveDepartments([...departments, newDepartment]);
-  return newDepartment;
-};
-
-export const updateDepartment = (id, updatedData) => {
-  const departments = getDepartments().map((department) =>
-    department.id === id
-      ? { ...department, ...updatedData }
-      : department
+  return getDepartments().find(
+    (department) => department.id === Number(id)
   );
-
-  saveDepartments(departments);
-};
-
-export const deleteDepartment = (id) => {
-  const departments = getDepartments().filter(
-    (department) => department.id !== id
-  );
-
-  saveDepartments(departments);
 };

@@ -1,133 +1,105 @@
-
-const STORAGE_KEY = "peopleflow_hr_trainings";
-
 const initialTrainings = [
   {
-    id: "HRT-001",
-    title: "Workplace Communication",
-    category: "Soft Skills",
-    trainer: "Sarah Johnson",
-    department: "Human Resources",
-    trainingType: "Internal",
-    location: "Meeting Room A",
-    startDate: "2026-12-15",
-    endDate: "2026-12-15",
-    startTime: "09:00",
-    endTime: "12:00",
-    capacity: 20,
-    enrolledCount: 15,
-    status: "Completed",
-    description: "Effective communication in the workplace.",
-    requirements: "No previous experience required.",
+    id: 1,
+    title: "Workplace Safety Training",
+    provider: "SafeWork Academy",
+    instructor: "David Miller",
+    startDate: "2026-12-10",
+    endDate: "2026-12-12",
+    status: "COMPLETED",
+    employee: "John Smith",
+    description: "Workplace safety rules and emergency procedures.",
   },
   {
-    id: "HRT-002",
-    title: "Advanced Excel Training",
-    category: "Technical",
-    trainer: "Michael Brown",
-    department: "Finance",
-    trainingType: "Internal",
-    location: "Computer Lab",
-    startDate: "2026-12-29",
-    endDate: "2026-12-29",
-    startTime: "10:00",
-    endTime: "16:00",
-    capacity: 15,
-    enrolledCount: 12,
-    status: "Scheduled",
-    description: "Advanced Excel formulas, pivot tables and reporting.",
-    requirements: "Basic Excel knowledge.",
-  },
-  {
-    id: "HRT-003",
+    id: 2,
     title: "Leadership Development",
-    category: "Management",
-    trainer: "David Wilson",
-    department: "Management",
-    trainingType: "External",
-    location: "Conference Center",
-    startDate: "2027-01-10",
-    endDate: "2027-01-11",
-    startTime: "09:00",
-    endTime: "17:00",
-    capacity: 25,
-    enrolledCount: 18,
-    status: "Scheduled",
+    provider: "PeopleGrowth",
+    instructor: "Sarah Wilson",
+    startDate: "2026-12-28",
+    endDate: "2026-12-30",
+    status: "UPCOMING",
+    employee: "Emily Davis",
     description: "Leadership and team management skills.",
-    requirements: "For team leaders and managers.",
   },
   {
-    id: "HRT-004",
-    title: "Cybersecurity Awareness",
-    category: "Technical",
-    trainer: "James Anderson",
-    department: "IT",
-    trainingType: "Online",
-    location: "Online",
-    startDate: "2027-01-20",
-    endDate: "2027-01-20",
-    startTime: "13:00",
-    endTime: "15:00",
-    capacity: 50,
-    enrolledCount: 0,
-    status: "Open",
-    description: "Cybersecurity awareness and safe digital practices.",
-    requirements: "None.",
+    id: 3,
+    title: "Communication Skills",
+    provider: "SkillUp",
+    instructor: "Michael Brown",
+    startDate: "2026-12-20",
+    endDate: "2026-12-21",
+    status: "IN_PROGRESS",
+    employee: "John Smith",
+    description: "Effective communication and collaboration.",
+  },
+  {
+    id: 4,
+    title: "Data Protection Awareness",
+    provider: "SecureLearn",
+    instructor: "Anna Taylor",
+    startDate: "2026-11-15",
+    endDate: "2026-11-16",
+    status: "COMPLETED",
+    employee: "James Wilson",
+    description: "Data protection principles and company policies.",
+  },
+  {
+    id: 5,
+    title: "Project Management Basics",
+    provider: "SkillUp",
+    instructor: "David Miller",
+    startDate: "2027-01-15",
+    endDate: "2027-01-17",
+    status: "UPCOMING",
+    employee: "John Smith",
+    description: "Introduction to project planning and delivery.",
   },
 ];
 
-export const getTrainings = () => {
-  const stored = localStorage.getItem(STORAGE_KEY);
+const STORAGE_KEY = "peopleflow_trainings";
 
-  if (!stored) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(initialTrainings));
-    return initialTrainings;
+export function getTrainings() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+
+  if (saved) {
+    try {
+      return JSON.parse(saved);
+    } catch {
+      localStorage.removeItem(STORAGE_KEY);
+    }
   }
 
-  return JSON.parse(stored);
-};
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(initialTrainings));
+  return initialTrainings;
+}
 
-export const saveTrainings = (trainings) => {
+export function saveTrainings(trainings) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(trainings));
-};
+}
 
-export const getTrainingById = (id) => {
-  return getTrainings().find((training) => training.id === id);
-};
+export function getTrainingById(id) {
+  return getTrainings().find((training) => String(training.id) === String(id));
+}
 
-export const addTraining = (training) => {
+export function getNextTrainingId() {
   const trainings = getTrainings();
+  return trainings.length
+    ? Math.max(...trainings.map((training) => Number(training.id) || 0)) + 1
+    : 1;
+}
 
-  const newTraining = {
-    ...training,
-    id: `HRT-${Date.now()}`,
+export function getTrainingStatusLabel(status) {
+  const labels = {
+    UPCOMING: "Upcoming",
+    IN_PROGRESS: "In Progress",
+    COMPLETED: "Completed",
   };
 
-  saveTrainings([...trainings, newTraining]);
+  return labels[status] || status;
+}
 
-  return newTraining;
-};
+export function formatTrainingDate(date) {
+  if (!date) return "-";
 
-export const updateTraining = (id, updatedData) => {
-  const trainings = getTrainings();
-
-  const updatedTrainings = trainings.map((training) =>
-    training.id === id
-      ? { ...training, ...updatedData }
-      : training
-  );
-
-  saveTrainings(updatedTrainings);
-
-  return updatedTrainings.find((training) => training.id === id);
-};
-
-export const deleteTraining = (id) => {
-  const trainings = getTrainings();
-
-  const updatedTrainings = trainings.filter(
-    (training) => training.id !== id
-  );
-
-  saveTrainings(updatedTrainings);
-};
+  return new Date(`${date}T00:00:00`).toLocaleDateString();
+}

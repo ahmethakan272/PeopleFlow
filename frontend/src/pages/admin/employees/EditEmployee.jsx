@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Save } from "lucide-react";
@@ -11,6 +12,7 @@ function EditEmployee() {
   const [formData, setFormData] = useState(null);
   const [positions, setPositions] = useState([]);
   const [departments, setDepartments] = useState([]);
+  const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [notFound, setNotFound] = useState(false);
@@ -22,14 +24,27 @@ function EditEmployee() {
         setLoading(true);
         setError("");
 
-        const [employeeResponse, positionResponse, departmentResponse] =
-          await Promise.all([
-            api.get(`/employees/${id}`),
-            api.get("/positions/active"),
-            api.get("/departments"),
-          ]);
+        const [
+          employeeResponse,
+          positionResponse,
+          departmentResponse,
+          userResponse,
+        ] = await Promise.all([
+          api.get(`/employees/${id}`),
+          api.get("/positions/active"),
+          api.get("/departments"),
+          api.get("/users"),
+        ]);
 
         const employee = employeeResponse.data;
+
+        const availableUsers = userResponse.data.filter(
+          (user) => !user.employee || user.id === employee.userId
+        );
+
+        setUsers(availableUsers);
+        setPositions(positionResponse.data);
+        setDepartments(departmentResponse.data);
 
         setFormData({
           firstName: employee.firstName || "",
@@ -47,9 +62,6 @@ function EditEmployee() {
           gender: employee.gender || "",
           status: employee.status || "ACTIVE",
         });
-
-        setPositions(positionResponse.data);
-        setDepartments(departmentResponse.data);
       } catch (err) {
         if (err.response?.status === 404) {
           setNotFound(true);
@@ -115,9 +127,7 @@ function EditEmployee() {
 
     try {
       setSaving(true);
-
       await api.put(`/employees/${id}`, requestData);
-
       navigate(`/admin/employees/${id}`);
     } catch (err) {
       setError(
@@ -291,14 +301,19 @@ function EditEmployee() {
           </label>
 
           <label>
-            User ID (Optional)
-            <input
-              type="number"
+            User Account (Optional)
+            <select
               name="userId"
               value={formData.userId}
               onChange={handleChange}
-              min="1"
-            />
+            >
+              <option value="">No linked user account</option>
+              {users.map((user) => (
+                <option key={user.id} value={user.id}>
+                  {user.username} - {user.email} (ID: {user.id})
+                </option>
+              ))}
+            </select>
           </label>
 
           <label>

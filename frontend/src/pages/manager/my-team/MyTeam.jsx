@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -10,7 +9,7 @@ import {
   UsersRound,
 } from "lucide-react";
 
-import { getTeamMembers } from "./myTeamData";
+import api from "../../../api/axios";
 import "./MyTeam.css";
 
 function MyTeam() {
@@ -20,42 +19,97 @@ function MyTeam() {
   const [searchTerm, setSearchTerm] = useState("");
   const [departmentFilter, setDepartmentFilter] = useState("All");
   const [statusFilter, setStatusFilter] = useState("All");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    setMembers(getTeamMembers());
+    const fetchTeamMembers = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await api.get("/employees/manager");
+
+        setMembers(Array.isArray(response.data) ? response.data : []);
+      } catch (err) {
+        console.error("Failed to fetch team members:", err);
+        setError(
+          err.response?.data?.message ||
+            "Failed to load team members."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTeamMembers();
   }, []);
 
+  const formatStatus = (status) => {
+    if (!status) return "Unknown";
+
+    return status
+      .toLowerCase()
+      .replaceAll("_", " ")
+      .replace(/\b\w/g, (letter) => letter.toUpperCase());
+  };
+
+  const getStatusClass = (status) => {
+    return (status || "unknown")
+      .toLowerCase()
+      .replaceAll("_", "-");
+  };
+
   const departments = useMemo(() => {
-    return [...new Set(members.map((member) => member.department))];
+    return [
+      ...new Set(
+        members
+          .map((member) => member.departmentName)
+          .filter(Boolean)
+      ),
+    ];
+  }, [members]);
+
+  const statuses = useMemo(() => {
+    return [
+      ...new Set(
+        members
+          .map((member) => member.status)
+          .filter(Boolean)
+      ),
+    ];
   }, [members]);
 
   const stats = useMemo(() => ({
     total: members.length,
     active: members.filter(
-      (member) => member.employmentStatus === "Active"
+      (member) => member.status === "ACTIVE"
     ).length,
-    onLeave: members.filter(
-      (member) => member.employmentStatus === "On Leave"
+    inactive: members.filter(
+      (member) => member.status && member.status !== "ACTIVE"
     ).length,
   }), [members]);
 
   const filteredMembers = useMemo(() => {
+    const search = searchTerm.toLowerCase();
+
     return members.filter((member) => {
-      const fullName = `${member.firstName} ${member.lastName}`;
+      const fullName =
+        `${member.firstName || ""} ${member.lastName || ""}`.trim();
 
       const matchesSearch =
-        fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        member.employeeNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        member.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        member.position.toLowerCase().includes(searchTerm.toLowerCase());
+        fullName.toLowerCase().includes(search) ||
+        String(member.employeeNumber || "").toLowerCase().includes(search) ||
+        String(member.email || "").toLowerCase().includes(search) ||
+        String(member.positionName || "").toLowerCase().includes(search);
 
       const matchesDepartment =
         departmentFilter === "All" ||
-        member.department === departmentFilter;
+        member.departmentName === departmentFilter;
 
       const matchesStatus =
         statusFilter === "All" ||
-        member.employmentStatus === statusFilter;
+        member.status === statusFilter;
 
       return matchesSearch && matchesDepartment && matchesStatus;
     });
@@ -70,7 +124,7 @@ function MyTeam() {
       <div className="manager-team-header">
         <div>
           <h1>My Team</h1>
-          <p>View and manage information about your team members.</p>
+          <p>View information about your team members.</p>
         </div>
       </div>
 
@@ -100,8 +154,8 @@ function MyTeam() {
             <UserX size={22} />
           </div>
           <div>
-            <span>On Leave</span>
-            <h2>{stats.onLeave}</h2>
+            <span>Other Statuses</span>
+            <h2>{stats.inactive}</h2>
           </div>
         </div>
       </div>
@@ -135,9 +189,11 @@ function MyTeam() {
             onChange={(e) => setStatusFilter(e.target.value)}
           >
             <option value="All">All Statuses</option>
-            <option value="Active">Active</option>
-            <option value="On Leave">On Leave</option>
-            <option value="Inactive">Inactive</option>
+            {statuses.map((status) => (
+              <option key={status} value={status}>
+                {formatStatus(status)}
+              </option>
+            ))}
           </select>
         </div>
 
@@ -156,7 +212,24 @@ function MyTeam() {
             </thead>
 
             <tbody>
-              {filteredMembers.length > 0 ? (
+              {loading ? (
+                <tr>
+                  <td colSpan="7">
+                    <div className="manager-team-empty">
+                      Loading team members...
+                    </div>
+                  </td>
+                </tr>
+              ) : error ? (
+                <tr>
+                  <td colSpan="7">
+                    <div className="manager-team-empty">
+                      <h3>Could not load team</h3>
+                      <p>{error}</p>
+                    </div>
+                  </td>
+                </tr>
+              ) : filteredMembers.length > 0 ? (
                 filteredMembers.map((member) => (
                   <tr key={member.id}>
                     <td>
@@ -170,18 +243,18 @@ function MyTeam() {
                       </div>
                     </td>
 
-                    <td>{member.employeeNumber}</td>
-                    <td>{member.department}</td>
-                    <td>{member.position}</td>
-                    <td>{member.email}</td>
+                    <td>{member.employeeNumber || "—"}</td>
+                    <td>{member.departmentName || "—"}</td>
+                    <td>{member.positionName || "—"}</td>
+                    <td>{member.email || "—"}</td>
 
                     <td>
                       <span
-                        className={`manager-team-status ${member.employmentStatus
-                          .toLowerCase()
-                          .replace(/\s+/g, "-")}`}
+                        className={`manager-team-status ${getStatusClass(
+                          member.status
+                        )}`}
                       >
-                        {member.employmentStatus}
+                        {formatStatus(member.status)}
                       </span>
                     </td>
 

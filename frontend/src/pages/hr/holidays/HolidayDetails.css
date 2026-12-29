@@ -1,232 +1,180 @@
 
-.hr-holiday-details-page {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
+.holiday-details-page {
+  width: 100%;
+  padding: 28px;
 }
 
-.hr-holiday-details-header {
+.holiday-details-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  gap: 12px;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 24px;
 }
 
-.hr-holiday-details-back,
-.hr-holiday-details-edit {
-  display: flex;
+.holiday-details-back {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
   gap: 8px;
-  padding: 10px 14px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 600;
+  padding: 8px 0;
+  border: none;
+  background: transparent;
+  color: #64748b;
   cursor: pointer;
-  transition: all 0.2s ease;
+  font-size: 14px;
 }
 
-.hr-holiday-details-back {
-  border: 1px solid #e2e8f0;
-  background: white;
-  color: #475569;
-}
-
-.hr-holiday-details-back:hover {
-  background: #f8fafc;
+.holiday-details-back:hover {
   color: #2563eb;
 }
 
-.hr-holiday-details-edit {
-  border: none;
-  background: #2563eb;
-  color: white;
+.holiday-details-header h1 {
+  margin: 12px 0 6px;
+  color: #172033;
+  font-size: 26px;
 }
 
-.hr-holiday-details-edit:hover {
+.holiday-details-header p {
+  margin: 0;
+  color: #7b8495;
+  font-size: 14px;
+}
+
+.holiday-details-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 7px;
+  background: #2563eb;
+  color: #fff;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.holiday-details-edit:hover {
   background: #1d4ed8;
 }
 
-.hr-holiday-details-title-card {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  padding: 24px;
-  background: white;
-  border: 1px solid #e2e8f0;
+.holiday-details-card {
+  width: 100%;
+  padding: 28px;
+  border: 1px solid #e8edf3;
   border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
 
-.hr-holiday-details-icon {
+.holiday-details-title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.holiday-details-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 58px;
-  height: 58px;
+  width: 54px;
+  height: 54px;
   flex-shrink: 0;
   border-radius: 12px;
   background: #eff6ff;
   color: #2563eb;
 }
 
-.hr-holiday-details-title-content {
-  flex: 1;
+.holiday-details-title h2 {
+  margin: 0 0 9px;
+  color: #172033;
+  font-size: 20px;
 }
 
-.hr-holiday-details-id {
-  color: #94a3b8;
-  font-size: 12px;
-}
-
-.hr-holiday-details-title-content h1 {
-  margin: 5px 0;
-  color: #1e293b;
-  font-size: 23px;
-}
-
-.hr-holiday-details-title-content p {
-  margin: 0;
-  color: #64748b;
-  font-size: 13px;
-}
-
-.hr-holiday-details-status {
-  display: inline-flex;
-  padding: 7px 12px;
+.holiday-type-badge {
+  display: inline-block;
+  padding: 5px 10px;
   border-radius: 20px;
   font-size: 12px;
   font-weight: 600;
 }
 
-.hr-holiday-details-status.active {
-  background: #f0fdf4;
-  color: #15803d;
-}
-
-.hr-holiday-details-status.inactive {
-  background: #fef2f2;
-  color: #dc2626;
-}
-
-.hr-holiday-details-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.hr-holiday-details-stat {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 20px;
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+.holiday-type-badge.official {
+  background: #eff6ff;
   color: #2563eb;
 }
 
-.hr-holiday-details-stat div {
+.holiday-type-badge.company {
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+.holiday-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  padding-top: 26px;
+}
+
+.holiday-details-grid > div {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 9px;
 }
 
-.hr-holiday-details-stat span {
-  color: #64748b;
-  font-size: 12px;
+.holiday-details-grid span {
+  color: #8791a2;
+  font-size: 13px;
 }
 
-.hr-holiday-details-stat strong {
-  color: #1e293b;
+.holiday-details-grid strong {
+  color: #263244;
   font-size: 14px;
+  font-weight: 600;
 }
 
-.hr-holiday-details-card {
-  padding: 22px;
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+.holiday-details-grid .active-text {
+  color: #059669;
 }
 
-.hr-holiday-details-card h2 {
-  margin: 0 0 20px;
-  padding-bottom: 13px;
-  border-bottom: 1px solid #e2e8f0;
-  color: #1e293b;
-  font-size: 17px;
+.holiday-details-grid .inactive-text {
+  color: #dc2626;
 }
 
-.hr-holiday-details-list {
-  display: flex;
-  flex-direction: column;
-  gap: 17px;
+.holiday-details-description {
+  grid-column: 1 / -1;
+  padding-top: 18px;
+  border-top: 1px solid #edf0f4;
 }
 
-.hr-holiday-details-list > div {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-
-.hr-holiday-details-list span {
-  color: #64748b;
-  font-size: 13px;
-}
-
-.hr-holiday-details-list strong {
-  color: #1e293b;
-  font-size: 13px;
-  text-align: right;
-}
-
-.hr-holiday-details-description {
+.holiday-details-description p {
   margin: 0;
   color: #475569;
   font-size: 14px;
   line-height: 1.7;
-  white-space: pre-wrap;
 }
 
-.hr-holiday-details-back:focus-visible,
-.hr-holiday-details-edit:focus-visible {
-  outline: 2px solid #2563eb;
-  outline-offset: 2px;
-}
-
-@media (max-width: 800px) {
-  .hr-holiday-details-stats {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 600px) {
-  .hr-holiday-details-header {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .hr-holiday-details-title-card {
-    align-items: flex-start;
-    flex-wrap: wrap;
+@media (max-width: 700px) {
+  .holiday-details-page {
     padding: 18px;
   }
 
-  .hr-holiday-details-title-content {
-    min-width: 0;
-  }
-
-  .hr-holiday-details-title-content h1 {
-    font-size: 19px;
-  }
-
-  .hr-holiday-details-list > div {
+  .holiday-details-header {
     align-items: flex-start;
     flex-direction: column;
-    gap: 6px;
   }
 
-  .hr-holiday-details-list strong {
-    text-align: left;
+  .holiday-details-card {
+    padding: 20px;
+  }
+
+  .holiday-details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .holiday-details-description {
+    grid-column: auto;
   }
 }

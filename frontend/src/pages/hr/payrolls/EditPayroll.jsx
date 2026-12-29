@@ -2,289 +2,378 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Save } from "lucide-react";
-import {
-  getPayrollById,
-  getPayrolls,
-  updatePayroll,
-  calculateNetSalary,
-} from "./payrollData";
-import "./EditPayroll.css";
+import api from "../../../api/axios";
+import "./PayrollForm.css";
+
+const monthNames = [
+  "January", "February", "March", "April",
+  "May", "June", "July", "August",
+  "September", "October", "November", "December",
+];
 
 function EditPayroll() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const [formData, setFormData] = useState(null);
+  const [form, setForm] = useState(null);
+  const [employee, setEmployee] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const payroll = getPayrollById(id);
+    const fetchPayroll = async () => {
+      try {
+        const response = await api.get(`/payrolls/${id}`);
+        const payroll = response.data;
 
-    if (payroll) {
-      setFormData({ ...payroll });
-    }
+        setEmployee({
+          name: payroll.employeeName || "Unknown employee",
+          number: payroll.employeeNumber || "-",
+        });
+
+        setForm({
+          grossSalary: String(payroll.grossSalary ?? ""),
+          bonus: String(payroll.bonus ?? 0),
+          overtimePay: String(payroll.overtimePay ?? 0),
+          additionalPayment: String(payroll.additionalPayment ?? 0),
+          payrollMonth: String(payroll.payrollMonth ?? 1),
+          payrollYear: String(payroll.payrollYear ?? ""),
+          paymentDate: payroll.paymentDate || "",
+          description: payroll.description || "",
+          status: payroll.status || "PENDING",
+        });
+      } catch (err) {
+        setError(
+          err.response?.data?.message ||
+            "Payroll record could not be loaded."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchPayroll();
   }, [id]);
 
-  if (!formData) {
+  const updateField = (e) => {
+    const { name, value } = e.target;
+
+    setForm((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
+
+    setError("");
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+
+    const grossSalary = Number(form.grossSalary);
+    const bonus = Number(form.bonus);
+    const overtimePay = Number(form.overtimePay);
+    const additionalPayment = Number(form.additionalPayment);
+    const payrollMonth = Number(form.payrollMonth);
+    const payrollYear = Number(form.payrollYear);
+
+    if (!Number.isFinite(grossSalary) || grossSalary < 0.01) {
+      setError("Gross salary must be greater than zero.");
+      return;
+    }
+
+    if (
+      !Number.isFinite(bonus) ||
+      bonus < 0 ||
+      !Number.isFinite(overtimePay) ||
+      overtimePay < 0 ||
+      !Number.isFinite(additionalPayment) ||
+      additionalPayment < 0
+    ) {
+      setError("Please enter valid payment amounts.");
+      return;
+    }
+
+    if (
+      !Number.isInteger(payrollMonth) ||
+      payrollMonth < 1 ||
+      payrollMonth > 12 ||
+      !Number.isInteger(payrollYear) ||
+      payrollYear <= 0
+    ) {
+      setError("Please enter a valid payroll period.");
+      return;
+    }
+
+    if (!form.paymentDate) {
+      setError("Payment date is required.");
+      return;
+    }
+
+    if (form.description.length > 500) {
+      setError("Description cannot exceed 500 characters.");
+      return;
+    }
+
+    const requestData = {
+      grossSalary,
+      bonus,
+      overtimePay,
+      additionalPayment,
+      payrollMonth,
+      payrollYear,
+      paymentDate: form.paymentDate,
+      description: form.description.trim(),
+      status: form.status,
+    };
+
+    setSaving(true);
+
+    try {
+      await api.put(`/payrolls/${id}`, requestData);
+      navigate("/hr/payrolls");
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          "Payroll could not be updated."
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading) {
     return (
-      <div className="hr-edit-payroll-not-found">
-        <h2>Payroll Record Not Found</h2>
-        <button onClick={() => navigate("/hr/payrolls")}>
+      <div className="payroll-form-page">
+        <h2>Loading payroll...</h2>
+      </div>
+    );
+  }
+
+  if (!form) {
+    return (
+      <div className="payroll-form-page">
+        <h2>Payroll record not found.</h2>
+        {error && <p className="payroll-form-error">{error}</p>}
+
+        <button
+          type="button"
+          className="payroll-back-btn"
+          onClick={() => navigate("/hr/payrolls")}
+        >
+          <ArrowLeft size={17} />
           Back to Payrolls
         </button>
       </div>
     );
   }
 
-  const netSalary = calculateNetSalary(
-    formData.baseSalary,
-    formData.bonus,
-    formData.deductions
-  );
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-
-    setFormData((prev) => ({
-      ...prev,
-      [name]: ["baseSalary", "bonus", "deductions"].includes(name)
-        ? Number(value)
-        : value,
-    }));
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-
-    if (
-      formData.baseSalary <= 0 ||
-      formData.bonus < 0 ||
-      formData.deductions < 0
-    ) {
-      setError("Enter a valid salary, bonus and deduction amount.");
-      return;
-    }
-
-    if (netSalary < 0) {
-      setError("Net salary cannot be negative.");
-      return;
-    }
-
-    const duplicate = getPayrolls().some(
-      (payroll) =>
-        payroll.id !== id &&
-        payroll.employeeId.trim().toLowerCase() ===
-          formData.employeeId.trim().toLowerCase() &&
-        payroll.payPeriod.trim().toLowerCase() ===
-          formData.payPeriod.trim().toLowerCase()
-    );
-
-    if (duplicate) {
-      setError("A payroll record already exists for this employee and pay period.");
-      return;
-    }
-
-    updatePayroll(id, {
-      ...formData,
-      employeeId: formData.employeeId.trim(),
-      employeeName: formData.employeeName.trim(),
-      department: formData.department.trim(),
-      position: formData.position.trim(),
-      netSalary,
-    });
-
-    navigate(`/hr/payrolls/${id}`);
-  };
+  const totalPayment =
+    Number(form.grossSalary || 0) +
+    Number(form.bonus || 0) +
+    Number(form.overtimePay || 0) +
+    Number(form.additionalPayment || 0);
 
   return (
-    <div className="hr-edit-payroll-page">
-      <div className="hr-edit-payroll-header">
+    <div className="payroll-form-page">
+      <div className="payroll-form-header">
+        <div>
+          <h1>Edit Payroll</h1>
+          <p>Update the employee payroll information.</p>
+        </div>
+
         <button
           type="button"
-          className="hr-edit-payroll-back"
-          onClick={() => navigate(`/hr/payrolls/${id}`)}
+          className="payroll-back-btn"
+          onClick={() => navigate("/hr/payrolls")}
         >
-          <ArrowLeft size={18} />
-          Back to Details
+          <ArrowLeft size={17} />
+          Back
         </button>
-
-        <h1>Edit Payroll</h1>
-        <p>Update employee salary and payment information.</p>
       </div>
 
-      <form className="hr-edit-payroll-form" onSubmit={handleSubmit}>
-        <div className="hr-edit-payroll-section">
-          <h3>Employee Information</h3>
+      <form className="payroll-form-card" onSubmit={handleSubmit}>
+        <div className="payroll-form-section">
+          <h2>Employee Information</h2>
 
-          <div className="hr-edit-payroll-grid">
-            <div className="hr-edit-payroll-field">
-              <label>Employee ID *</label>
-              <input
-                name="employeeId"
-                value={formData.employeeId}
-                onChange={handleChange}
-                required
-              />
+          <div className="payroll-form-grid">
+            <div className="payroll-form-field">
+              <label>Employee Name</label>
+              <input value={employee?.name || ""} readOnly />
             </div>
 
-            <div className="hr-edit-payroll-field">
-              <label>Employee Name *</label>
-              <input
-                name="employeeName"
-                value={formData.employeeName}
-                onChange={handleChange}
-                required
-              />
-            </div>
-
-            <div className="hr-edit-payroll-field">
-              <label>Department *</label>
-              <input
-                name="department"
-                value={formData.department}
-                onChange={handleChange}
-                required
-              />
-            </div>
-
-            <div className="hr-edit-payroll-field">
-              <label>Position *</label>
-              <input
-                name="position"
-                value={formData.position}
-                onChange={handleChange}
-                required
-              />
+            <div className="payroll-form-field">
+              <label>Employee Number</label>
+              <input value={employee?.number || ""} readOnly />
             </div>
           </div>
         </div>
 
-        <div className="hr-edit-payroll-section">
-          <h3>Salary Information</h3>
+        <div className="payroll-form-section">
+          <h2>Payroll Information</h2>
 
-          <div className="hr-edit-payroll-grid">
-            <div className="hr-edit-payroll-field">
-              <label>Pay Period *</label>
-              <input
-                name="payPeriod"
-                value={formData.payPeriod}
-                onChange={handleChange}
+          <div className="payroll-form-grid">
+            <div className="payroll-form-field">
+              <label htmlFor="payrollMonth">Month *</label>
+              <select
+                id="payrollMonth"
+                name="payrollMonth"
+                value={form.payrollMonth}
+                onChange={updateField}
                 required
-              />
+              >
+                {monthNames.map((month, index) => (
+                  <option key={month} value={index + 1}>
+                    {month}
+                  </option>
+                ))}
+              </select>
             </div>
 
-            <div className="hr-edit-payroll-field">
-              <label>Base Salary (₺) *</label>
+            <div className="payroll-form-field">
+              <label htmlFor="payrollYear">Year *</label>
               <input
+                id="payrollYear"
                 type="number"
-                name="baseSalary"
-                min="0"
-                step="0.01"
-                value={formData.baseSalary}
-                onChange={handleChange}
+                name="payrollYear"
+                min="1"
+                value={form.payrollYear}
+                onChange={updateField}
                 required
               />
             </div>
 
-            <div className="hr-edit-payroll-field">
-              <label>Bonus (₺)</label>
+            <div className="payroll-form-field">
+              <label htmlFor="grossSalary">Gross Salary *</label>
               <input
+                id="grossSalary"
+                type="number"
+                name="grossSalary"
+                min="0.01"
+                step="0.01"
+                value={form.grossSalary}
+                onChange={updateField}
+                required
+              />
+            </div>
+
+            <div className="payroll-form-field">
+              <label htmlFor="bonus">Bonus</label>
+              <input
+                id="bonus"
                 type="number"
                 name="bonus"
                 min="0"
                 step="0.01"
-                value={formData.bonus}
-                onChange={handleChange}
+                value={form.bonus}
+                onChange={updateField}
               />
             </div>
 
-            <div className="hr-edit-payroll-field">
-              <label>Deductions (₺)</label>
+            <div className="payroll-form-field">
+              <label htmlFor="overtimePay">Overtime Pay</label>
               <input
+                id="overtimePay"
                 type="number"
-                name="deductions"
+                name="overtimePay"
                 min="0"
                 step="0.01"
-                value={formData.deductions}
-                onChange={handleChange}
+                value={form.overtimePay}
+                onChange={updateField}
               />
             </div>
 
-            <div className="hr-edit-payroll-field">
-              <label>Net Salary</label>
+            <div className="payroll-form-field">
+              <label htmlFor="additionalPayment">
+                Additional Payment
+              </label>
               <input
-                value={netSalary.toLocaleString("tr-TR", {
-                  style: "currency",
-                  currency: "TRY",
-                })}
-                readOnly
-                className="hr-edit-payroll-net"
+                id="additionalPayment"
+                type="number"
+                name="additionalPayment"
+                min="0"
+                step="0.01"
+                value={form.additionalPayment}
+                onChange={updateField}
               />
             </div>
 
-            <div className="hr-edit-payroll-field">
-              <label>Payment Date *</label>
+            <div className="payroll-form-field">
+              <label htmlFor="paymentDate">Payment Date *</label>
               <input
+                id="paymentDate"
                 type="date"
                 name="paymentDate"
-                value={formData.paymentDate}
-                onChange={handleChange}
+                value={form.paymentDate}
+                onChange={updateField}
                 required
               />
             </div>
 
-            <div className="hr-edit-payroll-field">
-              <label>Payment Method *</label>
+            <div className="payroll-form-field">
+              <label htmlFor="status">Payment Status *</label>
               <select
-                name="paymentMethod"
-                value={formData.paymentMethod}
-                onChange={handleChange}
-              >
-                <option value="Bank Transfer">Bank Transfer</option>
-                <option value="Cash">Cash</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
-
-            <div className="hr-edit-payroll-field">
-              <label>Payment Status</label>
-              <select
+                id="status"
                 name="status"
-                value={formData.status}
-                onChange={handleChange}
+                value={form.status}
+                onChange={updateField}
+                required
               >
-                <option value="Pending">Pending</option>
-                <option value="Processing">Processing</option>
-                <option value="Paid">Paid</option>
+                <option value="PENDING">Pending</option>
+                <option value="PAID">Paid</option>
+                <option value="CANCELLED">Cancelled</option>
               </select>
             </div>
 
-            <div className="hr-edit-payroll-field full-width">
-              <label>Notes</label>
+            <div className="payroll-form-field">
+              <label htmlFor="description">Description</label>
               <textarea
-                name="notes"
-                value={formData.notes || ""}
-                onChange={handleChange}
-                rows="4"
+                id="description"
+                name="description"
+                rows="3"
+                maxLength={500}
+                value={form.description}
+                onChange={updateField}
+                placeholder="Optional description..."
               />
+              <small>{form.description.length}/500</small>
             </div>
           </div>
-
-          {error && <p className="hr-edit-payroll-error">{error}</p>}
         </div>
 
-        <div className="hr-edit-payroll-actions">
+        <div className="payroll-net-preview">
+          <span>Total Payment Before Deductions</span>
+          <strong>
+            {new Intl.NumberFormat("en-US", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            }).format(totalPayment)}
+          </strong>
+          <small>
+            Gross salary + bonus + overtime pay + additional payment
+          </small>
+        </div>
+
+        {error && <p className="payroll-form-error">{error}</p>}
+
+        <div className="payroll-form-actions">
           <button
             type="button"
-            className="hr-edit-payroll-cancel"
-            onClick={() => navigate(`/hr/payrolls/${id}`)}
+            className="payroll-form-btn cancel"
+            onClick={() => navigate("/hr/payrolls")}
+            disabled={saving}
           >
             Cancel
           </button>
 
-          <button type="submit" className="hr-edit-payroll-save">
+          <button
+            type="submit"
+            className="payroll-form-btn submit"
+            disabled={saving}
+          >
             <Save size={17} />
-            Save Changes
+            {saving ? "Saving..." : "Save Changes"}
           </button>
         </div>
       </form>

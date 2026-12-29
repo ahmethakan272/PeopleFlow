@@ -1,19 +1,22 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { addExpense } from "./expenseData";
+import api from "../../../api/axios";
 import "./SubmitExpense.css";
 
 function SubmitExpense() {
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
+    title: "",
     category: "",
     amount: "",
-    date: "",
+    expenseDate: "",
     description: "",
+    receiptUrl: "",
   });
 
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -24,17 +27,17 @@ function SubmitExpense() {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
     if (
+      !formData.title.trim() ||
       !formData.category ||
       !formData.amount ||
-      !formData.date ||
-      !formData.description.trim()
+      !formData.expenseDate
     ) {
-      setError("Please fill in all fields.");
+      setError("Please fill in all required fields.");
       return;
     }
 
@@ -43,13 +46,57 @@ function SubmitExpense() {
       return;
     }
 
-    addExpense({
-      ...formData,
-      amount: Number(formData.amount),
-    });
+    if (formData.title.trim().length > 150) {
+      setError("Title cannot exceed 150 characters.");
+      return;
+    }
 
-    alert("Expense claim submitted successfully!");
-    navigate("/employee/submit-expense");
+    if (formData.description.length > 1000) {
+      setError("Description cannot exceed 1000 characters.");
+      return;
+    }
+
+    if (formData.receiptUrl.trim().length > 500) {
+      setError("Receipt URL cannot exceed 500 characters.");
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      const employeeResponse = await api.get("/employees/me");
+      const employeeId = employeeResponse.data.id;
+
+      const requestData = {
+        title: formData.title.trim(),
+        description: formData.description.trim() || null,
+        category: formData.category,
+        amount: Number(formData.amount),
+        currency: "TRY",
+        expenseDate: formData.expenseDate,
+        status: "PENDING",
+        receiptUrl: formData.receiptUrl.trim() || null,
+        employeeId,
+      };
+
+      await api.post("/expense-claims", requestData);
+
+      alert("Expense claim submitted successfully!");
+      navigate("/employee/submit-expense");
+    } catch (err) {
+      console.error("Expense claim could not be submitted:", err);
+
+      const responseMessage =
+        err.response?.data?.message ||
+        err.response?.data?.error;
+
+      setError(
+        responseMessage ||
+          "Expense claim could not be submitted. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -65,44 +112,63 @@ function SubmitExpense() {
         {error && <div className="expense-error">{error}</div>}
 
         <div className="expense-form-group">
+          <label htmlFor="title">Expense Title</label>
+          <input
+            id="title"
+            name="title"
+            type="text"
+            maxLength="150"
+            placeholder="Enter expense title"
+            value={formData.title}
+            onChange={handleChange}
+            required
+          />
+        </div>
+
+        <div className="expense-form-group">
           <label htmlFor="category">Expense Category</label>
           <select
             id="category"
             name="category"
             value={formData.category}
             onChange={handleChange}
+            required
           >
             <option value="">Select category</option>
-            <option value="Transportation">Transportation</option>
-            <option value="Meals">Meals</option>
-            <option value="Accommodation">Accommodation</option>
-            <option value="Office Supplies">Office Supplies</option>
-            <option value="Other">Other</option>
+            <option value="TRANSPORTATION">Transportation</option>
+            <option value="MEAL">Meal</option>
+            <option value="ACCOMMODATION">Accommodation</option>
+            <option value="EQUIPMENT">Equipment</option>
+            <option value="FUEL">Fuel</option>
+            <option value="OTHER">Other</option>
           </select>
         </div>
 
         <div className="expense-form-group">
-          <label htmlFor="amount">Amount</label>
+          <label htmlFor="amount">Amount (TRY)</label>
           <input
             id="amount"
             name="amount"
             type="number"
             min="0.01"
+            max="9999999999.99"
             step="0.01"
             placeholder="Enter amount"
             value={formData.amount}
             onChange={handleChange}
+            required
           />
         </div>
 
         <div className="expense-form-group">
-          <label htmlFor="date">Expense Date</label>
+          <label htmlFor="expenseDate">Expense Date</label>
           <input
-            id="date"
-            name="date"
+            id="expenseDate"
+            name="expenseDate"
             type="date"
-            value={formData.date}
+            value={formData.expenseDate}
             onChange={handleChange}
+            required
           />
         </div>
 
@@ -112,8 +178,22 @@ function SubmitExpense() {
             id="description"
             name="description"
             rows="4"
+            maxLength="1000"
             placeholder="Explain what this expense was for..."
             value={formData.description}
+            onChange={handleChange}
+          />
+        </div>
+
+        <div className="expense-form-group">
+          <label htmlFor="receiptUrl">Receipt URL</label>
+          <input
+            id="receiptUrl"
+            name="receiptUrl"
+            type="url"
+            maxLength="500"
+            placeholder="https://..."
+            value={formData.receiptUrl}
             onChange={handleChange}
           />
         </div>
@@ -122,13 +202,18 @@ function SubmitExpense() {
           <button
             type="button"
             className="expense-cancel-btn"
-           onClick={() => navigate(-1)}
+            onClick={() => navigate(-1)}
+            disabled={loading}
           >
             Cancel
           </button>
 
-          <button type="submit" className="expense-submit-btn">
-            Submit Claim
+          <button
+            type="submit"
+            className="expense-submit-btn"
+            disabled={loading}
+          >
+            {loading ? "Submitting..." : "Submit Claim"}
           </button>
         </div>
       </form>

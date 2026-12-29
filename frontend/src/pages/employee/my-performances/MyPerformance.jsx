@@ -1,36 +1,68 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  getEvaluations,
-  getPerformanceStats,
-} from "./performanceData";
+import api from "../../../api/axios";
 import "./MyPerformances.css";
 
 function MyPerformance() {
   const navigate = useNavigate();
 
   const [evaluations, setEvaluations] = useState([]);
-  const [stats, setStats] = useState({});
   const [searchTerm, setSearchTerm] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    setEvaluations(getEvaluations());
-    setStats(getPerformanceStats());
+    const fetchEvaluations = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await api.get("/performance-evaluations/my");
+        setEvaluations(Array.isArray(response.data) ? response.data : []);
+      } catch (err) {
+        console.error("Performance evaluations could not be loaded:", err);
+        setError("Performance evaluations could not be loaded.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchEvaluations();
   }, []);
 
   const filteredEvaluations = evaluations.filter((evaluation) => {
     const search = searchTerm.toLowerCase();
 
     return (
-      evaluation.reviewPeriod.toLowerCase().includes(search) ||
-      evaluation.reviewer.toLowerCase().includes(search) ||
-      evaluation.status.toLowerCase().includes(search)
+      String(evaluation.evaluationPeriod || "").toLowerCase().includes(search) ||
+      String(evaluation.evaluatorName || "").toLowerCase().includes(search) ||
+      String(evaluation.evaluationDate || "").toLowerCase().includes(search)
     );
   });
 
+  const completedEvaluations = evaluations.length;
+
+  const scoredEvaluations = evaluations.filter(
+    (evaluation) => evaluation.averageScore != null
+  );
+
+  const averageScore =
+    scoredEvaluations.length > 0
+      ? scoredEvaluations.reduce(
+          (total, evaluation) => total + Number(evaluation.averageScore),
+          0
+        ) / scoredEvaluations.length
+      : 0;
+
+  const latestEvaluation = [...evaluations].sort((a, b) =>
+    String(b.evaluationDate || "").localeCompare(
+      String(a.evaluationDate || "")
+    )
+  )[0];
+
   const getScoreClass = (score) => {
-    if (score >= 4) return "score-good";
-    if (score >= 3) return "score-average";
+    if (score >= 8) return "score-good";
+    if (score >= 6) return "score-average";
     return "score-low";
   };
 
@@ -46,22 +78,26 @@ function MyPerformance() {
       <div className="performance-stats">
         <div className="performance-stat-card">
           <span>Total Evaluations</span>
-          <h2>{stats.totalEvaluations || 0}</h2>
+          <h2>{evaluations.length}</h2>
         </div>
 
         <div className="performance-stat-card">
           <span>Completed Evaluations</span>
-          <h2>{stats.completedEvaluations || 0}</h2>
+          <h2>{completedEvaluations}</h2>
         </div>
 
         <div className="performance-stat-card">
           <span>Average Score</span>
-          <h2>{stats.averageScore || 0}/5</h2>
+          <h2>{averageScore.toFixed(2)}/10</h2>
         </div>
 
         <div className="performance-stat-card">
           <span>Latest Score</span>
-          <h2>{stats.latestScore || 0}/5</h2>
+          <h2>
+            {latestEvaluation?.averageScore != null
+              ? `${Number(latestEvaluation.averageScore).toFixed(2)}/10`
+              : "0/10"}
+          </h2>
         </div>
       </div>
 
@@ -77,7 +113,11 @@ function MyPerformance() {
           />
         </div>
 
-        {filteredEvaluations.length === 0 ? (
+        {loading ? (
+          <div className="performance-empty">Loading evaluations...</div>
+        ) : error ? (
+          <div className="performance-empty">{error}</div>
+        ) : filteredEvaluations.length === 0 ? (
           <div className="performance-empty">
             No performance evaluations found.
           </div>
@@ -90,7 +130,6 @@ function MyPerformance() {
                   <th>Review Date</th>
                   <th>Reviewer</th>
                   <th>Overall Score</th>
-                  <th>Status</th>
                   <th>Action</th>
                 </tr>
               </thead>
@@ -98,22 +137,21 @@ function MyPerformance() {
               <tbody>
                 {filteredEvaluations.map((evaluation) => (
                   <tr key={evaluation.id}>
-                    <td>{evaluation.reviewPeriod}</td>
-                    <td>{evaluation.reviewDate}</td>
-                    <td>{evaluation.reviewer}</td>
+                    <td>{evaluation.evaluationPeriod || "-"}</td>
+                    <td>{evaluation.evaluationDate || "-"}</td>
+                    <td>{evaluation.evaluatorName || "-"}</td>
                     <td>
-                      <span
-                        className={`performance-score ${getScoreClass(
-                          evaluation.overallScore
-                        )}`}
-                      >
-                        {evaluation.overallScore}/5
-                      </span>
-                    </td>
-                    <td>
-                      <span className="performance-status">
-                        {evaluation.status}
-                      </span>
+                      {evaluation.averageScore != null ? (
+                        <span
+                          className={`performance-score ${getScoreClass(
+                            Number(evaluation.averageScore)
+                          )}`}
+                        >
+                          {Number(evaluation.averageScore).toFixed(2)}/10
+                        </span>
+                      ) : (
+                        "-"
+                      )}
                     </td>
                     <td>
                       <button

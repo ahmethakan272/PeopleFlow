@@ -1,65 +1,77 @@
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  Plus, Search, Eye, Edit, Trash2, Building2, Users
+  Building2,
+  Plus,
+  Search,
+  Pencil,
+  Eye,
+  UserRound,
 } from "lucide-react";
-import {
-  getDepartments,
-  deleteDepartment,
-} from "./departmentsData";
+
+import api from "../../../api/axios";
 import "./Departments.css";
 
 function Departments() {
   const navigate = useNavigate();
-  const [departments, setDepartments] = useState(getDepartments());
-  const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("All");
 
-  const filteredDepartments = departments.filter((department) => {
-    const search = searchTerm.toLowerCase();
+  const [departments, setDepartments] = useState([]);
+  const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-    const matchesSearch =
-      department.name.toLowerCase().includes(search) ||
-      department.code.toLowerCase().includes(search) ||
-      department.manager.toLowerCase().includes(search);
+  useEffect(() => {
+    fetchDepartments();
+  }, []);
 
-    const matchesStatus =
-      statusFilter === "All" || department.status === statusFilter;
+  const fetchDepartments = async () => {
+    try {
+      setLoading(true);
+      setError("");
 
-    return matchesSearch && matchesStatus;
-  });
-
-  const handleDelete = (id) => {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this department?"
-    );
-
-    if (!confirmed) return;
-
-    deleteDepartment(id);
-    setDepartments(getDepartments());
+      const response = await api.get("/departments");
+      setDepartments(response.data);
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          "Departments could not be loaded. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const activeCount = departments.filter(
-    (department) => department.status === "Active"
-  ).length;
+  const filteredDepartments = useMemo(() => {
+    return departments.filter((department) =>
+      `${department.name || ""} ${department.managerName || ""} ${
+        department.description || ""
+      }`
+        .toLowerCase()
+        .includes(search.toLowerCase())
+    );
+  }, [departments, search]);
 
-  const totalEmployees = departments.reduce(
-    (total, department) => total + Number(department.employeeCount || 0),
-    0
-  );
+  const getInitials = (name = "") =>
+    name
+      .split(" ")
+      .filter(Boolean)
+      .map((part) => part[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase();
 
   return (
-    <div className="hr-departments-page">
-      <div className="hr-departments-header">
+    <div className="departments-page">
+      <div className="departments-header">
         <div>
           <h1>Departments</h1>
-          <p>Manage company departments and their information.</p>
+          <p>Organize your company structure and manage departments.</p>
         </div>
 
         <button
-          className="hr-department-add-btn"
+          type="button"
+          className="department-add-btn"
           onClick={() => navigate("/hr/departments/create")}
         >
           <Plus size={18} />
@@ -67,140 +79,114 @@ function Departments() {
         </button>
       </div>
 
-      <div className="hr-department-stats">
-        <div className="hr-department-stat-card">
-          <div className="hr-department-stat-icon blue">
-            <Building2 size={22} />
+      <div className="department-stats">
+        <div className="department-stat-card">
+          <div className="department-stat-icon blue">
+            <Building2 size={21} />
           </div>
           <div>
             <span>Total Departments</span>
-            <strong>{departments.length}</strong>
-          </div>
-        </div>
-
-        <div className="hr-department-stat-card">
-          <div className="hr-department-stat-icon green">
-            <Building2 size={22} />
-          </div>
-          <div>
-            <span>Active Departments</span>
-            <strong>{activeCount}</strong>
-          </div>
-        </div>
-
-        <div className="hr-department-stat-card">
-          <div className="hr-department-stat-icon purple">
-            <Users size={22} />
-          </div>
-          <div>
-            <span>Total Employees</span>
-            <strong>{totalEmployees}</strong>
+            <h2>{loading ? "..." : departments.length}</h2>
           </div>
         </div>
       </div>
 
-      <div className="hr-department-content">
-        <div className="hr-department-toolbar">
-          <div className="hr-department-search">
-            <Search size={18} />
-            <input
-              type="text"
-              placeholder="Search departments..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
+      <div className="departments-content">
+        <div className="departments-content-header">
+          <div>
+            <h2>All Departments</h2>
+            <span>
+              {loading
+                ? "Loading departments..."
+                : `${filteredDepartments.length} departments found`}
+            </span>
           </div>
 
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-          >
-            <option value="All">All Statuses</option>
-            <option value="Active">Active</option>
-            <option value="Inactive">Inactive</option>
-          </select>
+          <div className="department-search">
+            <Search size={18} />
+            <input
+              placeholder="Search departments..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
         </div>
 
-        <div className="hr-department-table-wrapper">
-          <table className="hr-department-table">
-            <thead>
-              <tr>
-                <th>Department</th>
-                <th>Code</th>
-                <th>Manager</th>
-                <th>Location</th>
-                <th>Employees</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
+        {error && (
+          <p className="department-form-error">{error}</p>
+        )}
 
-            <tbody>
-              {filteredDepartments.length > 0 ? (
-                filteredDepartments.map((department) => (
-                  <tr key={department.id}>
-                    <td>
-                      <div className="hr-department-name">
-                        <div className="hr-department-avatar">
-                          <Building2 size={18} />
-                        </div>
-                        <strong>{department.name}</strong>
-                      </div>
-                    </td>
+        <div className="department-grid">
+          {loading ? (
+            <div className="department-empty">
+              Loading departments...
+            </div>
+          ) : filteredDepartments.length > 0 ? (
+            filteredDepartments.map((department) => (
+              <div className="department-card" key={department.id}>
+                <div className="department-card-top">
+                  <div className="department-icon blue">
+                    <Building2 size={22} />
+                  </div>
 
-                    <td>{department.code}</td>
-                    <td>{department.manager}</td>
-                    <td>{department.location}</td>
-                    <td>{department.employeeCount}</td>
+                  <div className="department-card-actions">
+                    <button
+                      type="button"
+                      title="View department"
+                      onClick={() =>
+                        navigate(`/hr/departments/${department.id}`)
+                      }
+                    >
+                      <Eye size={16} />
+                    </button>
 
-                    <td>
-                      <span
-                        className={`hr-department-status ${department.status.toLowerCase()}`}
-                      >
-                        {department.status}
-                      </span>
-                    </td>
+                    <button
+                      type="button"
+                      title="Edit department"
+                      onClick={() =>
+                        navigate(
+                          `/hr/departments/${department.id}/edit`
+                        )
+                      }
+                    >
+                      <Pencil size={16} />
+                    </button>
+                  </div>
+                </div>
 
-                    <td>
-                      <div className="hr-department-actions">
-                        <button
-                          title="View"
-                          onClick={() =>
-                            navigate(`/hr/departments/${department.id}`)
-                          }
-                        >
-                          <Eye size={17} />
-                        </button>
+                <h3>{department.name}</h3>
 
-                        <button
-                          title="Edit"
-                          onClick={() =>
-                            navigate(`/hr/departments/${department.id}/edit`)
-                          }
-                        >
-                          <Edit size={17} />
-                        </button>
+                <p className="department-description">
+                  {department.description || "No description provided."}
+                </p>
 
-                        <button
-                          title="Delete"
-                          className="delete"
-                          onClick={() => handleDelete(department.id)}
-                        >
-                          <Trash2 size={17} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan="7" className="hr-department-empty">
-                    No departments found.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+                <div className="department-card-divider" />
+
+                <div className="department-manager">
+                  <div className="department-manager-avatar">
+                    {department.managerName ? (
+                      getInitials(department.managerName)
+                    ) : (
+                      <UserRound size={17} />
+                    )}
+                  </div>
+
+                  <div>
+                    <span>Department Manager</span>
+                    <strong>
+                      {department.managerName || "Not assigned"}
+                    </strong>
+                  </div>
+                </div>
+              </div>
+            ))
+          ) : (
+            <div className="department-empty">
+              <Building2 size={32} />
+              <strong>No departments found</strong>
+              <span>Try another search term.</span>
+            </div>
+          )}
         </div>
       </div>
     </div>

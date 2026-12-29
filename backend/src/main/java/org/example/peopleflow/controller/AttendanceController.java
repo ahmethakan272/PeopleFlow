@@ -44,7 +44,7 @@ public class AttendanceController {
     }
 
     // GET BY ID
-    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER', 'EMPLOYEE')")
     @GetMapping("/{id}")
     public ResponseEntity<AttendanceResponseDto> getAttendanceById(
             @PathVariable Long id) {
@@ -55,7 +55,7 @@ public class AttendanceController {
     }
 
     // GET BY EMPLOYEE ID
-    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER', 'EMPLOYEE')")
     @GetMapping("/employee/{employeeId}")
     public ResponseEntity<List<AttendanceResponseDto>>
     getAttendancesByEmployeeId(@PathVariable Long employeeId) {

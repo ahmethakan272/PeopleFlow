@@ -1,45 +1,183 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  getEvaluations,
-  getPerformanceStats,
-} from "./performanceData";
+import api from "../../../api/axios";
 import "./Performance.css";
 
 function Performance() {
   const navigate = useNavigate();
 
-  const [evaluations] = useState(() => getEvaluations());
+  const [evaluations, setEvaluations] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("All");
-  const [departmentFilter, setDepartmentFilter] = useState("All");
+  const [periodFilter, setPeriodFilter] = useState("All");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const fetchEvaluations = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        // Manager profilini al
+        const profileResponse = await api.get("/employees/me");
+        const manager = profileResponse.data;
+
+        if (!manager?.departmentId) {
+          setEvaluations([]);
+          setError("Your department information could not be found.");
+          return;
+        }
+
+        // Manager'ın departmanındaki çalışanları al
+        const employeesResponse = await api.get(
+          `/employees/department/${manager.departmentId}`
+        );
+
+        const employees = Array.isArray(employeesResponse.data)
+          ? employeesResponse.data
+          : [];
+
+        if (employees.length === 0) {
+          setEvaluations([]);
+          return;
+        }
+
+        // Departmandaki çalışanların performans değerlendirmelerini al
+        const results = await Promise.allSettled(
+          employees.map((employee) =>
+            api.get(`/performance-evaluations/employee/${employee.id}`)
+          )
+        );
+
+        const allEvaluations = results.flatMap((result) => {
+          if (result.status !== "fulfilled") {
+            return [];
+          }
+
+          return Array.isArray(result.value.data)
+            ? result.value.data
+            : [];
+        });
+
+        // Tekrarlanan değerlendirmeleri temizle
+        const uniqueEvaluations = Array.from(
+          new Map(
+            allEvaluations.map((evaluation) => [
+              evaluation.id,
+              evaluation,
+            ])
+          ).values()
+        );
+
+        uniqueEvaluations.sort((a, b) => {
+          return (
+            new Date(b.evaluationDate || b.createdAt) -
+            new Date(a.evaluationDate || a.createdAt)
+          );
+        });
+
+        setEvaluations(uniqueEvaluations);
+
+        if (
+          results.length > 0 &&
+          results.every((result) => result.status === "rejected")
+        ) {
+          setError("Could not load performance evaluations.");
+        }
+      } catch (err) {
+        console.error("Failed to load performance evaluations:", err);
+        setError(
+          err.response?.data?.message ||
+            "Failed to load team performance evaluations."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchEvaluations();
+  }, []);
+
+  const periods = useMemo(() => {
+    return [
+      "All",
+      ...new Set(
+        evaluations
+          .map((evaluation) => evaluation.evaluationPeriod)
+          .filter(Boolean)
+      ),
+    ];
+  }, [evaluations]);
 
   const filteredEvaluations = useMemo(() => {
+    const search = searchTerm.toLowerCase().trim();
+
     return evaluations.filter((evaluation) => {
-      const search = searchTerm.toLowerCase();
+      const employeeName = evaluation.employeeName || "";
+      const employeeNumber = evaluation.employeeNumber || "";
+      const evaluatorName = evaluation.evaluatorName || "";
+      const employeeId = String(evaluation.employeeId || "");
+      const evaluationId = String(evaluation.id || "");
 
       const matchesSearch =
-        evaluation.employeeName.toLowerCase().includes(search) ||
-        evaluation.employeeId.toLowerCase().includes(search) ||
-        evaluation.position.toLowerCase().includes(search);
+        employeeName.toLowerCase().includes(search) ||
+        employeeNumber.toLowerCase().includes(search) ||
+        evaluatorName.toLowerCase().includes(search) ||
+        employeeId.includes(search) ||
+        evaluationId.includes(search);
 
-      const matchesStatus =
-        statusFilter === "All" || evaluation.status === statusFilter;
+      const matchesPeriod =
+        periodFilter === "All" ||
+        evaluation.evaluationPeriod === periodFilter;
 
-      const matchesDepartment =
-        departmentFilter === "All" ||
-        evaluation.department === departmentFilter;
-
-      return matchesSearch && matchesStatus && matchesDepartment;
+      return matchesSearch && matchesPeriod;
     });
-  }, [evaluations, searchTerm, statusFilter, departmentFilter]);
+  }, [evaluations, searchTerm, periodFilter]);
 
-  const stats = getPerformanceStats(filteredEvaluations);
+  const averageScore = useMemo(() => {
+    const scores = filteredEvaluations
+      .map((evaluation) => Number(evaluation.averageScore))
+      .filter(Number.isFinite);
 
-  const departments = [
-    "All",
-    ...new Set(evaluations.map((item) => item.department)),
-  ];
+    if (scores.length === 0) {
+      return "—";
+    }
+
+    const average =
+      scores.reduce((total, score) => total + score, 0) / scores.length;
+
+    return average.toFixed(2);
+  }, [filteredEvaluations]);
+
+  const evaluatedEmployees = useMemo(() => {
+    return new Set(
+      filteredEvaluations.map((evaluation) => evaluation.employeeId)
+    ).size;
+  }, [filteredEvaluations]);
+
+  const formatDate = (date) => {
+    if (!date) return "-";
+
+    return new Date(`${date}T00:00:00`).toLocaleDateString("en-GB");
+  };
+
+  const formatPeriod = (period) => {
+    if (!period) return "-";
+
+    return period
+      .toLowerCase()
+      .split("_")
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(" ");
+  };
+
+  if (loading) {
+    return (
+      <div className="manager-performance-page">
+        <p>Loading performance evaluations...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="manager-performance-page">
@@ -57,52 +195,51 @@ function Performance() {
         </button>
       </div>
 
+      {error && (
+        <div className="dashboard-error" role="alert">
+          {error}
+        </div>
+      )}
+
       <div className="performance-stats">
         <div className="performance-stat-card">
           <span>Total Evaluations</span>
-          <strong>{stats.total}</strong>
+          <strong>{evaluations.length}</strong>
         </div>
 
         <div className="performance-stat-card">
-          <span>Completed</span>
-          <strong>{stats.completed}</strong>
-        </div>
-
-        <div className="performance-stat-card">
-          <span>Pending</span>
-          <strong>{stats.pending}</strong>
+          <span>Evaluated Employees</span>
+          <strong>{evaluatedEmployees}</strong>
         </div>
 
         <div className="performance-stat-card">
           <span>Average Score</span>
-          <strong>{stats.averageScore}%</strong>
+          <strong>
+            {averageScore}{averageScore !== "—" ? " / 10" : ""}
+          </strong>
+        </div>
+
+        <div className="performance-stat-card">
+          <span>Filtered Results</span>
+          <strong>{filteredEvaluations.length}</strong>
         </div>
       </div>
 
       <div className="performance-filters">
         <input
           type="text"
-          placeholder="Search employee..."
+          placeholder="Search employee or evaluator..."
           value={searchTerm}
           onChange={(event) => setSearchTerm(event.target.value)}
         />
 
         <select
-          value={statusFilter}
-          onChange={(event) => setStatusFilter(event.target.value)}
+          value={periodFilter}
+          onChange={(event) => setPeriodFilter(event.target.value)}
         >
-          <option value="All">All Statuses</option>
-          <option value="Completed">Completed</option>
-          <option value="Pending">Pending</option>
-        </select>
-
-        <select
-          value={departmentFilter}
-          onChange={(event) => setDepartmentFilter(event.target.value)}
-        >
-          {departments.map((department) => (
-            <option key={department} value={department}>
-              {department === "All" ? "All Departments" : department}
+          {periods.map((period) => (
+            <option key={period} value={period}>
+              {period === "All" ? "All Periods" : formatPeriod(period)}
             </option>
           ))}
         </select>
@@ -113,11 +250,11 @@ function Performance() {
           <thead>
             <tr>
               <th>Employee</th>
-              <th>Department</th>
-              <th>Position</th>
+              <th>Employee Number</th>
               <th>Period</th>
-              <th>Score</th>
-              <th>Status</th>
+              <th>Evaluation Date</th>
+              <th>Average Score</th>
+              <th>Evaluator</th>
               <th>Action</th>
             </tr>
           </thead>
@@ -127,28 +264,24 @@ function Performance() {
               filteredEvaluations.map((evaluation) => (
                 <tr key={evaluation.id}>
                   <td>
-                    <strong>{evaluation.employeeName}</strong>
-                    <small>{evaluation.employeeId}</small>
+                    <strong>{evaluation.employeeName || "-"}</strong>
+                    <small>ID: {evaluation.employeeId || "-"}</small>
                   </td>
-                  <td>{evaluation.department}</td>
-                  <td>{evaluation.position}</td>
-                  <td>{evaluation.evaluationPeriod}</td>
+
+                  <td>{evaluation.employeeNumber || "-"}</td>
+
+                  <td>{formatPeriod(evaluation.evaluationPeriod)}</td>
+
+                  <td>{formatDate(evaluation.evaluationDate)}</td>
+
                   <td>
-                    {evaluation.status === "Completed"
-                      ? `${evaluation.score}%`
+                    {evaluation.averageScore != null
+                      ? `${Number(evaluation.averageScore).toFixed(2)} / 10`
                       : "-"}
                   </td>
-                  <td>
-                    <span
-                      className={`performance-status ${
-                        evaluation.status === "Completed"
-                          ? "completed"
-                          : "pending"
-                      }`}
-                    >
-                      {evaluation.status}
-                    </span>
-                  </td>
+
+                  <td>{evaluation.evaluatorName || "-"}</td>
+
                   <td>
                     <button
                       className="performance-view-button"

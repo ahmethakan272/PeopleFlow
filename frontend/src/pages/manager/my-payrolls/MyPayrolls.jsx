@@ -1,41 +1,115 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { DollarSign, CheckCircle, Clock, Search, Eye } from "lucide-react";
-import { getPayrolls, getPayrollStats } from "./payrollData";
+import {
+  DollarSign,
+  CheckCircle,
+  Clock,
+  Search,
+  Eye,
+} from "lucide-react";
+import api from "../../../api/axios";
 import "./MyPayrolls.css";
 
 function MyPayrolls() {
   const navigate = useNavigate();
-  const [payrolls] = useState(getPayrolls);
+
+  const [payrolls, setPayrolls] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const stats = getPayrollStats();
+  useEffect(() => {
+    const fetchMyPayrolls = async () => {
+      try {
+        setLoading(true);
+        setError("");
 
-  const filteredPayrolls = payrolls.filter((payroll) => {
-    const matchesSearch =
-      payroll.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      payroll.employeeId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      payroll.id.toLowerCase().includes(searchTerm.toLowerCase());
+        const response = await api.get("/payrolls/my");
 
-    const matchesStatus =
-      statusFilter === "All" || payroll.status === statusFilter;
+        setPayrolls(
+          Array.isArray(response.data) ? response.data : []
+        );
+      } catch (err) {
+        console.error("Failed to fetch payrolls:", err);
+        setError(
+          err.response?.data?.message ||
+            "Failed to load your payroll records."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
 
-    return matchesSearch && matchesStatus;
-  });
+    fetchMyPayrolls();
+  }, []);
 
-  const formatCurrency = (amount) =>
-    new Intl.NumberFormat("en-US", {
+  const stats = useMemo(() => {
+    return {
+      total: payrolls.length,
+      paid: payrolls.filter(
+        (payroll) => payroll.status === "PAID"
+      ).length,
+      pending: payrolls.filter(
+        (payroll) => payroll.status === "PENDING"
+      ).length,
+    };
+  }, [payrolls]);
+
+  const statuses = useMemo(() => {
+    return [...new Set(payrolls.map((payroll) => payroll.status).filter(Boolean))];
+  }, [payrolls]);
+
+  const filteredPayrolls = useMemo(() => {
+    const search = searchTerm.toLowerCase();
+
+    return payrolls.filter((payroll) => {
+      const matchesSearch =
+        String(payroll.id ?? "").toLowerCase().includes(search) ||
+        (payroll.employeeName ?? "").toLowerCase().includes(search) ||
+        (payroll.employeeNumber ?? "").toLowerCase().includes(search);
+
+      const matchesStatus =
+        statusFilter === "All" || payroll.status === statusFilter;
+
+      return matchesSearch && matchesStatus;
+    });
+  }, [payrolls, searchTerm, statusFilter]);
+
+  const formatCurrency = (amount) => {
+    if (amount == null) return "—";
+
+    return new Intl.NumberFormat("en-US", {
       style: "currency",
       currency: "USD",
-    }).format(amount);
+    }).format(Number(amount));
+  };
+
+  const formatDate = (date) => {
+    if (!date) return "—";
+
+    return new Date(`${date}T00:00:00`).toLocaleDateString("en-GB");
+  };
+
+  const formatStatus = (status) => {
+    if (!status) return "Unknown";
+
+    return status
+      .toLowerCase()
+      .replaceAll("_", " ")
+      .replace(/\b\w/g, (letter) => letter.toUpperCase());
+  };
+
+  const getStatusClass = (status) => {
+    return (status || "unknown").toLowerCase().replaceAll("_", "-");
+  };
 
   return (
     <div className="my-payrolls-page">
       <div className="my-payrolls-header">
         <div>
           <h1>My Payroll</h1>
-          <p>View employee payroll records and payment information.</p>
+          <p>View your payroll records and payment information.</p>
         </div>
       </div>
 
@@ -77,7 +151,7 @@ function MyPayrolls() {
             <Search size={18} />
             <input
               type="text"
-              placeholder="Search employee or payroll ID..."
+              placeholder="Search payroll ID or employee..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
@@ -88,73 +162,81 @@ function MyPayrolls() {
             onChange={(e) => setStatusFilter(e.target.value)}
           >
             <option value="All">All Statuses</option>
-            <option value="Paid">Paid</option>
-            <option value="Pending">Pending</option>
+            {statuses.map((status) => (
+              <option key={status} value={status}>
+                {formatStatus(status)}
+              </option>
+            ))}
           </select>
         </div>
 
-        <div className="payroll-table-wrapper">
-          <table className="payroll-table">
-            <thead>
-              <tr>
-                <th>Payroll ID</th>
-                <th>Employee</th>
-                <th>Department</th>
-                <th>Period</th>
-                <th>Net Salary</th>
-                <th>Payment Date</th>
-                <th>Status</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {filteredPayrolls.map((payroll) => (
-                <tr key={payroll.id}>
-                  <td>{payroll.id}</td>
-                  <td>
-                    <strong>{payroll.employeeName}</strong>
-                    <small>{payroll.employeeId}</small>
-                  </td>
-                  <td>{payroll.department}</td>
-                  <td>
-                    {payroll.month} {payroll.year}
-                  </td>
-                  <td>{formatCurrency(payroll.netSalary)}</td>
-                  <td>{payroll.paymentDate}</td>
-                  <td>
-                    <span
-                      className={`payroll-status ${
-                        payroll.status === "Paid" ? "paid" : "pending"
-                      }`}
-                    >
-                      {payroll.status}
-                    </span>
-                  </td>
-                  <td>
-                    <button
-                      className="payroll-view-btn"
-                      onClick={() =>
-                        navigate(`/manager/my-payrolls/${payroll.id}`)
-                      }
-                    >
-                      <Eye size={16} />
-                      View
-                    </button>
-                  </td>
-                </tr>
-              ))}
-
-              {filteredPayrolls.length === 0 && (
+        {loading ? (
+          <div className="payroll-empty">Loading payroll records...</div>
+        ) : error ? (
+          <div className="payroll-empty">{error}</div>
+        ) : (
+          <div className="payroll-table-wrapper">
+            <table className="payroll-table">
+              <thead>
                 <tr>
-                  <td colSpan="8" className="payroll-empty">
-                    No payroll records found.
-                  </td>
+                  <th>Payroll ID</th>
+                  <th>Period</th>
+                  <th>Gross Salary</th>
+                  <th>Bonus</th>
+                  <th>Overtime Pay</th>
+                  <th>Additional Payment</th>
+                  <th>Payment Date</th>
+                  <th>Status</th>
+                  <th>Action</th>
                 </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+
+              <tbody>
+                {filteredPayrolls.map((payroll) => (
+                  <tr key={payroll.id}>
+                    <td>{payroll.id}</td>
+                    <td>
+                      {payroll.payrollMonth}/{payroll.payrollYear}
+                    </td>
+                    <td>{formatCurrency(payroll.grossSalary)}</td>
+                    <td>{formatCurrency(payroll.bonus)}</td>
+                    <td>{formatCurrency(payroll.overtimePay)}</td>
+                    <td>{formatCurrency(payroll.additionalPayment)}</td>
+                    <td>{formatDate(payroll.paymentDate)}</td>
+                    <td>
+                      <span
+                        className={`payroll-status ${getStatusClass(
+                          payroll.status
+                        )}`}
+                      >
+                        {formatStatus(payroll.status)}
+                      </span>
+                    </td>
+                    <td>
+                      <button
+                        className="payroll-view-btn"
+                        onClick={() =>
+                          navigate(`/manager/my-payrolls/${payroll.id}`)
+                        }
+                      >
+                        <Eye size={16} />
+                        View
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+
+                {filteredPayrolls.length === 0 && (
+                  <tr>
+                    <td colSpan="9" className="payroll-empty">
+                      No payroll records found.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -1,165 +1,145 @@
 
-.hr-attendance-form-page {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
+.attendance-form-page {
+  width: 100%;
+  color: #172b4d;
 }
 
-.hr-attendance-form-back {
+.attendance-form-header {
   display: flex;
   align-items: center;
-  gap: 8px;
-  width: fit-content;
-  padding: 9px 13px;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  background: white;
-  color: #475569;
-  cursor: pointer;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 24px;
 }
 
-.hr-attendance-form-heading h1 {
+.attendance-form-header h1 {
+  margin: 0 0 7px;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.attendance-form-header p {
   margin: 0;
-  color: #1e293b;
-  font-size: 25px;
-}
-
-.hr-attendance-form-heading p {
-  margin: 7px 0 0;
-  color: #64748b;
+  color: #8491a5;
   font-size: 14px;
 }
 
-.hr-attendance-form-card {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  padding: 25px;
-  border: 1px solid #e2e8f0;
+.attendance-form-card {
+  width: 100%;
+  padding: 26px;
+  box-sizing: border-box;
+  border: 1px solid #edf0f5;
   border-radius: 12px;
-  background: white;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(23, 43, 77, 0.03);
 }
 
-.hr-attendance-form-card h3 {
-  margin: 0;
-  padding-bottom: 12px;
-  border-bottom: 1px solid #e2e8f0;
-  color: #1e293b;
-  font-size: 16px;
+.attendance-form-card h2 {
+  margin: 0 0 22px;
+  color: #263a56;
+  font-size: 17px;
 }
 
-.hr-attendance-form-grid {
+.attendance-form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
 }
 
-.hr-attendance-form-card label {
+.attendance-form-group {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  color: #475569;
-  font-size: 13px;
+}
+
+.attendance-form-group.full {
+  grid-column: 1 / -1;
+}
+
+.attendance-form-group label {
+  color: #52627a;
+  font-size: 12px;
   font-weight: 600;
 }
 
-.hr-attendance-form-card input,
-.hr-attendance-form-card select,
-.hr-attendance-form-card textarea {
+.attendance-form-group input,
+.attendance-form-group select {
   width: 100%;
+  height: 42px;
   box-sizing: border-box;
-  padding: 11px 12px;
-  border: 1px solid #cbd5e1;
+  padding: 0 12px;
+  border: 1px solid #e3e8f0;
   border-radius: 7px;
   outline: none;
-  background: white;
-  color: #334155;
-  font: inherit;
-  font-weight: 400;
-}
-
-.hr-attendance-form-card input:focus,
-.hr-attendance-form-card select:focus,
-.hr-attendance-form-card textarea:focus {
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px #dbeafe;
-}
-
-.hr-attendance-form-full {
-  width: 100%;
-}
-
-.hr-attendance-form-card textarea {
-  resize: vertical;
-}
-
-.hr-attendance-form-error {
-  padding: 12px 14px;
-  border-radius: 7px;
-  background: #fee2e2;
-  color: #b91c1c;
+  background: #fff;
+  color: #34445c;
+  font-family: inherit;
   font-size: 13px;
 }
 
-.hr-attendance-form-actions {
+.attendance-form-group input:focus,
+.attendance-form-group select:focus {
+  border-color: #4776e6;
+}
+
+.attendance-form-actions {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-  padding-top: 15px;
-  border-top: 1px solid #e2e8f0;
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid #edf0f5;
 }
 
-.hr-attendance-form-actions button,
-.hr-attendance-form-not-found button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 16px;
+.attendance-form-btn {
+  min-height: 40px;
+  padding: 0 17px;
   border: none;
-  border-radius: 7px;
+  border-radius: 8px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
 }
 
-.hr-attendance-form-actions .secondary {
-  border: 1px solid #cbd5e1;
-  background: white;
-  color: #475569;
+.attendance-form-btn.cancel {
+  background: #f0f2f6;
+  color: #52627a;
 }
 
-.hr-attendance-form-actions .primary {
-  background: #2563eb;
-  color: white;
+.attendance-form-btn.submit {
+  background: #4776e6;
+  color: #fff;
 }
 
-.hr-attendance-form-not-found {
-  padding: 30px;
-  border-radius: 12px;
-  background: white;
-  text-align: center;
+.attendance-form-btn.submit:hover {
+  background: #3563cf;
 }
 
-.hr-attendance-form-not-found button {
-  margin: 15px auto 0;
-  background: #2563eb;
-  color: white;
+.attendance-form-error {
+  margin-top: 15px;
+  color: #d84f4f;
+  font-size: 13px;
 }
 
-@media (max-width: 650px) {
-  .hr-attendance-form-grid {
+@media (max-width: 600px) {
+  .attendance-form-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .attendance-form-header h1 {
+    font-size: 22px;
+  }
+
+  .attendance-form-card {
+    padding: 18px;
+  }
+
+  .attendance-form-grid {
     grid-template-columns: 1fr;
   }
 
-  .hr-attendance-form-card {
-    padding: 17px;
-  }
-
-  .hr-attendance-form-actions {
-    flex-direction: column-reverse;
-  }
-
-  .hr-attendance-form-actions button {
-    width: 100%;
+  .attendance-form-group.full {
+    grid-column: auto;
   }
 }

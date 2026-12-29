@@ -1,163 +1,156 @@
 
-.hr-employee-details {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
+.employee-details-page {
+  width: 100%;
+  color: #26334d;
 }
 
-.hr-details-header {
+.employee-details-heading {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 15px;
+  margin-bottom: 24px;
 }
 
-.hr-details-back,
-.hr-details-edit {
+.employee-details-heading h1 {
+  margin: 0 0 7px;
+  color: #172b4d;
+  font-size: 26px;
+}
+
+.employee-details-heading p {
+  margin: 0;
+  color: #8490a5;
+  font-size: 13px;
+}
+
+.employee-details-edit {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 16px;
+  border: none;
   border-radius: 8px;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.hr-details-back {
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  color: #475569;
-}
-
-.hr-details-edit {
+  padding: 11px 16px;
   background: #2563eb;
-  border: 1px solid #2563eb;
-  color: #fff;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
-.hr-employee-profile {
+.employee-details-edit:hover {
+  background: #1d4ed8;
+}
+
+.employee-profile-card,
+.employee-information-card {
+  padding: 25px;
+  background: white;
+  border: 1px solid #edf0f5;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(30, 50, 90, 0.035);
+  margin-bottom: 20px;
+}
+
+.employee-profile-card {
   display: flex;
   align-items: center;
-  gap: 20px;
-  padding: 28px;
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  gap: 18px;
 }
 
-.hr-profile-avatar {
-  width: 76px;
-  height: 76px;
+.employee-details-avatar {
+  width: 66px;
+  height: 66px;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: #dbeafe;
-  color: #1d4ed8;
-  font-size: 25px;
+  background: #eaf1ff;
+  color: #3474e6;
+  font-size: 21px;
   font-weight: 700;
 }
 
-.hr-profile-info h1 {
-  margin: 0 0 6px;
-  color: #1e293b;
-  font-size: 24px;
+.employee-profile-info h2 {
+  margin: 0 0 5px;
+  color: #263650;
+  font-size: 19px;
 }
 
-.hr-profile-info p {
+.employee-profile-info p {
   margin: 0 0 10px;
-  color: #64748b;
+  color: #8490a5;
+  font-size: 13px;
 }
 
-.hr-profile-status {
+.employee-details-status {
   display: inline-block;
-  padding: 5px 12px;
+  padding: 5px 10px;
   border-radius: 20px;
-  background: #dcfce7;
-  color: #15803d;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 650;
 }
 
-.hr-profile-status.inactive {
-  background: #fee2e2;
-  color: #b91c1c;
+.employee-details-status.active {
+  color: #25875b;
+  background: #e8f8f0;
 }
 
-.hr-details-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
+.employee-details-status.inactive {
+  color: #c04747;
+  background: #fff0f0;
 }
 
-.hr-details-card {
-  padding: 24px;
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-}
-
-.hr-details-card h3 {
-  margin: 0 0 22px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid #e2e8f0;
-  color: #1e293b;
-  font-size: 17px;
-}
-
-.hr-detail-item {
+.employee-information-heading {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-bottom: 20px;
-  color: #64748b;
+  gap: 10px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #edf0f5;
+  color: #3474e6;
 }
 
-.hr-detail-item:last-child {
-  margin-bottom: 0;
+.employee-information-heading h2 {
+  margin: 0;
+  color: #263650;
+  font-size: 16px;
 }
 
-.hr-detail-item div {
+.employee-information-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 25px;
+  padding-top: 22px;
+}
+
+.employee-information-item {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 9px;
 }
 
-.hr-detail-item span {
-  color: #94a3b8;
+.employee-information-item span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #8994a7;
   font-size: 12px;
 }
 
-.hr-detail-item strong {
-  color: #334155;
-  font-size: 14px;
+.employee-information-item strong {
+  color: #34415a;
+  font-size: 13px;
   font-weight: 600;
 }
 
-.hr-employee-not-found {
-  padding: 40px;
-  text-align: center;
-  background: #fff;
-  border-radius: 12px;
-}
-
-.hr-employee-not-found button {
-  padding: 10px 16px;
-  border: 0;
-  border-radius: 8px;
-  background: #2563eb;
-  color: #fff;
-  cursor: pointer;
-}
-
-@media (max-width: 768px) {
-  .hr-details-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .hr-employee-profile {
+@media (max-width: 650px) {
+  .employee-details-heading {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .employee-information-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
   }
 }

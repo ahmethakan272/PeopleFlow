@@ -1,103 +1,101 @@
 
-const STORAGE_KEY = "peopleflow_hr_onboarding";
+const STORAGE_KEY = "peopleflow_onboarding_tasks";
 
-const initialTasks = [
+export const initialTasks = [
   {
-    id: "HRO-001",
-    employeeId: "EMP-005",
-    employeeName: "James Anderson",
-    department: "Engineering",
-    taskTitle: "Complete Employment Documents",
-    description: "Submit and sign all required employment documents.",
-    assignedTo: "Sarah Johnson",
-    dueDate: "2026-12-28",
-    completedDate: "",
-    priority: "High",
-    status: "Pending"
+    id: 1,
+    title: "Complete HR Documentation",
+    employee: "John Smith",
+    type: "DOCUMENTATION",
+    description: "Complete and submit all required HR documents.",
+    assignedBy: "Sarah Johnson",
+    dueDate: "2025-05-10",
+    status: "COMPLETED",
   },
   {
-    id: "HRO-002",
-    employeeId: "EMP-006",
-    employeeName: "Sophia Miller",
-    department: "Marketing",
-    taskTitle: "Company Orientation",
+    id: 2,
+    title: "Company Orientation",
+    employee: "Emily Davis",
+    type: "ORIENTATION",
     description: "Attend the company introduction session.",
-    assignedTo: "David Wilson",
-    dueDate: "2026-12-25",
-    completedDate: "2026-12-24",
-    priority: "Medium",
-    status: "Completed"
+    assignedBy: "Sarah Johnson",
+    dueDate: "2025-05-18",
+    status: "IN_PROGRESS",
   },
   {
-    id: "HRO-003",
-    employeeId: "EMP-007",
-    employeeName: "Daniel Taylor",
-    department: "Finance",
-    taskTitle: "IT Equipment Setup",
-    description: "Prepare laptop and required software access.",
-    assignedTo: "Michael Brown",
-    dueDate: "2026-12-30",
-    completedDate: "",
-    priority: "High",
-    status: "In Progress"
+    id: 3,
+    title: "IT Equipment Setup",
+    employee: "Michael Brown",
+    type: "IT_SETUP",
+    description: "Receive and configure company equipment.",
+    assignedBy: "David Wilson",
+    dueDate: "2025-05-12",
+    status: "PENDING",
   },
   {
-    id: "HRO-004",
-    employeeId: "EMP-008",
-    employeeName: "Olivia Thomas",
-    department: "Human Resources",
-    taskTitle: "Department Introduction",
-    description: "Meet the HR team and review department procedures.",
-    assignedTo: "Sarah Johnson",
-    dueDate: "2026-12-27",
-    completedDate: "",
-    priority: "Low",
-    status: "Pending"
-  }
+    id: 4,
+    title: "Security Training",
+    employee: "Anna Taylor",
+    type: "TRAINING",
+    description: "Complete mandatory security awareness training.",
+    assignedBy: "Sarah Johnson",
+    dueDate: "2025-04-20",
+    status: "PENDING",
+  },
+  {
+    id: 5,
+    title: "Department Introduction",
+    employee: "James Wilson",
+    type: "ORIENTATION",
+    description: "Meet the department team and manager.",
+    assignedBy: "David Wilson",
+    dueDate: "2025-05-22",
+    status: "IN_PROGRESS",
+  },
 ];
 
-export const getOnboardingTasks = () => {
-  const stored = localStorage.getItem(STORAGE_KEY);
-
-  if (!stored) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(initialTasks));
+export function getTasks() {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    return stored ? JSON.parse(stored) : initialTasks;
+  } catch {
     return initialTasks;
   }
+}
 
-  return JSON.parse(stored);
-};
-
-export const saveOnboardingTasks = (tasks) => {
+export function saveTasks(tasks) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-};
+}
 
-export const getOnboardingTaskById = (id) => {
-  return getOnboardingTasks().find((task) => task.id === id);
-};
+export function getTaskById(id) {
+  return getTasks().find((task) => String(task.id) === String(id));
+}
 
-export const addOnboardingTask = (task) => {
-  const tasks = getOnboardingTasks();
+export function getNextTaskId() {
+  const tasks = getTasks();
+  return tasks.length
+    ? Math.max(...tasks.map((task) => Number(task.id) || 0)) + 1
+    : 1;
+}
 
-  const newTask = {
-    ...task,
-    id: `HRO-${Date.now()}`
+export function getTaskTypeLabel(type) {
+  const labels = {
+    DOCUMENTATION: "Documentation",
+    ORIENTATION: "Orientation",
+    IT_SETUP: "IT Setup",
+    TRAINING: "Training",
+    OTHER: "Other",
   };
 
-  saveOnboardingTasks([...tasks, newTask]);
-  return newTask;
-};
+  return labels[type] || type;
+}
 
-export const updateOnboardingTask = (id, updatedData) => {
-  const tasks = getOnboardingTasks();
+export function getTaskStatusLabel(status) {
+  const labels = {
+    PENDING: "Pending",
+    IN_PROGRESS: "In Progress",
+    COMPLETED: "Completed",
+  };
 
-  saveOnboardingTasks(
-    tasks.map((task) =>
-      task.id === id ? { ...task, ...updatedData } : task
-    )
-  );
-};
-
-export const deleteOnboardingTask = (id) => {
-  const tasks = getOnboardingTasks();
-  saveOnboardingTasks(tasks.filter((task) => task.id !== id));
-};
+  return labels[status] || status;
+}

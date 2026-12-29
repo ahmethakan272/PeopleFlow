@@ -1,210 +1,171 @@
 
-.hr-holiday-form-page {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
+.holiday-form-page {
+  width: 100%;
+  padding: 28px;
 }
 
-.hr-holiday-form-header {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+.holiday-form-header {
+  margin-bottom: 24px;
 }
 
-.hr-holiday-back-btn {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: fit-content;
-  padding: 9px 13px;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  background: white;
-  color: #475569;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
+.holiday-form-header h1 {
+  margin: 14px 0 6px;
+  color: #172033;
+  font-size: 26px;
 }
 
-.hr-holiday-back-btn:hover {
-  background: #f8fafc;
-  color: #2563eb;
-}
-
-.hr-holiday-form-header h1 {
-  margin: 0 0 6px;
-  color: #1e293b;
-  font-size: 24px;
-}
-
-.hr-holiday-form-header p {
+.holiday-form-header p {
   margin: 0;
-  color: #64748b;
+  color: #7b8495;
   font-size: 14px;
 }
 
-.hr-holiday-form {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  padding: 24px;
-  background: white;
-  border: 1px solid #e2e8f0;
+.holiday-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.holiday-back-btn:hover {
+  color: #2563eb;
+}
+
+.holiday-form-card {
+  width: 100%;
+  padding: 28px;
+  border: 1px solid #e8edf3;
   border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
 
-.hr-holiday-form-section {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.hr-holiday-form-section h2 {
-  margin: 0;
-  padding-bottom: 13px;
-  border-bottom: 1px solid #e2e8f0;
-  color: #1e293b;
-  font-size: 17px;
-}
-
-.hr-holiday-form-grid {
+.holiday-form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  gap: 22px;
 }
 
-.hr-holiday-field {
+.holiday-form-grid label {
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-
-.hr-holiday-field label {
-  color: #475569;
+  color: #374151;
   font-size: 13px;
   font-weight: 600;
 }
 
-.hr-holiday-field input,
-.hr-holiday-field select,
-.hr-holiday-field textarea {
+.holiday-form-grid input:not([type="checkbox"]),
+.holiday-form-grid textarea {
   width: 100%;
-  box-sizing: border-box;
   padding: 11px 12px;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
+  border: 1px solid #dce2ea;
+  border-radius: 7px;
   outline: none;
-  background: white;
-  color: #1e293b;
-  font-family: inherit;
-  font-size: 13px;
-  transition: border-color 0.2s ease;
+  color: #263244;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
 }
 
-.hr-holiday-field input:focus,
-.hr-holiday-field select:focus,
-.hr-holiday-field textarea:focus {
-  border-color: #2563eb;
+.holiday-form-grid input:focus,
+.holiday-form-grid textarea:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
-.hr-holiday-field textarea {
+.holiday-form-grid textarea {
   resize: vertical;
   min-height: 100px;
 }
 
-.hr-holiday-checkbox-field {
-  justify-content: center;
+.holiday-full-field {
+  grid-column: 1 / -1;
 }
 
-.hr-holiday-checkbox-field label {
-  display: flex;
+.holiday-form-grid .holiday-checkbox-field {
+  flex-direction: row;
   align-items: center;
   gap: 10px;
-  cursor: pointer;
+  min-height: 42px;
 }
 
-.hr-holiday-checkbox-field input {
-  width: 17px;
-  height: 17px;
-  margin: 0;
+.holiday-checkbox-field input {
+  width: 16px;
+  height: 16px;
   accent-color: #2563eb;
-  cursor: pointer;
 }
 
-.hr-holiday-form-error {
-  padding: 12px 14px;
-  border: 1px solid #fecaca;
-  border-radius: 8px;
-  background: #fef2f2;
-  color: #dc2626;
-  font-size: 13px;
-}
-
-.hr-holiday-form-actions {
+.holiday-form-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 10px;
-  padding-top: 18px;
-  border-top: 1px solid #e2e8f0;
+  gap: 12px;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid #edf0f4;
 }
 
-.hr-holiday-cancel-btn,
-.hr-holiday-save-btn {
-  display: flex;
+.holiday-cancel-btn,
+.holiday-save-btn {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 11px 17px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 600;
+  padding: 10px 17px;
+  border-radius: 7px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  font-size: 14px;
+  font-weight: 600;
 }
 
-.hr-holiday-cancel-btn {
-  border: 1px solid #e2e8f0;
-  background: white;
+.holiday-cancel-btn {
+  border: 1px solid #dce2ea;
+  background: #fff;
   color: #475569;
 }
 
-.hr-holiday-cancel-btn:hover {
+.holiday-cancel-btn:hover {
   background: #f8fafc;
 }
 
-.hr-holiday-save-btn {
-  border: none;
+.holiday-save-btn {
+  border: 1px solid #2563eb;
   background: #2563eb;
-  color: white;
+  color: #fff;
 }
 
-.hr-holiday-save-btn:hover {
+.holiday-save-btn:hover {
   background: #1d4ed8;
 }
 
-.hr-holiday-back-btn:focus-visible,
-.hr-holiday-cancel-btn:focus-visible,
-.hr-holiday-save-btn:focus-visible {
-  outline: 2px solid #2563eb;
-  outline-offset: 2px;
-}
-
-@media (max-width: 650px) {
-  .hr-holiday-form {
-    padding: 17px;
+@media (max-width: 700px) {
+  .holiday-form-page {
+    padding: 18px;
   }
 
-  .hr-holiday-form-grid {
+  .holiday-form-card {
+    padding: 20px;
+  }
+
+  .holiday-form-grid {
     grid-template-columns: 1fr;
   }
 
-  .hr-holiday-form-actions {
+  .holiday-full-field {
+    grid-column: auto;
+  }
+
+  .holiday-form-actions {
     flex-direction: column-reverse;
   }
 
-  .hr-holiday-cancel-btn,
-  .hr-holiday-save-btn {
+  .holiday-form-actions button {
     width: 100%;
   }
 }

@@ -45,7 +45,7 @@ public class PayrollController {
     }
 
     // GET MY PAYROLLS Employee için
-    @PreAuthorize("hasRole('EMPLOYEE')")
+    @PreAuthorize("hasAnyRole('EMPLOYEE', 'MANAGER')")
     @GetMapping("/my")
     public ResponseEntity<List<PayrollResponseDto>> getMyPayrolls(
             Authentication authentication) {
@@ -56,7 +56,7 @@ public class PayrollController {
     }
 
     // GET MY PAYROLL DETAIL
-    @PreAuthorize("hasRole('EMPLOYEE')")
+    @PreAuthorize("hasAnyRole('EMPLOYEE', 'MANAGER')")
     @GetMapping("/my/{id}")
     public ResponseEntity<PayrollResponseDto> getMyPayrollById(
             @PathVariable Long id,

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Wallet,
@@ -10,25 +10,65 @@ import {
   CalendarDays,
 } from "lucide-react";
 
-import { getPayrolls, getPayrollStats } from "./payrollData";
+import api from "../../../api/axios";
 import "./MyPayrolls.css";
 
 function MyPayrolls() {
   const navigate = useNavigate();
 
-  const [payrolls] = useState(getPayrolls());
+  const [payrolls, setPayrolls] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const stats = getPayrollStats();
+  useEffect(() => {
+    const fetchPayrolls = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await api.get("/payrolls/my");
+
+        setPayrolls(Array.isArray(response.data) ? response.data : []);
+      } catch (err) {
+        console.error("Payrolls could not be loaded:", err);
+        setError("Payroll records could not be loaded. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchPayrolls();
+  }, []);
+
+  const stats = useMemo(() => ({
+    totalPayments: payrolls.length,
+    totalGrossSalary: payrolls.reduce(
+      (total, payroll) => total + Number(payroll.grossSalary || 0),
+      0
+    ),
+    paidPayments: payrolls.filter(
+      (payroll) => payroll.status === "PAID"
+    ).length,
+    pendingPayments: payrolls.filter(
+      (payroll) => payroll.status === "PENDING"
+    ).length,
+  }), [payrolls]);
 
   const filteredPayrolls = payrolls.filter((payroll) => {
     const search = searchTerm.toLowerCase();
 
+    const monthName = payroll.payrollMonth
+      ? new Date(2000, payroll.payrollMonth - 1).toLocaleString("en-US", {
+          month: "long",
+        })
+      : "";
+
     const matchesSearch =
-      payroll.id.toLowerCase().includes(search) ||
-      payroll.month.toLowerCase().includes(search) ||
-      String(payroll.year).includes(search);
+      String(payroll.id).toLowerCase().includes(search) ||
+      monthName.toLowerCase().includes(search) ||
+      String(payroll.payrollYear || "").includes(search);
 
     const matchesStatus =
       statusFilter === "All" || payroll.status === statusFilter;
@@ -40,7 +80,25 @@ function MyPayrolls() {
     return new Intl.NumberFormat("en-US", {
       style: "currency",
       currency: "USD",
-    }).format(amount);
+    }).format(Number(amount || 0));
+  };
+
+  const formatDate = (date) => {
+    if (!date) return "-";
+    return new Date(`${date}T00:00:00`).toLocaleDateString("en-GB");
+  };
+
+  const getStatusLabel = (status) => {
+    switch (status) {
+      case "PAID":
+        return "Paid";
+      case "PENDING":
+        return "Pending";
+      case "CANCELLED":
+        return "Cancelled";
+      default:
+        return status || "-";
+    }
   };
 
   return (
@@ -68,8 +126,8 @@ function MyPayrolls() {
             <DollarSign size={22} />
           </div>
           <div>
-            <span>Total Net Salary</span>
-            <h3>{formatCurrency(stats.totalNetSalary)}</h3>
+            <span>Total Gross Salary</span>
+            <h3>{formatCurrency(stats.totalGrossSalary)}</h3>
           </div>
         </div>
 
@@ -118,68 +176,91 @@ function MyPayrolls() {
             onChange={(e) => setStatusFilter(e.target.value)}
           >
             <option value="All">All Statuses</option>
-            <option value="Paid">Paid</option>
-            <option value="Pending">Pending</option>
+            <option value="PAID">Paid</option>
+            <option value="PENDING">Pending</option>
+            <option value="CANCELLED">Cancelled</option>
           </select>
         </div>
 
         <div className="employee-payrolls-table-wrapper">
-          <table className="employee-payrolls-table">
-            <thead>
-              <tr>
-                <th>Payroll ID</th>
-                <th>Period</th>
-                <th>Payment Date</th>
-                <th>Net Salary</th>
-                <th>Status</th>
-                <th>Action</th>
-              </tr>
-            </thead>
+          {loading ? (
+            <p className="employee-payroll-empty">Loading payroll records...</p>
+          ) : error ? (
+            <p className="employee-payroll-empty">{error}</p>
+          ) : (
+            <table className="employee-payrolls-table">
+              <thead>
+                <tr>
+                  <th>Payroll ID</th>
+                  <th>Period</th>
+                  <th>Payment Date</th>
+                  <th>Gross Salary</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
 
-            <tbody>
-              {filteredPayrolls.length > 0 ? (
-                filteredPayrolls.map((payroll) => (
-                  <tr key={payroll.id}>
-                    <td>{payroll.id}</td>
-                    <td>
-                      <div className="employee-payroll-period">
-                        <CalendarDays size={16} />
-                        {payroll.month} {payroll.year}
-                      </div>
-                    </td>
-                    <td>{payroll.paymentDate}</td>
-                    <td className="employee-payroll-amount">
-                      {formatCurrency(payroll.netSalary)}
-                    </td>
-                    <td>
-                      <span
-                        className={`employee-payroll-status ${payroll.status.toLowerCase()}`}
-                      >
-                        {payroll.status}
-                      </span>
-                    </td>
-                    <td>
-                      <button
-                        className="employee-payroll-view-btn"
-                        onClick={() =>
-                          navigate(`/employee/my-payrolls/${payroll.id}`)
-                        }
-                      >
-                        <Eye size={16} />
-                        View
-                      </button>
+              <tbody>
+                {filteredPayrolls.length > 0 ? (
+                  filteredPayrolls.map((payroll) => {
+                    const monthName = payroll.payrollMonth
+                      ? new Date(
+                          2000,
+                          payroll.payrollMonth - 1
+                        ).toLocaleString("en-US", { month: "long" })
+                      : "-";
+
+                    return (
+                      <tr key={payroll.id}>
+                        <td>{payroll.id}</td>
+
+                        <td>
+                          <div className="employee-payroll-period">
+                            <CalendarDays size={16} />
+                            {monthName} {payroll.payrollYear}
+                          </div>
+                        </td>
+
+                        <td>{formatDate(payroll.paymentDate)}</td>
+
+                        <td className="employee-payroll-amount">
+                          {formatCurrency(payroll.grossSalary)}
+                        </td>
+
+                        <td>
+                          <span
+                            className={`employee-payroll-status ${getStatusLabel(
+                              payroll.status
+                            ).toLowerCase()}`}
+                          >
+                            {getStatusLabel(payroll.status)}
+                          </span>
+                        </td>
+
+                        <td>
+                          <button
+                            className="employee-payroll-view-btn"
+                            onClick={() =>
+                              navigate(`/employee/my-payrolls/${payroll.id}`)
+                            }
+                          >
+                            <Eye size={16} />
+                            View
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })
+                ) : (
+                  <tr>
+                    <td colSpan="6" className="employee-payroll-empty">
+                      No payroll records found.
                     </td>
                   </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan="6" className="employee-payroll-empty">
-                    No payroll records found.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+                )}
+              </tbody>
+            </table>
+          )}
         </div>
       </div>
     </div>

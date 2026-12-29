@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Save } from "lucide-react";
@@ -22,6 +23,11 @@ function EditUser() {
         const response = await api.get(`/users/${id}`);
         const user = response.data;
 
+        if (user.roles?.includes("ADMIN")) {
+          navigate("/admin/users", { replace: true });
+          return;
+        }
+
         setFormData({
           username: user.username || "",
           email: user.email || "",
@@ -33,7 +39,8 @@ function EditUser() {
           navigate("/admin/users", { replace: true });
         } else {
           setError(
-            err.response?.data?.message || "User information could not be loaded."
+            err.response?.data?.message ||
+              "User information could not be loaded."
           );
         }
       } finally {
@@ -148,7 +155,6 @@ function EditUser() {
                 <option value="EMPLOYEE">Employee</option>
                 <option value="MANAGER">Manager</option>
                 <option value="HR">HR</option>
-                <option value="ADMIN">Administrator</option>
               </select>
             </label>
 

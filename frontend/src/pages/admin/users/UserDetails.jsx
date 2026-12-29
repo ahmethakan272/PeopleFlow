@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
@@ -28,7 +29,14 @@ function UserDetails() {
         setError("");
 
         const response = await api.get(`/users/${id}`);
-        setUser(response.data);
+        const fetchedUser = response.data;
+
+        if (fetchedUser.roles?.includes("ADMIN")) {
+          navigate("/admin/users", { replace: true });
+          return;
+        }
+
+        setUser(fetchedUser);
       } catch (err) {
         if (err.response?.status === 404) {
           setError("User not found.");
@@ -44,7 +52,7 @@ function UserDetails() {
     };
 
     fetchUser();
-  }, [id]);
+  }, [id, navigate]);
 
   const roleLabels = {
     ADMIN: "Administrator",
@@ -109,14 +117,16 @@ function UserDetails() {
           <p>View account information and user details.</p>
         </div>
 
-        <button
-          type="button"
-          className="user-details-edit"
-          onClick={() => navigate(`/admin/users/${user.id}/edit`)}
-        >
-          <Edit size={17} />
-          Edit User
-        </button>
+        {!userRoles.includes("ADMIN") && (
+          <button
+            type="button"
+            className="user-details-edit"
+            onClick={() => navigate(`/admin/users/${user.id}/edit`)}
+          >
+            <Edit size={17} />
+            Edit User
+          </button>
+        )}
       </div>
 
       <div className="user-details-card">

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   CalendarDays,
@@ -10,27 +10,70 @@ import {
   Plus,
 } from "lucide-react";
 
-import {
-  getLeaveRequests,
-  getLeaveRequestStats,
-} from "./leaveRequestsData";
-
+import api from "../../../api/axios";
 import "./MyLeaveRequests.css";
 
 function MyLeaveRequests() {
   const navigate = useNavigate();
 
-  const [requests] = useState(getLeaveRequests);
+  const [requests, setRequests] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const stats = getLeaveRequestStats();
+  useEffect(() => {
+    const fetchLeaveRequests = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await api.get("/leave-requests/my");
+        setRequests(Array.isArray(response.data) ? response.data : []);
+      } catch (err) {
+        console.error("Leave requests could not be fetched:", err);
+        setError("Leave requests could not be loaded.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchLeaveRequests();
+  }, []);
+
+  const stats = {
+    total: requests.length,
+    pending: requests.filter((request) => request.status === "PENDING").length,
+    approved: requests.filter((request) => request.status === "APPROVED").length,
+    rejected: requests.filter((request) => request.status === "REJECTED").length,
+  };
+
+  const calculateDays = (startDate, endDate) => {
+    if (!startDate || !endDate) return "-";
+
+    const start = new Date(`${startDate}T00:00:00`);
+    const end = new Date(`${endDate}T00:00:00`);
+
+    const difference = Math.round(
+      (end - start) / (1000 * 60 * 60 * 24)
+    );
+
+    return difference >= 0 ? difference + 1 : "-";
+  };
+
+  const formatDate = (date) => {
+    if (!date) return "-";
+
+    return new Date(date).toLocaleDateString("en-GB");
+  };
 
   const filteredRequests = requests.filter((request) => {
+    const search = searchTerm.toLowerCase();
+
     const matchesSearch =
-      request.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      request.leaveType.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      request.reason.toLowerCase().includes(searchTerm.toLowerCase());
+      String(request.id).toLowerCase().includes(search) ||
+      (request.leaveType || "").toLowerCase().includes(search) ||
+      (request.reason || "").toLowerCase().includes(search);
 
     const matchesStatus =
       statusFilter === "All" || request.status === statusFilter;
@@ -114,9 +157,9 @@ function MyLeaveRequests() {
             onChange={(e) => setStatusFilter(e.target.value)}
           >
             <option value="All">All Statuses</option>
-            <option value="Pending">Pending</option>
-            <option value="Approved">Approved</option>
-            <option value="Rejected">Rejected</option>
+            <option value="PENDING">Pending</option>
+            <option value="APPROVED">Approved</option>
+            <option value="REJECTED">Rejected</option>
           </select>
         </div>
 
@@ -136,36 +179,52 @@ function MyLeaveRequests() {
             </thead>
 
             <tbody>
-              {filteredRequests.map((request) => (
-                <tr key={request.id}>
-                  <td>{request.id}</td>
-                  <td>{request.leaveType}</td>
-                  <td>{request.startDate}</td>
-                  <td>{request.endDate}</td>
-                  <td>{request.days}</td>
-                  <td>{request.requestDate}</td>
-                  <td>
-                    <span
-                      className={`employee-leave-status ${request.status.toLowerCase()}`}
-                    >
-                      {request.status}
-                    </span>
-                  </td>
-                  <td>
-                    <button
-                      className="employee-leave-view-btn"
-                      onClick={() =>
-                        navigate(`/employee/my-leave-requests/${request.id}`)
-                      }
-                    >
-                      <Eye size={16} />
-                      View
-                    </button>
+              {loading ? (
+                <tr>
+                  <td colSpan="8" className="employee-leaves-empty">
+                    Loading leave requests...
                   </td>
                 </tr>
-              ))}
-
-              {filteredRequests.length === 0 && (
+              ) : error ? (
+                <tr>
+                  <td colSpan="8" className="employee-leaves-empty">
+                    {error}
+                  </td>
+                </tr>
+              ) : filteredRequests.length > 0 ? (
+                filteredRequests.map((request) => (
+                  <tr key={request.id}>
+                    <td>{request.id}</td>
+                    <td>{request.leaveType}</td>
+                    <td>{formatDate(request.startDate)}</td>
+                    <td>{formatDate(request.endDate)}</td>
+                    <td>
+                      {calculateDays(request.startDate, request.endDate)}
+                    </td>
+                    <td>{formatDate(request.createdAt)}</td>
+                    <td>
+                      <span
+                        className={`employee-leave-status ${(
+                          request.status || ""
+                        ).toLowerCase()}`}
+                      >
+                        {request.status}
+                      </span>
+                    </td>
+                    <td>
+                      <button
+                        className="employee-leave-view-btn"
+                        onClick={() =>
+                          navigate(`/employee/my-leave-requests/${request.id}`)
+                        }
+                      >
+                        <Eye size={16} />
+                        View
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              ) : (
                 <tr>
                   <td colSpan="8" className="employee-leaves-empty">
                     No leave requests found.

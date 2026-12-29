@@ -1,258 +1,282 @@
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Save } from "lucide-react";
-import { addOnboardingTask, getOnboardingTasks } from "./onboardingData";
+import api from "../../../api/axios";
 import "./OnboardingForm.css";
+
+const emptyForm = {
+  title: "",
+  employeeId: "",
+  type: "ONBOARDING",
+  description: "",
+  assignedById: "",
+  dueDate: "",
+  completedDate: "",
+  status: "PENDING",
+};
+
+const taskTypes = [
+  { value: "ONBOARDING", label: "Onboarding" },
+  { value: "OFFBOARDING", label: "Offboarding" },
+];
+
+const taskStatuses = [
+  { value: "PENDING", label: "Pending" },
+  { value: "IN_PROGRESS", label: "In Progress" },
+  { value: "COMPLETED", label: "Completed" },
+  { value: "CANCELLED", label: "Cancelled" },
+];
 
 function CreateOnboardingTask() {
   const navigate = useNavigate();
 
-  const [formData, setFormData] = useState({
-    employeeId: "",
-    employeeName: "",
-    department: "",
-    taskTitle: "",
-    description: "",
-    assignedTo: "",
-    dueDate: "",
-    completedDate: "",
-    priority: "Medium",
-    status: "Pending"
-  });
-
+  const [form, setForm] = useState(emptyForm);
+  const [employees, setEmployees] = useState([]);
+  const [currentEmployee, setCurrentEmployee] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [employeesResponse, currentEmployeeResponse] =
+          await Promise.all([
+            api.get("/employees"),
+            api.get("/employees/me"),
+          ]);
+
+        const currentUser = currentEmployeeResponse.data;
+
+        setEmployees(employeesResponse.data || []);
+        setCurrentEmployee(currentUser);
+
+        setForm((prev) => ({
+          ...prev,
+          assignedById: String(currentUser.id),
+        }));
+      } catch (err) {
+        setError(
+          err.response?.data?.message ||
+            "Employee information could not be loaded."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({
+
+    setForm((prev) => ({
       ...prev,
-      [name]: value
+      [name]: value,
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
-    if (
-      !formData.employeeId.trim() ||
-      !formData.employeeName.trim() ||
-      !formData.department.trim() ||
-      !formData.taskTitle.trim() ||
-      !formData.assignedTo.trim() ||
-      !formData.dueDate
-    ) {
-      setError("Please fill in all required fields.");
+    if (!form.employeeId) {
+      setError("Please select an employee.");
+      return;
+    }
+
+    if (!form.dueDate) {
+      setError("Please select a due date.");
       return;
     }
 
     if (
-      formData.status === "Completed" &&
-      !formData.completedDate
+      form.completedDate &&
+      form.completedDate < form.dueDate
     ) {
-      setError("Please enter the completion date.");
+      setError("Completed date cannot be earlier than the due date.");
       return;
     }
 
-    if (
-      formData.completedDate &&
-      formData.completedDate < formData.dueDate
-    ) {
-      // Early completion is allowed.
+    const payload = {
+      title: form.title.trim(),
+      description: form.description.trim() || null,
+      type: form.type,
+      status: form.status,
+      dueDate: form.dueDate,
+      completedDate: form.completedDate || null,
+      employeeId: Number(form.employeeId),
+      assignedById: Number(form.assignedById),
+    };
+
+    try {
+      setSaving(true);
+
+      await api.post("/onboarding-tasks", payload);
+
+      navigate("/hr/onboarding-tasks");
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          "Onboarding task could not be created."
+      );
+    } finally {
+      setSaving(false);
     }
-
-    const tasks = getOnboardingTasks();
-
-    const duplicate = tasks.some(
-      (task) =>
-        task.employeeId.toLowerCase() === formData.employeeId.trim().toLowerCase() &&
-        task.taskTitle.toLowerCase() === formData.taskTitle.trim().toLowerCase()
-    );
-
-    if (duplicate) {
-      setError("This task already exists for this employee.");
-      return;
-    }
-
-    addOnboardingTask({
-      ...formData,
-      employeeId: formData.employeeId.trim(),
-      employeeName: formData.employeeName.trim(),
-      taskTitle: formData.taskTitle.trim(),
-      assignedTo: formData.assignedTo.trim(),
-      completedDate:
-        formData.status === "Completed" ? formData.completedDate : ""
-    });
-
-    navigate("/hr/onboarding-tasks");
   };
 
+  const currentEmployeeName = currentEmployee
+    ? `${currentEmployee.firstName || ""} ${currentEmployee.lastName || ""}`.trim()
+    : "";
+
   return (
-    <div className="hr-onboarding-form-page">
-      <div className="hr-onboarding-form-header">
+    <div className="onboarding-form-page">
+      <div className="onboarding-form-header">
         <button
           type="button"
-          className="hr-onboarding-back-btn"
+          className="onboarding-back-btn"
           onClick={() => navigate("/hr/onboarding-tasks")}
         >
-          <ArrowLeft size={18} />
-          Back to Tasks
+          <ArrowLeft size={18} /> Back to Tasks
         </button>
 
-        <div>
-          <h1>Create Onboarding Task</h1>
-          <p>Create a new task for an employee onboarding process.</p>
-        </div>
+        <h1>Create Onboarding Task</h1>
+        <p>Enter the information for the new onboarding task.</p>
       </div>
 
-      <form className="hr-onboarding-form" onSubmit={handleSubmit}>
-        {error && (
-          <div className="hr-onboarding-form-error">{error}</div>
-        )}
+      <form className="onboarding-form-card" onSubmit={handleSubmit}>
+        {error && <div className="form-error">{error}</div>}
 
-        <div className="hr-onboarding-form-section">
-          <h2>Employee Information</h2>
+        {loading ? (
+          <p>Loading employees...</p>
+        ) : (
+          <>
+            <div className="onboarding-form-grid">
+              <label>
+                Task Title *
+                <input
+                  name="title"
+                  value={form.title}
+                  onChange={handleChange}
+                  placeholder="Enter task title"
+                  maxLength={150}
+                  required
+                />
+              </label>
 
-          <div className="hr-onboarding-form-grid">
-            <div className="hr-onboarding-field">
-              <label>Employee ID *</label>
-              <input
-                name="employeeId"
-                value={formData.employeeId}
-                onChange={handleChange}
-                placeholder="e.g. EMP-009"
-                required
-              />
-            </div>
+              <label>
+                Employee *
+                <select
+                  name="employeeId"
+                  value={form.employeeId}
+                  onChange={handleChange}
+                  required
+                >
+                  <option value="">Select employee</option>
+                  {employees.map((employee) => (
+                    <option key={employee.id} value={employee.id}>
+                      {employee.firstName} {employee.lastName}
+                    </option>
+                  ))}
+                </select>
+              </label>
 
-            <div className="hr-onboarding-field">
-              <label>Employee Name *</label>
-              <input
-                name="employeeName"
-                value={formData.employeeName}
-                onChange={handleChange}
-                placeholder="Enter employee name"
-                required
-              />
-            </div>
+              <label>
+                Task Type *
+                <select
+                  name="type"
+                  value={form.type}
+                  onChange={handleChange}
+                  required
+                >
+                  {taskTypes.map((type) => (
+                    <option key={type.value} value={type.value}>
+                      {type.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
 
-            <div className="hr-onboarding-field">
-              <label>Department *</label>
-              <input
-                name="department"
-                value={formData.department}
-                onChange={handleChange}
-                placeholder="Enter department"
-                required
-              />
-            </div>
-          </div>
-        </div>
+              <label>
+                Assigned By
+                <input
+                  type="text"
+                  value={currentEmployeeName}
+                  readOnly
+                />
+              </label>
 
-        <div className="hr-onboarding-form-section">
-          <h2>Task Information</h2>
-
-          <div className="hr-onboarding-form-grid">
-            <div className="hr-onboarding-field full">
-              <label>Task Title *</label>
-              <input
-                name="taskTitle"
-                value={formData.taskTitle}
-                onChange={handleChange}
-                placeholder="Enter task title"
-                required
-              />
-            </div>
-
-            <div className="hr-onboarding-field">
-              <label>Assigned To *</label>
-              <input
-                name="assignedTo"
-                value={formData.assignedTo}
-                onChange={handleChange}
-                placeholder="Enter responsible person"
-                required
-              />
-            </div>
-
-            <div className="hr-onboarding-field">
-              <label>Due Date *</label>
-              <input
-                type="date"
-                name="dueDate"
-                value={formData.dueDate}
-                onChange={handleChange}
-                required
-              />
-            </div>
-
-            <div className="hr-onboarding-field">
-              <label>Priority</label>
-              <select
-                name="priority"
-                value={formData.priority}
-                onChange={handleChange}
-              >
-                <option value="Low">Low</option>
-                <option value="Medium">Medium</option>
-                <option value="High">High</option>
-              </select>
-            </div>
-
-            <div className="hr-onboarding-field">
-              <label>Status</label>
-              <select
-                name="status"
-                value={formData.status}
-                onChange={handleChange}
-              >
-                <option value="Pending">Pending</option>
-                <option value="In Progress">In Progress</option>
-                <option value="Completed">Completed</option>
-              </select>
-            </div>
-
-            {formData.status === "Completed" && (
-              <div className="hr-onboarding-field">
-                <label>Completed Date *</label>
+              <label>
+                Due Date *
                 <input
                   type="date"
-                  name="completedDate"
-                  value={formData.completedDate}
+                  name="dueDate"
+                  value={form.dueDate}
                   onChange={handleChange}
                   required
                 />
-              </div>
-            )}
+              </label>
 
-            <div className="hr-onboarding-field full">
-              <label>Description</label>
-              <textarea
-                name="description"
-                value={formData.description}
-                onChange={handleChange}
-                placeholder="Describe the onboarding task..."
-                rows="4"
-              />
+              <label>
+                Completed Date
+                <input
+                  type="date"
+                  name="completedDate"
+                  value={form.completedDate}
+                  onChange={handleChange}
+                />
+              </label>
+
+              <label>
+                Status
+                <select
+                  name="status"
+                  value={form.status}
+                  onChange={handleChange}
+                >
+                  {taskStatuses.map((status) => (
+                    <option key={status.value} value={status.value}>
+                      {status.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="onboarding-full-field">
+                Description
+                <textarea
+                  name="description"
+                  rows="4"
+                  value={form.description}
+                  onChange={handleChange}
+                  placeholder="Describe the onboarding task..."
+                  maxLength={1000}
+                />
+              </label>
             </div>
-          </div>
-        </div>
 
-        <div className="hr-onboarding-form-actions">
-          <button
-            type="button"
-            className="hr-onboarding-cancel-btn"
-            onClick={() => navigate("/hr/onboarding-tasks")}
-          >
-            Cancel
-          </button>
+            <div className="onboarding-form-actions">
+              <button
+                type="button"
+                className="onboarding-cancel-btn"
+                onClick={() => navigate("/hr/onboarding-tasks")}
+                disabled={saving}
+              >
+                Cancel
+              </button>
 
-          <button type="submit" className="hr-onboarding-save-btn">
-            <Save size={17} />
-            Create Task
-          </button>
-        </div>
+              <button
+                type="submit"
+                className="onboarding-save-btn"
+                disabled={saving}
+              >
+                <Save size={17} />
+                {saving ? "Creating..." : "Create Task"}
+              </button>
+            </div>
+          </>
+        )}
       </form>
     </div>
   );

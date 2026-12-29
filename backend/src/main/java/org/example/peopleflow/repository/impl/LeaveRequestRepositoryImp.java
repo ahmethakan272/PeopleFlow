@@ -1,3 +1,4 @@
+
 package org.example.peopleflow.repository.impl;
 
 import jakarta.persistence.EntityManager;
@@ -43,6 +44,38 @@ public class LeaveRequestRepositoryImp implements LeaveRequestRepository {
         return Optional.ofNullable(
                 entityManager.find(LeaveRequest.class, id)
         );
+    }
+
+    // Manager: yalnızca kendi departmanının izin talepleri
+    @Override
+    @Transactional(readOnly = true)
+    public List<LeaveRequest> findByDepartmentId(Long departmentId) {
+        return entityManager.createQuery(
+                        "SELECT l FROM LeaveRequest l " +
+                                "WHERE l.employee.department.id = :departmentId",
+                        LeaveRequest.class
+                ).setParameter("departmentId", departmentId)
+                .getResultList();
+    }
+
+    // Manager: yalnızca kendi departmanındaki belirli izin talebi
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<LeaveRequest> findByIdAndDepartmentId(
+            Long id, Long departmentId) {
+
+        List<LeaveRequest> results = entityManager.createQuery(
+                        "SELECT l FROM LeaveRequest l " +
+                                "WHERE l.id = :id " +
+                                "AND l.employee.department.id = :departmentId",
+                        LeaveRequest.class
+                )
+                .setParameter("id", id)
+                .setParameter("departmentId", departmentId)
+                .setMaxResults(1)
+                .getResultList();
+
+        return results.stream().findFirst();
     }
 
     @Override
@@ -96,7 +129,8 @@ public class LeaveRequestRepositoryImp implements LeaveRequestRepository {
                                 "WHERE l.employee.id = :employeeId " +
                                 "AND l.status = :status",
                         LeaveRequest.class
-                ).setParameter("employeeId", employeeId)
+                )
+                .setParameter("employeeId", employeeId)
                 .setParameter("status", status)
                 .getResultList();
     }
@@ -111,7 +145,8 @@ public class LeaveRequestRepositoryImp implements LeaveRequestRepository {
                                 "WHERE l.startDate <= :endDate " +
                                 "AND l.endDate >= :startDate",
                         LeaveRequest.class
-                ).setParameter("startDate", startDate)
+                )
+                .setParameter("startDate", startDate)
                 .setParameter("endDate", endDate)
                 .getResultList();
     }

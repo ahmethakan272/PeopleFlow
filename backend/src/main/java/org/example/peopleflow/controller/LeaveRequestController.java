@@ -1,4 +1,4 @@
-package org.example.peopleflow.controller;
+ package org.example.peopleflow.controller;
 
 import jakarta.validation.Valid;
 import org.example.peopleflow.dto.request.LeaveRequestCreateRequestDto;
@@ -8,13 +8,12 @@ import org.example.peopleflow.dto.response.LeaveRequestResponseDto;
 import org.example.peopleflow.enums.LeaveStatus;
 import org.example.peopleflow.enums.LeaveType;
 import org.example.peopleflow.service.LeaveRequestService;
-
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -30,7 +29,7 @@ public class LeaveRequestController {
     }
 
     // CREATE
-    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'EMPLOYEE')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'EMPLOYEE', 'MANAGER')")
     @PostMapping
     public ResponseEntity<LeaveRequestResponseDto> createLeaveRequest(
             @Valid @RequestBody LeaveRequestCreateRequestDto dto,
@@ -66,7 +65,7 @@ public class LeaveRequestController {
         );
     }
 
-    // FIND ALL
+    // FIND ALL - ADMIN / HR
     @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @GetMapping
     public ResponseEntity<List<LeaveRequestResponseDto>> getAllLeaveRequests() {
@@ -76,7 +75,7 @@ public class LeaveRequestController {
         );
     }
 
-    // Managerin erişmesi için
+    // MANAGER: SADECE KENDİ DEPARTMANININ İZİN TALEPLERİ
     @PreAuthorize("hasRole('MANAGER')")
     @GetMapping("/department")
     public ResponseEntity<List<LeaveRequestResponseDto>> getDepartmentLeaveRequests(
@@ -87,8 +86,8 @@ public class LeaveRequestController {
         );
     }
 
-    // FIND PENDING
-    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER')")
+    // FIND PENDING - ADMIN / HR
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @GetMapping("/pending")
     public ResponseEntity<List<LeaveRequestResponseDto>> getPendingLeaveRequests() {
 
@@ -97,8 +96,8 @@ public class LeaveRequestController {
         );
     }
 
-    // FIND BY EMPLOYEE ID AND STATUS
-    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER')")
+    // FIND BY EMPLOYEE ID AND STATUS - ADMIN / HR
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @GetMapping("/employee/{employeeId}/status/{status}")
     public ResponseEntity<List<LeaveRequestResponseDto>>
     getLeaveRequestsByEmployeeIdAndStatus(
@@ -112,18 +111,22 @@ public class LeaveRequestController {
     }
 
     // FIND BY EMPLOYEE ID
+    // Manager için servis departman kontrolü yapar.
     @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER')")
     @GetMapping("/employee/{employeeId}")
     public ResponseEntity<List<LeaveRequestResponseDto>>
-    getLeaveRequestsByEmployeeId(@PathVariable Long employeeId) {
+    getLeaveRequestsByEmployeeId(
+            @PathVariable Long employeeId,
+            Authentication authentication) {
 
         return ResponseEntity.ok(
-                leaveRequestService.getLeaveRequestsByEmployeeId(employeeId)
+                leaveRequestService.getLeaveRequestsByEmployeeId(
+                        employeeId, authentication)
         );
     }
 
-    // FIND BY EMPLOYEE NUMBER
-    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER')")
+    // FIND BY EMPLOYEE NUMBER - ADMIN / HR
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @GetMapping("/employee-number/{employeeNumber}")
     public ResponseEntity<List<LeaveRequestResponseDto>>
     getLeaveRequestsByEmployeeNumber(@PathVariable String employeeNumber) {
@@ -133,8 +136,8 @@ public class LeaveRequestController {
         );
     }
 
-    // FIND BY STATUS
-    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER')")
+    // FIND BY STATUS - ADMIN / HR
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @GetMapping("/status/{status}")
     public ResponseEntity<List<LeaveRequestResponseDto>>
     getLeaveRequestsByStatus(@PathVariable LeaveStatus status) {
@@ -155,8 +158,8 @@ public class LeaveRequestController {
         );
     }
 
-    // FIND BY DATE RANGE
-    @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER')")
+    // FIND BY DATE RANGE - ADMIN / HR
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @GetMapping("/date-range")
     public ResponseEntity<List<LeaveRequestResponseDto>>
     getLeaveRequestsByDateRange(
@@ -175,13 +178,15 @@ public class LeaveRequestController {
     }
 
     // FIND BY ID
+    // Manager için servis departman kontrolü yapar.
     @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER')")
     @GetMapping("/{id}")
     public ResponseEntity<LeaveRequestResponseDto> getLeaveRequestById(
-            @PathVariable Long id) {
+            @PathVariable Long id,
+            Authentication authentication) {
 
         return ResponseEntity.ok(
-                leaveRequestService.getLeaveRequestById(id)
+                leaveRequestService.getLeaveRequestById(id, authentication)
         );
     }
 
@@ -209,25 +214,29 @@ public class LeaveRequestController {
     }
 
     // APPROVE
+    // Manager için servis departman kontrolü yapar.
     @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER')")
     @PatchMapping("/{id}/approve")
     public ResponseEntity<LeaveRequestResponseDto> approveLeaveRequest(
-            @PathVariable Long id) {
+            @PathVariable Long id,
+            Authentication authentication) {
 
         return ResponseEntity.ok(
-                leaveRequestService.approveLeaveRequest(id)
+                leaveRequestService.approveLeaveRequest(id, authentication)
         );
     }
 
     // REJECT
+    // Manager için servis departman kontrolü yapar.
     @PreAuthorize("hasAnyRole('ADMIN', 'HR', 'MANAGER')")
     @PatchMapping("/{id}/reject")
     public ResponseEntity<LeaveRequestResponseDto> rejectLeaveRequest(
             @PathVariable Long id,
-            @Valid @RequestBody LeaveRequestRejectionRequestDto dto) {
+            @Valid @RequestBody LeaveRequestRejectionRequestDto dto,
+            Authentication authentication) {
 
         return ResponseEntity.ok(
-                leaveRequestService.rejectLeaveRequest(id, dto)
+                leaveRequestService.rejectLeaveRequest(id, dto, authentication)
         );
     }
 

@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Save } from "lucide-react";
@@ -140,7 +141,6 @@ function CreateUser() {
                 <option value="EMPLOYEE">Employee</option>
                 <option value="MANAGER">Manager</option>
                 <option value="HR">HR</option>
-                <option value="ADMIN">Administrator</option>
               </select>
             </label>
 

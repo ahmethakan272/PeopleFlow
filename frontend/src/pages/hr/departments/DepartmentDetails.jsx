@@ -1,30 +1,71 @@
 
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
-  Edit,
   Building2,
-  Users,
-  User,
-  MapPin,
-  Hash,
+  UserRound,
   FileText,
+  Edit,
+  Hash,
+  Calendar,
 } from "lucide-react";
-import { getDepartmentById } from "./departmentsData";
+import api from "../../../api/axios";
 import "./DepartmentDetails.css";
 
 function DepartmentDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const department = getDepartmentById(id);
+  const [department, setDepartment] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  if (!department) {
+  useEffect(() => {
+    const fetchDepartment = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await api.get(`/departments/${id}`);
+        setDepartment(response.data);
+      } catch (err) {
+        setError(
+          err.response?.data?.message ||
+            "Department could not be loaded."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDepartment();
+  }, [id]);
+
+  const formatDate = (date) => {
+    if (!date) return "Not available";
+
+    return new Date(date).toLocaleString("en-US", {
+      dateStyle: "medium",
+      timeStyle: "short",
+    });
+  };
+
+  if (loading) {
     return (
-      <div className="hr-department-details">
-        <div className="hr-department-not-found">
-          <h2>Department not found</h2>
+      <div className="department-details-page">
+        <p>Loading department...</p>
+      </div>
+    );
+  }
+
+  if (error || !department) {
+    return (
+      <div className="department-details-page">
+        <div className="department-details-not-found">
+          <h2>{error || "Department not found"}</h2>
           <button onClick={() => navigate("/hr/departments")}>
+            <ArrowLeft size={17} />
             Back to Departments
           </button>
         </div>
@@ -33,18 +74,23 @@ function DepartmentDetails() {
   }
 
   return (
-    <div className="hr-department-details">
-      <div className="hr-department-details-header">
-        <button
-          className="hr-department-details-back"
-          onClick={() => navigate("/hr/departments")}
-        >
-          <ArrowLeft size={18} />
-          Back to Departments
-        </button>
+    <div className="department-details-page">
+      <div className="department-details-header">
+        <div>
+          <button
+            className="department-details-back"
+            onClick={() => navigate("/hr/departments")}
+          >
+            <ArrowLeft size={17} />
+            Back to Departments
+          </button>
+
+          <h1>Department Details</h1>
+          <p>View department information and management details.</p>
+        </div>
 
         <button
-          className="hr-department-details-edit"
+          className="department-details-edit"
           onClick={() =>
             navigate(`/hr/departments/${department.id}/edit`)
           }
@@ -54,91 +100,77 @@ function DepartmentDetails() {
         </button>
       </div>
 
-      <div className="hr-department-profile">
-        <div className="hr-department-profile-icon">
-          <Building2 size={34} />
+      <div className="department-details-profile-card">
+        <div className="department-details-avatar blue">
+          <Building2 size={30} />
         </div>
 
-        <div>
-          <h1>{department.name}</h1>
-          <p>{department.description || "No description available."}</p>
-          <span
-            className={`hr-department-details-status ${department.status.toLowerCase()}`}
-          >
-            {department.status}
-          </span>
+        <div className="department-details-profile-info">
+          <h2>{department.name}</h2>
+          <p>{department.description || "No description provided."}</p>
+          <span className="department-details-badge">Department</span>
         </div>
       </div>
 
-      <div className="hr-department-details-stats">
-        <div className="hr-department-details-stat">
-          <Building2 size={22} />
-          <div>
-            <span>Department Code</span>
-            <strong>{department.code || "-"}</strong>
+      <div className="department-details-information-card">
+        <div className="department-details-section-heading">
+          <FileText size={20} />
+          <h2>Department Information</h2>
+        </div>
+
+        <div className="department-details-grid">
+          <div className="department-details-item">
+            <span>
+              <Building2 size={16} />
+              Department Name
+            </span>
+            <strong>{department.name}</strong>
+          </div>
+
+          <div className="department-details-item">
+            <span>
+              <Hash size={16} />
+              Department ID
+            </span>
+            <strong>{department.id}</strong>
+          </div>
+
+          <div className="department-details-item">
+            <span>
+              <UserRound size={16} />
+              Department Manager
+            </span>
+            <strong>{department.managerName || "Not assigned"}</strong>
+          </div>
+
+          <div className="department-details-item">
+            <span>
+              <Hash size={16} />
+              Manager ID
+            </span>
+            <strong>{department.managerId ?? "Not assigned"}</strong>
+          </div>
+
+          <div className="department-details-item">
+            <span>
+              <Calendar size={16} />
+              Created At
+            </span>
+            <strong>{formatDate(department.createdAt)}</strong>
+          </div>
+
+          <div className="department-details-item">
+            <span>
+              <Calendar size={16} />
+              Last Updated
+            </span>
+            <strong>{formatDate(department.updatedAt)}</strong>
           </div>
         </div>
 
-        <div className="hr-department-details-stat">
-          <Users size={22} />
-          <div>
-            <span>Employees</span>
-            <strong>{department.employeeCount ?? 0}</strong>
-          </div>
-        </div>
-      </div>
-
-      <div className="hr-department-information">
-        <h3>Department Information</h3>
-
-        <div className="hr-department-information-grid">
-          <div className="hr-department-information-item">
-            <Hash size={19} />
-            <div>
-              <span>Department ID</span>
-              <strong>{department.id}</strong>
-            </div>
-          </div>
-
-          <div className="hr-department-information-item">
-            <Building2 size={19} />
-            <div>
-              <span>Department Name</span>
-              <strong>{department.name}</strong>
-            </div>
-          </div>
-
-          <div className="hr-department-information-item">
-            <User size={19} />
-            <div>
-              <span>Department Manager</span>
-              <strong>{department.manager || "-"}</strong>
-            </div>
-          </div>
-
-          <div className="hr-department-information-item">
-            <MapPin size={19} />
-            <div>
-              <span>Location</span>
-              <strong>{department.location || "-"}</strong>
-            </div>
-          </div>
-
-          <div className="hr-department-information-item">
-            <Users size={19} />
-            <div>
-              <span>Employee Count</span>
-              <strong>{department.employeeCount ?? 0}</strong>
-            </div>
-          </div>
-
-          <div className="hr-department-information-item">
-            <FileText size={19} />
-            <div>
-              <span>Description</span>
-              <strong>{department.description || "-"}</strong>
-            </div>
-          </div>
+        <div className="department-details-description">
+          <span>Description</span>
+          <p>{department.description || "No description provided."}</p>
         </div>
       </div>
     </div>

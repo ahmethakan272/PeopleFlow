@@ -1,70 +1,135 @@
+
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Plus, Search, Eye, Edit, Trash2, Laptop } from "lucide-react";
-import { getAssets, deleteAsset, formatAssetCurrency } from "./assetsData";
+import {
+  Search,
+  Plus,
+  Laptop,
+  Monitor,
+  Smartphone,
+  Package,
+  Pencil,
+  Eye,
+} from "lucide-react";
+import api from "../../../api/axios";
 import "./Assets.css";
+
+const getAssetStatusLabel = (status) => {
+  const labels = {
+    AVAILABLE: "Available",
+    ASSIGNED: "Assigned",
+    RETURNED: "Returned",
+    DAMAGED: "Damaged",
+    LOST: "Lost",
+  };
+
+  return labels[status] || status || "-";
+};
+
+const getAssetTypeLabel = (type) => {
+  const labels = {
+    LAPTOP: "Laptop",
+    PHONE: "Phone",
+    MONITOR: "Monitor",
+    VEHICLE: "Vehicle",
+    ACCESS_CARD: "Access Card",
+    OTHER: "Other",
+  };
+
+  return labels[type] || type || "-";
+};
 
 function Assets() {
   const navigate = useNavigate();
-  const [assets, setAssets] = useState([]);
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("All");
 
-  const loadAssets = () => {
-    setAssets(getAssets());
+  const [assets, setAssets] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("ALL");
+  const [categoryFilter, setCategoryFilter] = useState("ALL");
+
+  const fetchAssets = async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const response = await api.get("/assets");
+      setAssets(Array.isArray(response.data) ? response.data : []);
+    } catch (err) {
+      console.error("Assets could not be loaded:", err);
+      setError("Assets could not be loaded. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
-    loadAssets();
+    fetchAssets();
   }, []);
 
   const filteredAssets = useMemo(() => {
     return assets.filter((asset) => {
-      const searchText = search.toLowerCase();
+      const searchMatch = [
+        asset.assetName,
+        asset.serialNumber,
+        asset.brand,
+        asset.model,
+        asset.employeeName,
+      ]
+        .join(" ")
+        .toLowerCase()
+        .includes(search.toLowerCase());
 
-      const matchesSearch =
-        asset.assetName?.toLowerCase().includes(searchText) ||
-        asset.serialNumber?.toLowerCase().includes(searchText) ||
-        asset.category?.toLowerCase().includes(searchText) ||
-        asset.assignedTo?.toLowerCase().includes(searchText);
+      const statusMatch =
+        statusFilter === "ALL" || asset.status === statusFilter;
 
-      const matchesStatus =
-        statusFilter === "All" || asset.status === statusFilter;
+      const categoryMatch =
+        categoryFilter === "ALL" || asset.assetType === categoryFilter;
 
-      return matchesSearch && matchesStatus;
+      return searchMatch && statusMatch && categoryMatch;
     });
-  }, [assets, search, statusFilter]);
+  }, [assets, search, statusFilter, categoryFilter]);
 
-  const handleDelete = (id) => {
-    if (window.confirm("Are you sure you want to delete this asset?")) {
-      deleteAsset(id);
-      loadAssets();
-    }
-  };
-
-  const totalValue = assets.reduce(
-    (sum, asset) => sum + Number(asset.purchasePrice || 0),
-    0
-  );
-
-  const assignedCount = assets.filter(
-    (asset) => asset.status === "Assigned"
-  ).length;
-
-  const availableCount = assets.filter(
-    (asset) => asset.status === "Available"
-  ).length;
+  const stats = [
+    {
+      label: "Total Assets",
+      value: assets.length,
+      icon: Package,
+      color: "blue",
+    },
+    {
+      label: "Assigned",
+      value: assets.filter((asset) => asset.status === "ASSIGNED").length,
+      icon: Laptop,
+      color: "purple",
+    },
+    {
+      label: "Available",
+      value: assets.filter((asset) => asset.status === "AVAILABLE").length,
+      icon: Monitor,
+      color: "green",
+    },
+    {
+      label: "Damaged / Lost",
+      value: assets.filter(
+        (asset) => asset.status === "DAMAGED" || asset.status === "LOST"
+      ).length,
+      icon: Smartphone,
+      color: "orange",
+    },
+  ];
 
   return (
-    <div className="hr-assets-page">
-      <div className="hr-assets-header">
+    <div className="assets-page">
+      <div className="assets-header">
         <div>
           <h1>Asset Management</h1>
-          <p>Manage company assets and employee assignments.</p>
+          <p>Track and manage company equipment and assets.</p>
         </div>
 
         <button
-          className="hr-assets-add-btn"
+          className="assets-primary-btn"
           onClick={() => navigate("/hr/assets/create")}
         >
           <Plus size={18} />
@@ -72,136 +137,163 @@ function Assets() {
         </button>
       </div>
 
-      <div className="hr-assets-stats">
-        <div className="hr-assets-stat-card">
-          <span>Total Assets</span>
-          <strong>{assets.length}</strong>
-        </div>
+      <div className="assets-stats">
+        {stats.map((stat) => {
+          const Icon = stat.icon;
 
-        <div className="hr-assets-stat-card">
-          <span>Assigned Assets</span>
-          <strong>{assignedCount}</strong>
-        </div>
+          return (
+            <div className="assets-stat-card" key={stat.label}>
+              <div className={`assets-stat-icon ${stat.color}`}>
+                <Icon size={21} />
+              </div>
 
-        <div className="hr-assets-stat-card">
-          <span>Available Assets</span>
-          <strong>{availableCount}</strong>
-        </div>
-
-        <div className="hr-assets-stat-card">
-          <span>Total Asset Value</span>
-          <strong>{formatAssetCurrency(totalValue)}</strong>
-        </div>
+              <div>
+                <span>{stat.label}</span>
+                <h2>{stat.value}</h2>
+              </div>
+            </div>
+          );
+        })}
       </div>
 
-      <div className="hr-assets-content">
-        <div className="hr-assets-toolbar">
-          <div className="hr-assets-search">
-            <Search size={18} />
-            <input
-              type="text"
-              placeholder="Search assets..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
+      <div className="assets-toolbar">
+        <div className="assets-search">
+          <Search size={18} />
 
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-          >
-            <option value="All">All Statuses</option>
-            <option value="Assigned">Assigned</option>
-            <option value="Available">Available</option>
-            <option value="Maintenance">Maintenance</option>
-            <option value="Retired">Retired</option>
-          </select>
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search assets, serial numbers..."
+          />
         </div>
 
-        <div className="hr-assets-table-wrapper">
-          <table className="hr-assets-table">
+        <select
+          value={categoryFilter}
+          onChange={(e) => setCategoryFilter(e.target.value)}
+        >
+          <option value="ALL">All Categories</option>
+          <option value="LAPTOP">Laptop</option>
+          <option value="PHONE">Phone</option>
+          <option value="MONITOR">Monitor</option>
+          <option value="VEHICLE">Vehicle</option>
+          <option value="ACCESS_CARD">Access Card</option>
+          <option value="OTHER">Other</option>
+        </select>
+
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+        >
+          <option value="ALL">All Statuses</option>
+          <option value="AVAILABLE">Available</option>
+          <option value="ASSIGNED">Assigned</option>
+          <option value="RETURNED">Returned</option>
+          <option value="DAMAGED">Damaged</option>
+          <option value="LOST">Lost</option>
+        </select>
+      </div>
+
+      <div className="assets-table-card">
+        <div className="assets-table-heading">
+          <div>
+            <h3>Company Assets</h3>
+            <span>{filteredAssets.length} assets found</span>
+          </div>
+        </div>
+
+        <div className="assets-table-wrapper">
+          <table className="assets-table">
             <thead>
               <tr>
                 <th>Asset</th>
                 <th>Serial Number</th>
-                <th>Category</th>
                 <th>Assigned To</th>
-                <th>Purchase Value</th>
-                <th>Condition</th>
+                <th>Purchase Date</th>
                 <th>Status</th>
                 <th>Actions</th>
               </tr>
             </thead>
 
             <tbody>
-              {filteredAssets.length > 0 ? (
-                filteredAssets.map((asset) => (
-                  <tr key={asset.id}>
-                    <td>
-                      <div className="hr-asset-name">
-                        <div className="hr-asset-icon">
-                          <Laptop size={18} />
-                        </div>
-                        <div>
-                          <strong>{asset.assetName}</strong>
-                          <small>{asset.brand}</small>
-                        </div>
-                      </div>
-                    </td>
-
-                    <td>{asset.serialNumber}</td>
-                    <td>{asset.category}</td>
-                    <td>{asset.assignedTo || "Unassigned"}</td>
-                    <td>{formatAssetCurrency(asset.purchasePrice)}</td>
-                    <td>{asset.condition}</td>
-
-                    <td>
-                      <span
-                        className={`hr-asset-status ${asset.status
-                          ?.toLowerCase()
-                          .replace(/\s+/g, "-")}`}
-                      >
-                        {asset.status}
-                      </span>
-                    </td>
-
-                    <td>
-                      <div className="hr-assets-actions">
-                        <button
-                          title="View"
-                          onClick={() =>
-                            navigate(`/hr/assets/${asset.id}`)
-                          }
-                        >
-                          <Eye size={17} />
-                        </button>
-
-                        <button
-                          title="Edit"
-                          onClick={() =>
-                            navigate(`/hr/assets/${asset.id}/edit`)
-                          }
-                        >
-                          <Edit size={17} />
-                        </button>
-
-                        <button
-                          title="Delete"
-                          className="delete"
-                          onClick={() => handleDelete(asset.id)}
-                        >
-                          <Trash2 size={17} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              ) : (
+              {loading ? (
                 <tr>
-                  <td colSpan="8" className="hr-assets-empty">
-                    No assets found.
+                  <td colSpan="6" className="assets-empty">
+                    Loading assets...
                   </td>
                 </tr>
+              ) : error ? (
+                <tr>
+                  <td colSpan="6" className="assets-empty">
+                    {error}
+                    <button onClick={fetchAssets}>Retry</button>
+                  </td>
+                </tr>
+              ) : (
+                <>
+                  {filteredAssets.map((asset) => (
+                    <tr key={asset.id}>
+                      <td>
+                        <div className="assets-name-cell">
+                          <div className="assets-item-icon">
+                            <Package size={19} />
+                          </div>
+
+                          <div>
+                            <strong>{asset.assetName}</strong>
+                            <span>
+                              {getAssetTypeLabel(asset.assetType)} ·{" "}
+                              {asset.brand || "-"} · {asset.model || "-"}
+                            </span>
+                          </div>
+                        </div>
+                      </td>
+
+                      <td>{asset.serialNumber || "-"}</td>
+                      <td>{asset.employeeName || "-"}</td>
+                      <td>{asset.purchaseDate || "-"}</td>
+
+                      <td>
+                        <span
+                          className={`assets-status ${(asset.status || "").toLowerCase()}`}
+                        >
+                          {getAssetStatusLabel(asset.status)}
+                        </span>
+                      </td>
+
+                      <td>
+                        <div className="assets-actions">
+                          <button
+                            className="assets-action-btn"
+                            title="View details"
+                            onClick={() =>
+                              navigate(`/hr/assets/${asset.id}`)
+                            }
+                          >
+                            <Eye size={17} />
+                          </button>
+
+                          <button
+                            className="assets-action-btn"
+                            title="Edit asset"
+                            onClick={() =>
+                              navigate(`/hr/assets/${asset.id}/edit`)
+                            }
+                          >
+                            <Pencil size={17} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+
+                  {filteredAssets.length === 0 && (
+                    <tr>
+                      <td colSpan="6" className="assets-empty">
+                        No assets found.
+                      </td>
+                    </tr>
+                  )}
+                </>
               )}
             </tbody>
           </table>

@@ -32,33 +32,34 @@ function CreateOnboardingTask() {
 
   const [form, setForm] = useState(emptyForm);
   const [employees, setEmployees] = useState([]);
+  const [currentEmployee, setCurrentEmployee] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
+  const backToTasks = () => navigate("/admin/onboarding-tasks");
+
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [employeesResponse, currentEmployeeResponse] =
-          await Promise.all([
-            api.get("/employees"),
-            api.get("/employees/me").catch(() => null),
-          ]);
+        const [employeesResponse, profileResponse] = await Promise.all([
+          api.get("/employees"),
+          api.get("/employees/me"),
+        ]);
+
+        const employee = profileResponse.data;
 
         setEmployees(employeesResponse.data || []);
+        setCurrentEmployee(employee);
 
-        const currentEmployee = currentEmployeeResponse?.data;
-
-        if (currentEmployee?.id) {
-          setForm((prev) => ({
-            ...prev,
-            assignedById: String(currentEmployee.id),
-          }));
-        }
+        setForm((prev) => ({
+          ...prev,
+          assignedById: String(employee.id),
+        }));
       } catch (err) {
         setError(
           err.response?.data?.message ||
-            "Employee list could not be loaded."
+            "Required employee information could not be loaded."
         );
       } finally {
         setLoading(false);
@@ -86,6 +87,11 @@ function CreateOnboardingTask() {
       return;
     }
 
+    if (!form.dueDate) {
+      setError("Please select a due date.");
+      return;
+    }
+
     if (
       form.completedDate &&
       form.completedDate < form.dueDate
@@ -102,9 +108,7 @@ function CreateOnboardingTask() {
       dueDate: form.dueDate,
       completedDate: form.completedDate || null,
       employeeId: Number(form.employeeId),
-      assignedById: form.assignedById
-        ? Number(form.assignedById)
-        : null,
+      assignedById: Number(form.assignedById),
     };
 
     try {
@@ -123,13 +127,17 @@ function CreateOnboardingTask() {
     }
   };
 
+  const currentEmployeeName = currentEmployee
+    ? `${currentEmployee.firstName || ""} ${currentEmployee.lastName || ""}`.trim()
+    : "";
+
   return (
     <div className="onboarding-form-page">
       <div className="onboarding-form-header">
         <button
           type="button"
           className="onboarding-back-btn"
-          onClick={() => navigate("/admin/onboarding-tasks")}
+          onClick={backToTasks}
         >
           <ArrowLeft size={18} /> Back to Tasks
         </button>
@@ -139,11 +147,7 @@ function CreateOnboardingTask() {
       </div>
 
       <form className="onboarding-form-card" onSubmit={handleSubmit}>
-        {error && (
-          <div className="form-error">
-            {error}
-          </div>
-        )}
+        {error && <div className="form-error">{error}</div>}
 
         {loading ? (
           <p>Loading employees...</p>
@@ -197,18 +201,11 @@ function CreateOnboardingTask() {
 
               <label>
                 Assigned By
-                <select
-                  name="assignedById"
-                  value={form.assignedById}
-                  onChange={handleChange}
-                >
-                  <option value="">Not assigned</option>
-                  {employees.map((employee) => (
-                    <option key={employee.id} value={employee.id}>
-                      {employee.firstName} {employee.lastName}
-                    </option>
-                  ))}
-                </select>
+                <input
+                  type="text"
+                  value={currentEmployeeName}
+                  readOnly
+                />
               </label>
 
               <label>
@@ -264,7 +261,7 @@ function CreateOnboardingTask() {
               <button
                 type="button"
                 className="onboarding-cancel-btn"
-                onClick={() => navigate("/admin/onboarding-tasks")}
+                onClick={backToTasks}
                 disabled={saving}
               >
                 Cancel
@@ -287,4 +284,3 @@ function CreateOnboardingTask() {
 }
 
 export default CreateOnboardingTask;
-

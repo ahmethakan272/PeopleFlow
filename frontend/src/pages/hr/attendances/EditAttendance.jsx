@@ -1,197 +1,318 @@
 
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Save } from "lucide-react";
-import {
-  getAttendanceById,
-  getAttendances,
-  updateAttendance,
-} from "./attendanceData";
+import { ArrowLeft } from "lucide-react";
+import api from "../../../api/axios";
 import "./AttendanceForm.css";
 
 function EditAttendance() {
-  const { id } = useParams();
   const navigate = useNavigate();
+  const { id } = useParams();
 
+  const [employees, setEmployees] = useState([]);
   const [form, setForm] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const attendance = getAttendanceById(id);
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        setError("");
 
-    if (attendance) {
-      setForm({ ...attendance });
-    }
+        const [attendanceResponse, employeesResponse] = await Promise.all([
+          api.get(`/attendances/${id}`),
+          api.get("/employees"),
+        ]);
+
+        const record = attendanceResponse.data;
+
+        setEmployees(employeesResponse.data);
+
+        setForm({
+          employeeId: String(record.employeeId),
+          workDate: record.workDate || "",
+          checkIn: record.checkIn
+            ? record.checkIn.substring(11, 16)
+            : "",
+          checkOut: record.checkOut
+            ? record.checkOut.substring(11, 16)
+            : "",
+          breakDurationMinutes: record.breakDurationMinutes ?? 0,
+          overtimeMinutes: record.overtimeMinutes ?? 0,
+          totalWorkMinutes: record.totalWorkMinutes ?? 0,
+          status: record.status || "PRESENT",
+          description: record.description || "",
+        });
+      } catch (err) {
+        setError(
+          err.response?.data?.message ||
+            "Attendance record could not be loaded."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
   }, [id]);
 
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+
+    setForm((current) => ({
+      ...current,
+      [name]: value,
+    }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
 
-    if (!form.employeeId.trim() || !form.employeeName.trim() || !form.department.trim()) {
-      setError("Please fill in all employee information.");
+    if (!form.employeeId) {
+      setError("Please select an employee.");
       return;
     }
 
-    if (form.checkIn && form.checkOut && form.checkOut <= form.checkIn) {
-      setError("Check-out time must be later than check-in time.");
-      return;
+    if (form.checkIn && form.checkOut) {
+      if (form.checkOut <= form.checkIn) {
+        setError("Check-out time must be later than check-in time.");
+        return;
+      }
     }
 
-    const duplicate = getAttendances().some(
-      (item) =>
-        item.id !== id &&
-        item.employeeId === form.employeeId &&
-        item.date === form.date
-    );
+    let totalWorkMinutes = Number(form.totalWorkMinutes);
 
-    if (duplicate) {
-      setError("An attendance record already exists for this employee and date.");
-      return;
+    if (form.checkIn && form.checkOut) {
+      const [inHour, inMinute] = form.checkIn.split(":").map(Number);
+      const [outHour, outMinute] = form.checkOut.split(":").map(Number);
+
+      const workedMinutes =
+        outHour * 60 +
+        outMinute -
+        (inHour * 60 + inMinute) -
+        Number(form.breakDurationMinutes);
+
+      if (workedMinutes < 0) {
+        setError("Break duration cannot exceed working time.");
+        return;
+      }
+
+      totalWorkMinutes = workedMinutes;
     }
 
-    updateAttendance(id, form);
-    navigate(`/hr/attendances/${id}`);
+    const payload = {
+      employeeId: Number(form.employeeId),
+      workDate: form.workDate,
+      checkIn: form.checkIn
+        ? `${form.workDate}T${form.checkIn}:00`
+        : null,
+      checkOut: form.checkOut
+        ? `${form.workDate}T${form.checkOut}:00`
+        : null,
+      breakDurationMinutes: Number(form.breakDurationMinutes),
+      overtimeMinutes: Number(form.overtimeMinutes),
+      totalWorkMinutes,
+      status: form.status,
+      description: form.description.trim() || null,
+    };
+
+    try {
+      setSubmitting(true);
+
+      await api.put(`/attendances/${id}`, payload);
+
+      navigate("/hr/attendances");
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          "Attendance record could not be updated."
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
+
+  if (loading) {
+    return (
+      <div className="attendance-form-page">
+        <p>Loading attendance record...</p>
+      </div>
+    );
+  }
 
   if (!form) {
     return (
-      <div className="hr-attendance-form-not-found">
-        <h2>Attendance Record Not Found</h2>
-        <button onClick={() => navigate("/hr/attendances")}>
-          Back to Attendances
+      <div className="attendance-form-page">
+        <p>{error || "Attendance record not found."}</p>
+
+        <button
+          className="attendance-form-btn cancel"
+          onClick={() => navigate("/hr/attendances")}
+        >
+          Back to Attendance
         </button>
       </div>
     );
   }
 
   return (
-    <div className="hr-attendance-form-page">
-      <button
-        className="hr-attendance-form-back"
-        onClick={() => navigate("/hr/attendances")}
-      >
-        <ArrowLeft size={18} /> Back to Attendances
-      </button>
+    <div className="attendance-form-page">
+      <div className="attendance-form-header">
+        <div>
+          <h1>Edit Attendance</h1>
+          <p>Update the employee attendance record.</p>
+        </div>
 
-      <div className="hr-attendance-form-heading">
-        <h1>Edit Attendance</h1>
-        <p>Update attendance record {form.id}.</p>
+        <button
+          type="button"
+          className="attendance-form-btn cancel"
+          onClick={() => navigate("/hr/attendances")}
+        >
+          <ArrowLeft size={15} /> Back
+        </button>
       </div>
 
-      <form className="hr-attendance-form-card" onSubmit={handleSubmit}>
-        {error && <div className="hr-attendance-form-error">{error}</div>}
+      <div className="attendance-form-card">
+        <h2>Attendance Information</h2>
 
-        <h3>Employee Information</h3>
+        <form onSubmit={handleSubmit}>
+          <div className="attendance-form-grid">
+            <div className="attendance-form-group full">
+              <label>Employee</label>
 
-        <div className="hr-attendance-form-grid">
-          <label>
-            Employee ID *
-            <input
-              name="employeeId"
-              value={form.employeeId}
-              onChange={handleChange}
-              required
-            />
-          </label>
+              <select
+                name="employeeId"
+                value={form.employeeId}
+                onChange={handleChange}
+                required
+              >
+                <option value="">Select employee</option>
 
-          <label>
-            Employee Name *
-            <input
-              name="employeeName"
-              value={form.employeeName}
-              onChange={handleChange}
-              required
-            />
-          </label>
+                {employees.map((employee) => (
+                  <option key={employee.id} value={employee.id}>
+                    {employee.firstName} {employee.lastName} (
+                    {employee.employeeNumber})
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          <label>
-            Department *
-            <input
-              name="department"
-              value={form.department}
-              onChange={handleChange}
-              required
-            />
-          </label>
+            <div className="attendance-form-group">
+              <label>Work Date</label>
+              <input
+                type="date"
+                name="workDate"
+                value={form.workDate}
+                onChange={handleChange}
+                required
+              />
+            </div>
 
-          <label>
-            Date *
-            <input
-              type="date"
-              name="date"
-              value={form.date}
-              onChange={handleChange}
-              required
-            />
-          </label>
-        </div>
+            <div className="attendance-form-group">
+              <label>Attendance Status</label>
+              <select
+                name="status"
+                value={form.status}
+                onChange={handleChange}
+                required
+              >
+                <option value="PRESENT">Present</option>
+                <option value="LATE">Late</option>
+                <option value="ABSENT">Absent</option>
+                <option value="HALF_DAY">Half Day</option>
+              </select>
+            </div>
 
-        <h3>Working Hours</h3>
+            <div className="attendance-form-group">
+              <label>Check In</label>
+              <input
+                type="time"
+                name="checkIn"
+                value={form.checkIn}
+                onChange={handleChange}
+              />
+            </div>
 
-        <div className="hr-attendance-form-grid">
-          <label>
-            Check In
-            <input
-              type="time"
-              name="checkIn"
-              value={form.checkIn}
-              onChange={handleChange}
-            />
-          </label>
+            <div className="attendance-form-group">
+              <label>Check Out</label>
+              <input
+                type="time"
+                name="checkOut"
+                value={form.checkOut}
+                onChange={handleChange}
+              />
+            </div>
 
-          <label>
-            Check Out
-            <input
-              type="time"
-              name="checkOut"
-              value={form.checkOut}
-              onChange={handleChange}
-            />
-          </label>
+            <div className="attendance-form-group">
+              <label>Break Duration (Minutes)</label>
+              <input
+                type="number"
+                name="breakDurationMinutes"
+                min="0"
+                value={form.breakDurationMinutes}
+                onChange={handleChange}
+              />
+            </div>
 
-          <label>
-            Status *
-            <select
-              name="status"
-              value={form.status}
-              onChange={handleChange}
+            <div className="attendance-form-group">
+              <label>Overtime (Minutes)</label>
+              <input
+                type="number"
+                name="overtimeMinutes"
+                min="0"
+                value={form.overtimeMinutes}
+                onChange={handleChange}
+              />
+            </div>
+
+            <div className="attendance-form-group">
+              <label>Total Work Minutes</label>
+              <input
+                type="number"
+                name="totalWorkMinutes"
+                min="0"
+                value={form.totalWorkMinutes}
+                onChange={handleChange}
+                disabled={Boolean(form.checkIn && form.checkOut)}
+              />
+            </div>
+
+            <div className="attendance-form-group full">
+              <label>Description</label>
+              <textarea
+                name="description"
+                value={form.description}
+                onChange={handleChange}
+                placeholder="Enter additional information..."
+                rows="3"
+              />
+            </div>
+          </div>
+
+          {error && <p className="attendance-form-error">{error}</p>}
+
+          <div className="attendance-form-actions">
+            <button
+              type="button"
+              className="attendance-form-btn cancel"
+              onClick={() => navigate("/hr/attendances")}
             >
-              <option value="Present">Present</option>
-              <option value="Late">Late</option>
-              <option value="Absent">Absent</option>
-            </select>
-          </label>
-        </div>
+              Cancel
+            </button>
 
-        <label className="hr-attendance-form-full">
-          Notes
-          <textarea
-            name="notes"
-            value={form.notes}
-            onChange={handleChange}
-            rows="4"
-            placeholder="Additional notes..."
-          />
-        </label>
-
-        <div className="hr-attendance-form-actions">
-          <button
-            type="button"
-            className="secondary"
-            onClick={() => navigate("/hr/attendances")}
-          >
-            Cancel
-          </button>
-
-          <button type="submit" className="primary">
-            <Save size={17} /> Update Attendance
-          </button>
-        </div>
-      </form>
+            <button
+              type="submit"
+              className="attendance-form-btn submit"
+              disabled={submitting}
+            >
+              {submitting ? "Saving..." : "Save Changes"}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }

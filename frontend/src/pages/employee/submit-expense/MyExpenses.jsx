@@ -1,35 +1,67 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  getExpenses,
-  getExpenseStats,
-} from "./expenseData";
+import api from "../../../api/axios";
 import "./MyExpenses.css";
 
 function MyExpenses() {
   const navigate = useNavigate();
 
   const [expenses, setExpenses] = useState([]);
-  const [stats, setStats] = useState({
-    total: 0,
-    pending: 0,
-    approved: 0,
-    rejected: 0,
-    totalAmount: 0,
-  });
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    setExpenses(getExpenses());
-    setStats(getExpenseStats());
+    const fetchExpenses = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const employeeResponse = await api.get("/employees/me");
+        const employeeId = employeeResponse.data.id;
+
+        const expensesResponse = await api.get(
+          `/expense-claims/employee/${employeeId}`
+        );
+
+        setExpenses(
+          Array.isArray(expensesResponse.data)
+            ? expensesResponse.data
+            : []
+        );
+      } catch (err) {
+        console.error("Expense claims could not be loaded:", err);
+        setError("Expense claims could not be loaded. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchExpenses();
   }, []);
 
+  const stats = {
+    total: expenses.length,
+    pending: expenses.filter(
+      (expense) => expense.status === "PENDING"
+    ).length,
+    approved: expenses.filter(
+      (expense) => expense.status === "APPROVED"
+    ).length,
+    rejected: expenses.filter(
+      (expense) => expense.status === "REJECTED"
+    ).length,
+  };
+
   const filteredExpenses = expenses.filter((expense) => {
+    const searchValue = search.toLowerCase();
+
     const matchesSearch =
-      expense.id.toLowerCase().includes(search.toLowerCase()) ||
-      expense.category.toLowerCase().includes(search.toLowerCase()) ||
-      expense.description.toLowerCase().includes(search.toLowerCase());
+      String(expense.id).toLowerCase().includes(searchValue) ||
+      String(expense.category || "").toLowerCase().includes(searchValue) ||
+      String(expense.title || "").toLowerCase().includes(searchValue) ||
+      String(expense.description || "").toLowerCase().includes(searchValue);
 
     const matchesStatus =
       statusFilter === "All" || expense.status === statusFilter;
@@ -37,11 +69,36 @@ function MyExpenses() {
     return matchesSearch && matchesStatus;
   });
 
-  const formatAmount = (amount) =>
+  const formatAmount = (amount, currency) =>
     new Intl.NumberFormat("en-US", {
       style: "currency",
-      currency: "USD",
-    }).format(amount);
+      currency: currency || "USD",
+    }).format(Number(amount || 0));
+
+  const formatStatus = (status) => {
+    if (!status) return "";
+
+    return status
+      .toLowerCase()
+      .replace(/_/g, " ")
+      .replace(/\b\w/g, (char) => char.toUpperCase());
+  };
+
+  if (loading) {
+    return (
+      <div className="my-expenses-page">
+        <p>Loading expense claims...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="my-expenses-page">
+        <p>{error}</p>
+      </div>
+    );
+  }
 
   return (
     <div className="my-expenses-page">
@@ -95,9 +152,9 @@ function MyExpenses() {
             onChange={(e) => setStatusFilter(e.target.value)}
           >
             <option value="All">All Statuses</option>
-            <option value="Pending">Pending</option>
-            <option value="Approved">Approved</option>
-            <option value="Rejected">Rejected</option>
+            <option value="PENDING">Pending</option>
+            <option value="APPROVED">Approved</option>
+            <option value="REJECTED">Rejected</option>
           </select>
         </div>
 
@@ -121,14 +178,18 @@ function MyExpenses() {
                   <tr key={expense.id}>
                     <td>{expense.id}</td>
                     <td>{expense.category}</td>
-                    <td>{formatAmount(expense.amount)}</td>
-                    <td>{expense.date}</td>
-                    <td>{expense.submittedAt}</td>
+                    <td>
+                      {formatAmount(expense.amount, expense.currency)}
+                    </td>
+                    <td>{expense.expenseDate || "-"}</td>
+                    <td>{expense.createdAt || "-"}</td>
                     <td>
                       <span
-                        className={`expense-status ${expense.status.toLowerCase()}`}
+                        className={`expense-status ${String(
+                          expense.status || ""
+                        ).toLowerCase()}`}
                       >
-                        {expense.status}
+                        {formatStatus(expense.status)}
                       </span>
                     </td>
                     <td>

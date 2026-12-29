@@ -1,155 +1,225 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Edit, Receipt } from "lucide-react";
-import {
-  getExpenseClaimById,
-  formatExpenseCurrency
-} from "./expenseClaimsData";
+import { ArrowLeft, Pencil, ExternalLink } from "lucide-react";
+import { useAuth } from "../../../context/AuthContext";
+import api from "../../../api/axios";
 import "./ExpenseClaimDetails.css";
 
+const categoryLabels = {
+  TRANSPORTATION: "Transportation",
+  MEAL: "Meal",
+  ACCOMMODATION: "Accommodation",
+  EQUIPMENT: "Equipment",
+  FUEL: "Fuel",
+  OTHER: "Other",
+};
+
+const statusLabels = {
+  PENDING: "Pending",
+  APPROVED: "Approved",
+  REJECTED: "Rejected",
+  REIMBURSED: "Reimbursed",
+};
+
+const formatAmount = (amount, currency) => {
+  if (amount == null) return "-";
+
+  return `${Number(amount).toLocaleString("tr-TR", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })} ${currency || "TRY"}`;
+};
+
+const formatDate = (date) => {
+  if (!date) return "-";
+
+  return new Date(`${date}T00:00:00`).toLocaleDateString("tr-TR");
+};
+
+const formatDateTime = (dateTime) => {
+  if (!dateTime) return "-";
+
+  return new Date(dateTime).toLocaleString("tr-TR");
+};
+
 function ExpenseClaimDetails() {
-  const navigate = useNavigate();
   const { id } = useParams();
+  const navigate = useNavigate();
+  const { roles } = useAuth();
+
   const [claim, setClaim] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const canManage = roles.includes("ADMIN") || roles.includes("HR");
 
   useEffect(() => {
-    setClaim(getExpenseClaimById(id));
+    const fetchClaim = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await api.get(`/expense-claims/${id}`);
+        setClaim(response.data);
+      } catch (err) {
+        setError(
+          err.response?.data?.message ||
+            "Expense claim information could not be loaded."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchClaim();
   }, [id]);
 
-  const statusClass = (status) =>
-    status?.toLowerCase().replace(/\s+/g, "-");
+  if (loading) {
+    return (
+      <div className="expense-details-page">
+        <p>Loading expense claim...</p>
+      </div>
+    );
+  }
 
   if (!claim) {
     return (
-      <div className="hr-expense-details-page">
+      <div className="expense-details-page">
         <h2>Expense claim not found.</h2>
+        {error && <p role="alert">{error}</p>}
         <button
-          className="hr-expense-detail-back"
+          type="button"
           onClick={() => navigate("/hr/expense-claims")}
         >
-          Back to Expense Claims
+          Back to Claims
         </button>
       </div>
     );
   }
 
   return (
-    <div className="hr-expense-details-page">
-      <div className="hr-expense-details-header">
-        <button
-          className="hr-expense-detail-back"
-          onClick={() => navigate("/hr/expense-claims")}
-        >
-          <ArrowLeft size={18} />
-          Back to Expense Claims
-        </button>
-
-        <div className="hr-expense-details-heading">
-          <div>
-            <h1>Expense Claim Details</h1>
-            <p>Claim ID: {claim.id}</p>
-          </div>
-
-          <button
-            className="hr-expense-detail-edit"
-            onClick={() => navigate(`/hr/expense-claims/${id}/edit`)}
-          >
-            <Edit size={17} />
-            Edit Claim
-          </button>
-        </div>
-      </div>
-
-      <div className="hr-expense-detail-summary">
-        <div className="hr-expense-detail-icon">
-          <Receipt size={28} />
-        </div>
-
+    <div className="expense-details-page">
+      <div className="expense-details-header">
         <div>
-          <span>Claim Amount</span>
-          <strong>{formatExpenseCurrency(claim.amount)}</strong>
+          <h1>Expense Claim Details</h1>
+          <p>Review the submitted expense information.</p>
         </div>
 
-        <span className={`hr-expense-detail-status ${statusClass(claim.status)}`}>
-          {claim.status}
-        </span>
+        <div className="expense-details-header-actions">
+          <button
+            type="button"
+            className="expense-details-back"
+            onClick={() => navigate("/hr/expense-claims")}
+          >
+            <ArrowLeft size={16} /> Back
+          </button>
+
+          {canManage && (
+            <button
+              type="button"
+              className="expense-details-edit"
+              onClick={() =>
+                navigate(`/hr/expense-claims/${claim.id}/edit`)
+              }
+            >
+              <Pencil size={16} /> Edit Claim
+            </button>
+          )}
+        </div>
       </div>
 
-      <div className="hr-expense-detail-grid">
-        <section className="hr-expense-detail-card">
-          <h2>Employee Information</h2>
+      {error && <p role="alert">{error}</p>}
 
-          <div className="hr-expense-detail-row">
-            <span>Employee Name</span>
-            <strong>{claim.employeeName}</strong>
+      <div className="expense-details-card">
+        <div className="expense-details-title">
+          <div>
+            <h2>{claim.title}</h2>
+            <p>{claim.employeeName || "Employee not specified"}</p>
           </div>
 
-          <div className="hr-expense-detail-row">
+          <span
+            className={`expense-details-status ${(claim.status || "pending").toLowerCase()}`}
+          >
+            {statusLabels[claim.status] || claim.status}
+          </span>
+        </div>
+
+        <div className="expense-details-grid">
+          <div>
+            <span>Employee</span>
+            <strong>{claim.employeeName || "-"}</strong>
+          </div>
+
+          <div>
             <span>Employee ID</span>
-            <strong>{claim.employeeId}</strong>
+            <strong>{claim.employeeId ?? "-"}</strong>
           </div>
 
-          <div className="hr-expense-detail-row">
-            <span>Department</span>
-            <strong>{claim.department}</strong>
-          </div>
-
-          <div className="hr-expense-detail-row">
-            <span>Reviewer</span>
-            <strong>{claim.reviewer || "—"}</strong>
-          </div>
-        </section>
-
-        <section className="hr-expense-detail-card">
-          <h2>Expense Information</h2>
-
-          <div className="hr-expense-detail-row">
+          <div>
             <span>Category</span>
-            <strong>{claim.category}</strong>
+            <strong>{categoryLabels[claim.category] || claim.category || "-"}</strong>
           </div>
 
-          <div className="hr-expense-detail-row">
-            <span>Description</span>
-            <strong>{claim.description}</strong>
-          </div>
-
-          <div className="hr-expense-detail-row">
+          <div>
             <span>Amount</span>
-            <strong>{formatExpenseCurrency(claim.amount)}</strong>
+            <strong>{formatAmount(claim.amount, claim.currency)}</strong>
           </div>
 
-          <div className="hr-expense-detail-row">
+          <div>
             <span>Expense Date</span>
-            <strong>{claim.expenseDate || "—"}</strong>
-          </div>
-        </section>
-
-        <section className="hr-expense-detail-card">
-          <h2>Submission Information</h2>
-
-          <div className="hr-expense-detail-row">
-            <span>Submission Date</span>
-            <strong>{claim.submittedDate || "—"}</strong>
+            <strong>{formatDate(claim.expenseDate)}</strong>
           </div>
 
-          <div className="hr-expense-detail-row">
-            <span>Current Status</span>
-            <strong>{claim.status}</strong>
+          <div>
+            <span>Reviewer</span>
+            <strong>{claim.reviewerName || "-"}</strong>
           </div>
 
-          <div className="hr-expense-detail-row">
-            <span>Payment Date</span>
-            <strong>{claim.paymentDate || "Not paid yet"}</strong>
+          <div>
+            <span>Reviewer ID</span>
+            <strong>{claim.reviewerId ?? "-"}</strong>
           </div>
-        </section>
 
-        <section className="hr-expense-detail-card">
-          <h2>Additional Notes</h2>
-          <p className="hr-expense-detail-notes">
-            {claim.notes || "No additional notes."}
-          </p>
-        </section>
+          <div className="expense-details-description">
+            <span>Description</span>
+            <strong>{claim.description || "-"}</strong>
+          </div>
+
+          <div className="expense-details-description">
+            <span>Rejection Reason</span>
+            <strong>{claim.rejectionReason || "-"}</strong>
+          </div>
+
+          <div>
+            <span>Reviewed At</span>
+            <strong>{formatDateTime(claim.reviewedAt)}</strong>
+          </div>
+
+          <div>
+            <span>Created At</span>
+            <strong>{formatDateTime(claim.createdAt)}</strong>
+          </div>
+
+          <div>
+            <span>Updated At</span>
+            <strong>{formatDateTime(claim.updatedAt)}</strong>
+          </div>
+
+          <div className="expense-details-description">
+            <span>Receipt</span>
+            {claim.receiptUrl ? (
+              <a
+                href={claim.receiptUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                View Receipt <ExternalLink size={14} />
+              </a>
+            ) : (
+              <strong>-</strong>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -1,122 +1,100 @@
-const STORAGE_KEY = "peopleflow_hr_assets";
+const STORAGE_KEY = "peopleflow_assets";
 
 const initialAssets = [
   {
-    id: "HRA-001",
-    assetName: "MacBook Pro 16",
-    serialNumber: "MBP-2026-001",
+    id: 1,
+    name: "MacBook Pro 14",
     category: "Laptop",
+    serialNumber: "PF-LT-001",
     brand: "Apple",
-    purchaseDate: "2026-01-15",
-    purchasePrice: 85000,
-    condition: "Excellent",
-    status: "Assigned",
+    model: "M3 Pro",
     assignedTo: "John Smith",
-    employeeId: "EMP-001",
-    assignedDate: "2026-02-01",
-    location: "Technology Office",
-    notes: "Development laptop",
+    status: "ASSIGNED",
+    purchaseDate: "2025-02-12",
   },
   {
-    id: "HRA-002",
-    assetName: "Dell UltraSharp Monitor",
-    serialNumber: "DELL-MON-002",
+    id: 2,
+    name: "Dell UltraSharp Monitor",
     category: "Monitor",
+    serialNumber: "PF-MN-002",
     brand: "Dell",
-    purchaseDate: "2026-03-10",
-    purchasePrice: 18000,
-    condition: "Good",
-    status: "Assigned",
+    model: "U2723QE",
     assignedTo: "Sarah Johnson",
-    employeeId: "EMP-002",
-    assignedDate: "2026-03-15",
-    location: "HR Office",
-    notes: "",
+    status: "ASSIGNED",
+    purchaseDate: "2025-01-20",
   },
   {
-    id: "HRA-003",
-    assetName: "Logitech MX Keys",
-    serialNumber: "LOG-KB-003",
-    category: "Keyboard",
-    brand: "Logitech",
-    purchaseDate: "2026-04-20",
-    purchasePrice: 4500,
-    condition: "Good",
-    status: "Available",
-    assignedTo: "",
-    employeeId: "",
-    assignedDate: "",
-    location: "IT Storage",
-    notes: "Ready for assignment",
-  },
-  {
-    id: "HRA-004",
-    assetName: "iPhone 15",
-    serialNumber: "IPH-2026-004",
-    category: "Mobile Phone",
+    id: 3,
+    name: "iPhone 15",
+    category: "Phone",
+    serialNumber: "PF-PH-003",
     brand: "Apple",
-    purchaseDate: "2025-11-05",
-    purchasePrice: 52000,
-    condition: "Fair",
-    status: "Maintenance",
-    assignedTo: "",
-    employeeId: "",
-    assignedDate: "",
-    location: "IT Department",
-    notes: "Screen inspection required",
+    model: "iPhone 15",
+    assignedTo: "-",
+    status: "AVAILABLE",
+    purchaseDate: "2025-03-05",
+  },
+  {
+    id: 4,
+    name: "HP EliteBook",
+    category: "Laptop",
+    serialNumber: "PF-LT-004",
+    brand: "HP",
+    model: "840 G10",
+    assignedTo: "Michael Brown",
+    status: "MAINTENANCE",
+    purchaseDate: "2024-11-15",
+  },
+  {
+    id: 5,
+    name: "Logitech Keyboard",
+    category: "Accessory",
+    serialNumber: "PF-AC-005",
+    brand: "Logitech",
+    model: "MX Keys",
+    assignedTo: "-",
+    status: "AVAILABLE",
+    purchaseDate: "2025-04-10",
   },
 ];
 
-export const getAssets = () => {
-  const stored = localStorage.getItem(STORAGE_KEY);
-
-  if (stored) {
-    return JSON.parse(stored);
+export function getAssets() {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    return stored ? JSON.parse(stored) : initialAssets;
+  } catch {
+    return initialAssets;
   }
+}
 
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(initialAssets));
-  return initialAssets;
-};
-
-export const saveAssets = (assets) => {
+export function saveAssets(assets) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(assets));
-};
+}
 
-export const getAssetById = (id) => {
-  return getAssets().find((asset) => asset.id === id);
-};
+export function getAssetById(id) {
+  return getAssets().find((asset) => String(asset.id) === String(id));
+}
 
-export const addAsset = (asset) => {
+export function getNextAssetId() {
   const assets = getAssets();
+  return assets.length
+    ? Math.max(...assets.map((asset) => Number(asset.id))) + 1
+    : 1;
+}
 
-  const newAsset = {
-    ...asset,
-    id: `HRA-${Date.now()}`,
-  };
+export const assetCategories = [
+  "Laptop",
+  "Monitor",
+  "Phone",
+  "Accessory",
+];
 
-  saveAssets([...assets, newAsset]);
-  return newAsset;
-};
+export const assetStatuses = [
+  { value: "AVAILABLE", label: "Available" },
+  { value: "ASSIGNED", label: "Assigned" },
+  { value: "MAINTENANCE", label: "Maintenance" },
+];
 
-export const updateAsset = (id, updatedData) => {
-  const assets = getAssets();
-
-  const updatedAssets = assets.map((asset) =>
-    asset.id === id ? { ...asset, ...updatedData } : asset
-  );
-
-  saveAssets(updatedAssets);
-};
-
-export const deleteAsset = (id) => {
-  const assets = getAssets();
-  saveAssets(assets.filter((asset) => asset.id !== id));
-};
-
-export const formatAssetCurrency = (amount) => {
-  return new Intl.NumberFormat("tr-TR", {
-    style: "currency",
-    currency: "TRY",
-    maximumFractionDigits: 2,
-  }).format(Number(amount) || 0);
-};
+export function getAssetStatusLabel(status) {
+  return assetStatuses.find((item) => item.value === status)?.label || status;
+}

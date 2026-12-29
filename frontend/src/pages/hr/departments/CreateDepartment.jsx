@@ -1,191 +1,208 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Save } from "lucide-react";
-import { addDepartment, getDepartments } from "./departmentsData";
-import "./CreateDepartment.css";
+import { ArrowLeft, Building2, Plus } from "lucide-react";
+import api from "../../../api/axios";
+import "./DepartmentForm.css";
 
 function CreateDepartment() {
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
     name: "",
-    code: "",
     description: "",
-    manager: "",
-    location: "",
-    employeeCount: 0,
-    status: "Active",
+    managerId: "",
   });
 
+  const [managers, setManagers] = useState([]);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [managersLoading, setManagersLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchManagers = async () => {
+      try {
+        setManagersLoading(true);
+
+        const response = await api.get("/users");
+
+        const managerUsers = response.data.filter(
+          (user) =>
+            user.enabled &&
+            user.roles?.includes("MANAGER") &&
+            user.employee?.id
+        );
+
+        setManagers(managerUsers);
+      } catch (err) {
+        console.error("Managers could not be loaded:", err);
+        setError("Manager list could not be loaded.");
+      } finally {
+        setManagersLoading(false);
+      }
+    };
+
+    fetchManagers();
+  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
 
     setFormData((prev) => ({
       ...prev,
-      [name]: name === "employeeCount" ? Number(value) : value,
+      [name]: value,
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const departments = getDepartments();
+    setError("");
 
-    const duplicateName = departments.some(
-      (department) =>
-        department.name.toLowerCase() === formData.name.trim().toLowerCase()
-    );
-
-    const duplicateCode = departments.some(
-      (department) =>
-        department.code.toLowerCase() === formData.code.trim().toLowerCase()
-    );
-
-    if (duplicateName) {
-      setError("A department with this name already exists.");
+    if (formData.name.trim().length > 100) {
+      setError("Department name cannot exceed 100 characters.");
       return;
     }
 
-    if (duplicateCode) {
-      setError("A department with this code already exists.");
+    if (formData.description.trim().length > 500) {
+      setError("Description cannot exceed 500 characters.");
       return;
     }
 
-    if (formData.employeeCount < 0) {
-      setError("Employee count cannot be negative.");
-      return;
-    }
-
-    addDepartment({
-      ...formData,
+    const requestData = {
       name: formData.name.trim(),
-      code: formData.code.trim().toUpperCase(),
-    });
+      description: formData.description.trim(),
+      managerId: formData.managerId
+        ? Number(formData.managerId)
+        : null,
+    };
 
-    navigate("/hr/departments");
+    try {
+      setLoading(true);
+
+      await api.post("/departments", requestData);
+
+      navigate("/hr/departments");
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          "Department could not be created. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <div className="hr-create-department-page">
-      <div className="hr-create-department-header">
-        <button
-          type="button"
-          className="hr-create-back-btn"
-          onClick={() => navigate("/hr/departments")}
-        >
-          <ArrowLeft size={18} />
-          Back to Departments
-        </button>
+    <div className="department-form-page">
+      <button
+        type="button"
+        className="department-back-btn"
+        onClick={() => navigate("/hr/departments")}
+      >
+        <ArrowLeft size={17} />
+        Back to Departments
+      </button>
 
-        <h1>Create Department</h1>
-        <p>Add a new department to the organization.</p>
+      <div className="department-form-heading">
+        <div className="department-form-heading-icon">
+          <Building2 size={24} />
+        </div>
+
+        <div>
+          <h1>Create Department</h1>
+          <p>Add a new department to your organization.</p>
+        </div>
       </div>
 
-      <form className="hr-create-department-form" onSubmit={handleSubmit}>
-        <div className="hr-create-form-section">
-          <h3>Department Information</h3>
+      <div className="department-form-card">
+        <div className="department-form-section">
+          <h2>Department Information</h2>
+          <p>Enter the details of the new department below.</p>
+        </div>
 
-          <div className="hr-create-form-grid">
-            <div className="hr-create-field">
-              <label>Department Name *</label>
+        <form onSubmit={handleSubmit}>
+          <div className="department-form-grid">
+            <label>
+              Department Name
               <input
+                type="text"
                 name="name"
                 value={formData.name}
                 onChange={handleChange}
-                placeholder="e.g. Human Resources"
+                placeholder="e.g. Engineering"
+                maxLength={100}
                 required
               />
-            </div>
+            </label>
 
-            <div className="hr-create-field">
-              <label>Department Code *</label>
-              <input
-                name="code"
-                value={formData.code}
-                onChange={handleChange}
-                placeholder="e.g. HR"
-                required
-              />
-            </div>
-
-            <div className="hr-create-field">
-              <label>Department Manager *</label>
-              <input
-                name="manager"
-                value={formData.manager}
-                onChange={handleChange}
-                placeholder="Enter manager name"
-                required
-              />
-            </div>
-
-            <div className="hr-create-field">
-              <label>Location *</label>
-              <input
-                name="location"
-                value={formData.location}
-                onChange={handleChange}
-                placeholder="e.g. Head Office"
-                required
-              />
-            </div>
-
-            <div className="hr-create-field">
-              <label>Employee Count</label>
-              <input
-                type="number"
-                name="employeeCount"
-                min="0"
-                value={formData.employeeCount}
-                onChange={handleChange}
-              />
-            </div>
-
-            <div className="hr-create-field">
-              <label>Status</label>
+            <label>
+              Department Manager (Optional)
               <select
-                name="status"
-                value={formData.status}
+                name="managerId"
+                value={formData.managerId}
                 onChange={handleChange}
+                disabled={managersLoading}
               >
-                <option value="Active">Active</option>
-                <option value="Inactive">Inactive</option>
-              </select>
-            </div>
+                <option value="">
+                  {managersLoading
+                    ? "Loading managers..."
+                    : "No manager selected"}
+                </option>
 
-            <div className="hr-create-field full-width">
-              <label>Description</label>
+                {managers.map((manager) => (
+                  <option
+                    key={manager.employee.id}
+                    value={manager.employee.id}
+                  >
+                    {manager.employee.firstName}{" "}
+                    {manager.employee.lastName} ({manager.username})
+                  </option>
+                ))}
+              </select>
+
+              {!managersLoading && managers.length === 0 && (
+                <small>No active managers with employee records found.</small>
+              )}
+            </label>
+
+            <label className="department-description-field">
+              Description
               <textarea
                 name="description"
                 value={formData.description}
                 onChange={handleChange}
-                placeholder="Describe the department..."
-                rows="4"
+                placeholder="Describe the department"
+                rows={4}
+                maxLength={500}
               />
-            </div>
+            </label>
           </div>
 
-          {error && <p className="hr-create-error">{error}</p>}
-        </div>
+          {error && (
+            <p className="department-form-error">{error}</p>
+          )}
 
-        <div className="hr-create-form-actions">
-          <button
-            type="button"
-            className="hr-create-cancel-btn"
-            onClick={() => navigate("/hr/departments")}
-          >
-            Cancel
-          </button>
+          <div className="department-form-actions">
+            <button
+              type="button"
+              className="department-form-cancel"
+              onClick={() => navigate("/hr/departments")}
+            >
+              Cancel
+            </button>
 
-          <button type="submit" className="hr-create-save-btn">
-            <Save size={17} />
-            Create Department
-          </button>
-        </div>
-      </form>
+            <button
+              type="submit"
+              className="department-form-submit"
+              disabled={loading || managersLoading}
+            >
+              <Plus size={17} />
+              {loading ? "Creating..." : "Create Department"}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }

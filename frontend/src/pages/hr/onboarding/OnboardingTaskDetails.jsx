@@ -1,152 +1,195 @@
 
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Edit, ClipboardList, User, CalendarDays } from "lucide-react";
-import { getOnboardingTaskById } from "./onboardingData";
-import "./OnboardingTaskDetails.css";
+import { ArrowLeft, Pencil } from "lucide-react";
+import { useAuth } from "../../../context/AuthContext";
+import api from "../../../api/axios";
+import "./OnboardingDetails.css";
+
+const typeLabels = {
+  ONBOARDING: "Onboarding",
+  OFFBOARDING: "Offboarding",
+};
+
+const statusLabels = {
+  PENDING: "Pending",
+  IN_PROGRESS: "In Progress",
+  COMPLETED: "Completed",
+  CANCELLED: "Cancelled",
+};
+
+const formatDate = (date) => {
+  if (!date) return "-";
+
+  return new Date(`${date}T00:00:00`).toLocaleDateString();
+};
+
+const formatDateTime = (date) => {
+  if (!date) return "-";
+
+  return new Date(date).toLocaleString();
+};
 
 function OnboardingTaskDetails() {
-  const { id } = useParams();
   const navigate = useNavigate();
+  const { id } = useParams();
+  const { roles } = useAuth();
+
+  const canManage =
+    roles.includes("ADMIN") || roles.includes("HR");
+
   const [task, setTask] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    setTask(getOnboardingTaskById(id));
+    const fetchTask = async () => {
+      try {
+        const response = await api.get(`/onboarding-tasks/${id}`);
+        setTask(response.data);
+      } catch (err) {
+        setError(
+          err.response?.data?.message ||
+            "Onboarding task could not be loaded."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTask();
   }, [id]);
 
-  const getStatusClass = (status) =>
-    status.toLowerCase().replaceAll(" ", "-");
-
-  const getPriorityClass = (priority) =>
-    priority.toLowerCase();
-
-  if (!task) {
+  if (loading) {
     return (
-      <div className="hr-onboarding-details-page">
-        <h2>Onboarding task not found.</h2>
+      <div className="onboarding-details-page">
+        <p>Loading task...</p>
+      </div>
+    );
+  }
+
+  if (error || !task) {
+    return (
+      <div className="onboarding-details-page">
+        <p>{error || "Task not found."}</p>
         <button
-          className="hr-onboarding-detail-back"
+          className="onboarding-back-btn"
           onClick={() => navigate("/hr/onboarding-tasks")}
         >
-          <ArrowLeft size={18} />
-          Back to Tasks
+          <ArrowLeft size={18} /> Back to Tasks
         </button>
       </div>
     );
   }
 
+  const today = new Date().toISOString().split("T")[0];
+
+  const overdue =
+    task.status !== "COMPLETED" &&
+    task.status !== "CANCELLED" &&
+    task.dueDate < today;
+
   return (
-    <div className="hr-onboarding-details-page">
-      <div className="hr-onboarding-details-header">
+    <div className="onboarding-details-page">
+      <div className="onboarding-details-header">
         <button
-          className="hr-onboarding-detail-back"
+          className="onboarding-back-btn"
           onClick={() => navigate("/hr/onboarding-tasks")}
         >
-          <ArrowLeft size={18} />
-          Back to Tasks
+          <ArrowLeft size={18} /> Back to Tasks
         </button>
 
-        <div className="hr-onboarding-details-heading">
+        <div className="onboarding-details-title-row">
           <div>
-            <h1>Onboarding Task Details</h1>
-            <p>View complete information about this task.</p>
+            <h1>Task Details</h1>
+            <p>View onboarding task information.</p>
           </div>
 
-          <button
-            className="hr-onboarding-detail-edit"
-            onClick={() => navigate(`/hr/onboarding-tasks/${id}/edit`)}
+          {canManage && (
+            <button
+              className="onboarding-edit-btn"
+              onClick={() =>
+                navigate(`/hr/onboarding-tasks/${id}/edit`)
+              }
+            >
+              <Pencil size={17} /> Edit Task
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="onboarding-details-card">
+        <div className="onboarding-details-card-heading">
+          <div>
+            <span>Task Title</span>
+            <h2>{task.title}</h2>
+          </div>
+
+          <span
+            className={`onboarding-status ${
+              task.status?.toLowerCase() || ""
+            }`}
           >
-            <Edit size={17} />
-            Edit Task
-          </button>
-        </div>
-      </div>
-
-      <div className="hr-onboarding-detail-summary">
-        <div className="hr-onboarding-detail-main-icon">
-          <ClipboardList size={28} />
-        </div>
-
-        <div className="hr-onboarding-detail-main-info">
-          <h2>{task.taskTitle}</h2>
-          <span>{task.id}</span>
-        </div>
-
-        <div className="hr-onboarding-detail-badges">
-          <span className={`hr-onboarding-status ${getStatusClass(task.status)}`}>
-            {task.status}
-          </span>
-          <span className={`hr-onboarding-priority ${getPriorityClass(task.priority)}`}>
-            {task.priority} Priority
+            {statusLabels[task.status] || task.status}
           </span>
         </div>
-      </div>
 
-      <div className="hr-onboarding-detail-grid">
-        <section className="hr-onboarding-detail-card">
-          <div className="hr-onboarding-detail-card-title">
-            <User size={19} />
-            <h3>Employee Information</h3>
+        <div className="onboarding-details-grid">
+          <div>
+            <span>Employee</span>
+            <strong>{task.employeeName || "-"}</strong>
           </div>
 
-          <div className="hr-onboarding-detail-row">
-            <span>Employee Name</span>
-            <strong>{task.employeeName}</strong>
-          </div>
-
-          <div className="hr-onboarding-detail-row">
+          <div>
             <span>Employee ID</span>
-            <strong>{task.employeeId}</strong>
+            <strong>{task.employeeId ?? "-"}</strong>
           </div>
 
-          <div className="hr-onboarding-detail-row">
-            <span>Department</span>
-            <strong>{task.department}</strong>
-          </div>
-        </section>
-
-        <section className="hr-onboarding-detail-card">
-          <div className="hr-onboarding-detail-card-title">
-            <CalendarDays size={19} />
-            <h3>Task Information</h3>
+          <div>
+            <span>Task Type</span>
+            <strong>{typeLabels[task.type] || task.type}</strong>
           </div>
 
-          <div className="hr-onboarding-detail-row">
-            <span>Assigned To</span>
-            <strong>{task.assignedTo}</strong>
+          <div>
+            <span>Assigned By</span>
+            <strong>{task.assignedByName || "-"}</strong>
           </div>
 
-          <div className="hr-onboarding-detail-row">
+          <div>
+            <span>Assigned By ID</span>
+            <strong>{task.assignedById ?? "-"}</strong>
+          </div>
+
+          <div>
             <span>Due Date</span>
-            <strong>{task.dueDate}</strong>
+            <strong>{formatDate(task.dueDate)}</strong>
+            {overdue && (
+              <small className="onboarding-detail-overdue">
+                Overdue
+              </small>
+            )}
           </div>
 
-          <div className="hr-onboarding-detail-row">
+          <div>
             <span>Completed Date</span>
-            <strong>{task.completedDate || "Not completed"}</strong>
+            <strong>{formatDate(task.completedDate)}</strong>
           </div>
 
-          <div className="hr-onboarding-detail-row">
-            <span>Priority</span>
-            <strong>{task.priority}</strong>
+          <div className="onboarding-detail-description">
+            <span>Description</span>
+            <p>{task.description || "-"}</p>
           </div>
 
-          <div className="hr-onboarding-detail-row">
-            <span>Status</span>
-            <strong>{task.status}</strong>
-          </div>
-        </section>
-
-        <section className="hr-onboarding-detail-card full">
-          <div className="hr-onboarding-detail-card-title">
-            <ClipboardList size={19} />
-            <h3>Description</h3>
+          <div>
+            <span>Created At</span>
+            <strong>{formatDateTime(task.createdAt)}</strong>
           </div>
 
-          <p className="hr-onboarding-detail-description">
-            {task.description || "No description provided."}
-          </p>
-        </section>
+          <div>
+            <span>Updated At</span>
+            <strong>{formatDateTime(task.updatedAt)}</strong>
+          </div>
+        </div>
       </div>
     </div>
   );

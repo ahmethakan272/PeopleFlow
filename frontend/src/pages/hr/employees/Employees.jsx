@@ -1,75 +1,153 @@
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Search,
   Plus,
+  Users,
+  UserCheck,
+  UserX,
+  ChevronLeft,
+  ChevronRight,
+  Filter,
+  BriefcaseBusiness,
+  Building2,
+  CalendarDays,
   Eye,
   Edit,
-  Trash2,
-  Users,
 } from "lucide-react";
-
-import { getEmployees, deleteEmployee } from "./employeesData";
+import api from "../../../api/axios";
 import "./Employees.css";
 
 function Employees() {
   const navigate = useNavigate();
 
-  const [employees, setEmployees] = useState(getEmployees);
+  const [employees, setEmployees] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [search, setSearch] = useState("");
-  const [departmentFilter, setDepartmentFilter] = useState("ALL");
+  const [department, setDepartment] = useState("All");
+  const [status, setStatus] = useState("All");
+  const [currentPage, setCurrentPage] = useState(1);
 
-  const departments = [
-    ...new Set(employees.map((employee) => employee.department)),
-  ];
+  const pageSize = 6;
 
-  const filteredEmployees = employees.filter((employee) => {
-    const fullName = `${employee.firstName} ${employee.lastName}`;
+  useEffect(() => {
+    fetchEmployees();
+  }, []);
 
-    const matchesSearch =
-      fullName.toLowerCase().includes(search.toLowerCase()) ||
-      employee.employeeNumber.toLowerCase().includes(search.toLowerCase()) ||
-      employee.email.toLowerCase().includes(search.toLowerCase());
+  const fetchEmployees = async () => {
+    try {
+      setLoading(true);
+      setError("");
 
-    const matchesDepartment =
-      departmentFilter === "ALL" ||
-      employee.department === departmentFilter;
-
-    return matchesSearch && matchesDepartment;
-  });
-
-  const handleDelete = (id) => {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this employee?"
-    );
-
-    if (!confirmed) return;
-
-    deleteEmployee(id);
-    setEmployees(getEmployees());
+      const response = await api.get("/employees");
+      setEmployees(response.data);
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          "Failed to load employees."
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const getStatusLabel = (status) => {
-    const labels = {
-      ACTIVE: "Active",
-      ON_LEAVE: "On Leave",
-      INACTIVE: "Inactive",
-    };
+  const departments = useMemo(() => {
+    return [
+      ...new Set(
+        employees
+          .map((employee) => employee.departmentName)
+          .filter(Boolean)
+      ),
+    ].sort();
+  }, [employees]);
 
-    return labels[status] || status;
+  const filteredEmployees = useMemo(() => {
+    return employees.filter((employee) => {
+      const fullName = `${employee.firstName || ""} ${employee.lastName || ""}`;
+
+      const searchMatch = [
+        fullName,
+        employee.email,
+        employee.employeeNumber,
+        employee.positionName,
+        employee.departmentName,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase()
+        .includes(search.toLowerCase());
+
+      const departmentMatch =
+        department === "All" ||
+        employee.departmentName === department;
+
+      const statusMatch =
+        status === "All" ||
+        employee.status === status;
+
+      return searchMatch && departmentMatch && statusMatch;
+    });
+  }, [employees, search, department, status]);
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredEmployees.length / pageSize)
+  );
+
+  const visibleEmployees = filteredEmployees.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize
+  );
+
+  const activeCount = employees.filter(
+    (employee) => employee.status === "ACTIVE"
+  ).length;
+
+  const inactiveCount = employees.filter(
+    (employee) => employee.status === "INACTIVE"
+  ).length;
+
+  const getInitials = (firstName, lastName) =>
+    `${firstName || ""} ${lastName || ""}`
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((part) => part[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase();
+
+  const formatDate = (date) => {
+    if (!date) return "Not specified";
+
+    return new Date(`${date}T00:00:00`).toLocaleDateString("en-US", {
+      month: "short",
+      day: "2-digit",
+      year: "numeric",
+    });
+  };
+
+  const formatStatus = (value) => {
+    if (!value) return "Unknown";
+
+    return value
+      .toLowerCase()
+      .replace(/_/g, " ")
+      .replace(/\b\w/g, (char) => char.toUpperCase());
   };
 
   return (
-    <div className="hr-employees-page">
-      <div className="hr-employees-header">
+    <div className="employees-page">
+      <div className="employees-header">
         <div>
           <h1>Employees</h1>
-          <p>Manage and view your organization's employees.</p>
+          <p>Manage your team members and their information.</p>
         </div>
 
         <button
-          className="hr-employee-add-btn"
+          className="employee-add-btn"
           onClick={() => navigate("/hr/employees/create")}
         >
           <Plus size={18} />
@@ -77,148 +155,217 @@ function Employees() {
         </button>
       </div>
 
-      <div className="hr-employee-stats">
-        <div className="hr-employee-stat-card">
-          <div className="hr-employee-stat-icon">
-            <Users size={22} />
+      <div className="employee-stats">
+        <div className="employee-stat-card">
+          <div className="employee-stat-icon blue">
+            <Users size={21} />
           </div>
           <div>
             <span>Total Employees</span>
-            <h2>{employees.length}</h2>
+            <h2>{loading ? "..." : employees.length}</h2>
           </div>
         </div>
 
-        <div className="hr-employee-stat-card">
-          <div className="hr-employee-stat-icon active">
-            <Users size={22} />
+        <div className="employee-stat-card">
+          <div className="employee-stat-icon green">
+            <UserCheck size={21} />
           </div>
           <div>
             <span>Active Employees</span>
-            <h2>
-              {employees.filter((e) => e.employmentStatus === "ACTIVE").length}
-            </h2>
+            <h2>{loading ? "..." : activeCount}</h2>
           </div>
         </div>
 
-        <div className="hr-employee-stat-card">
-          <div className="hr-employee-stat-icon leave">
-            <Users size={22} />
+        <div className="employee-stat-card">
+          <div className="employee-stat-icon orange">
+            <UserX size={21} />
           </div>
           <div>
-            <span>On Leave</span>
-            <h2>
-              {employees.filter((e) => e.employmentStatus === "ON_LEAVE").length}
-            </h2>
+            <span>Inactive Employees</span>
+            <h2>{loading ? "..." : inactiveCount}</h2>
+          </div>
+        </div>
+
+        <div className="employee-stat-card">
+          <div className="employee-stat-icon purple">
+            <Building2 size={21} />
+          </div>
+          <div>
+            <span>Departments</span>
+            <h2>{loading ? "..." : departments.length}</h2>
           </div>
         </div>
       </div>
 
-      <div className="hr-employee-table-card">
-        <div className="hr-employee-toolbar">
-          <div className="hr-employee-search">
+      <div className="employees-table-card">
+        <div className="employees-table-heading">
+          <div>
+            <h2>All Employees</h2>
+            <span>
+              {loading
+                ? "Loading employees..."
+                : `${filteredEmployees.length} employees found`}
+            </span>
+          </div>
+        </div>
+
+        <div className="employee-toolbar">
+          <div className="employee-search">
             <Search size={18} />
             <input
               type="text"
-              placeholder="Search employees..."
+              placeholder="Search by name, email or position..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setCurrentPage(1);
+              }}
             />
           </div>
 
-          <select
-            value={departmentFilter}
-            onChange={(e) => setDepartmentFilter(e.target.value)}
-          >
-            <option value="ALL">All Departments</option>
-            {departments.map((department) => (
-              <option key={department} value={department}>
-                {department}
-              </option>
-            ))}
-          </select>
+          <div className="employee-filters">
+            <div className="employee-filter">
+              <Filter size={16} />
+              <select
+                value={department}
+                onChange={(e) => {
+                  setDepartment(e.target.value);
+                  setCurrentPage(1);
+                }}
+              >
+                <option value="All">All Departments</option>
+                {departments.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="employee-filter">
+              <select
+                value={status}
+                onChange={(e) => {
+                  setStatus(e.target.value);
+                  setCurrentPage(1);
+                }}
+              >
+                <option value="All">All Status</option>
+                <option value="ACTIVE">Active</option>
+                <option value="INACTIVE">Inactive</option>
+                <option value="ON_LEAVE">On Leave</option>
+                <option value="TERMINATED">Terminated</option>
+              </select>
+            </div>
+          </div>
         </div>
 
-        <div className="hr-employee-table-wrapper">
-          <table className="hr-employee-table">
+        {error && (
+          <div className="employee-form-error">
+            {error}
+            <button onClick={fetchEmployees}>Try Again</button>
+          </div>
+        )}
+
+        <div className="employees-table-wrapper">
+          <table className="employees-table">
             <thead>
               <tr>
                 <th>Employee</th>
-                <th>Employee ID</th>
-                <th>Department</th>
                 <th>Position</th>
-                <th>Hire Date</th>
+                <th>Department</th>
+                <th>Join Date</th>
                 <th>Status</th>
-                <th>Actions</th>
+                <th>Action</th>
               </tr>
             </thead>
 
             <tbody>
-              {filteredEmployees.length > 0 ? (
-                filteredEmployees.map((employee) => (
-                  <tr key={employee.id}>
-                    <td>
-                      <div className="hr-employee-person">
-                        <div className="hr-employee-avatar">
-                          {employee.firstName.charAt(0)}
-                          {employee.lastName.charAt(0)}
-                        </div>
-                        <div>
-                          <strong>
-                            {employee.firstName} {employee.lastName}
-                          </strong>
-                          <span>{employee.email}</span>
-                        </div>
-                      </div>
-                    </td>
-
-                    <td>{employee.employeeNumber}</td>
-                    <td>{employee.department}</td>
-                    <td>{employee.position}</td>
-                    <td>{employee.hireDate}</td>
-
-                    <td>
-                      <span
-                        className={`hr-employee-status ${employee.employmentStatus.toLowerCase()}`}
-                      >
-                        {getStatusLabel(employee.employmentStatus)}
-                      </span>
-                    </td>
-
-                    <td>
-                      <div className="hr-employee-actions">
-                        <button
-                          title="View Details"
-                          onClick={() =>
-                            navigate(`/hr/employees/${employee.id}`)
-                          }
-                        >
-                          <Eye size={17} />
-                        </button>
-
-                        <button
-                          title="Edit Employee"
-                          onClick={() =>
-                            navigate(`/hr/employees/${employee.id}/edit`)
-                          }
-                        >
-                          <Edit size={17} />
-                        </button>
-
-                        <button
-                          className="delete"
-                          title="Delete Employee"
-                          onClick={() => handleDelete(employee.id)}
-                        >
-                          <Trash2 size={17} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              ) : (
+              {loading ? (
                 <tr>
-                  <td colSpan="7" className="hr-employee-empty">
-                    No employees found.
+                  <td colSpan="6">
+                    <div className="employee-empty">
+                      Loading employees...
+                    </div>
+                  </td>
+                </tr>
+              ) : visibleEmployees.map((employee) => (
+                <tr key={employee.id}>
+                  <td>
+                    <div className="employee-person">
+                      <div className="employee-avatar">
+                        {getInitials(employee.firstName, employee.lastName)}
+                      </div>
+                      <div>
+                        <strong>
+                          {employee.firstName} {employee.lastName}
+                        </strong>
+                        <span>{employee.email}</span>
+                      </div>
+                    </div>
+                  </td>
+
+                  <td>
+                    <div className="employee-position">
+                      <BriefcaseBusiness size={15} />
+                      {employee.positionName || "Not assigned"}
+                    </div>
+                  </td>
+
+                  <td>{employee.departmentName || "Not assigned"}</td>
+
+                  <td>
+                    <div className="employee-date">
+                      <CalendarDays size={15} />
+                      {formatDate(employee.hireDate)}
+                    </div>
+                  </td>
+
+                  <td>
+                    <span
+                      className={`employee-status ${
+                        employee.status?.toLowerCase() || "unknown"
+                      }`}
+                    >
+                      <span />
+                      {formatStatus(employee.status)}
+                    </span>
+                  </td>
+
+                  <td>
+                    <div className="employee-action-group">
+                      <button
+                        className="employee-action-btn"
+                        title="View employee"
+                        onClick={() =>
+                          navigate(`/hr/employees/${employee.id}`)
+                        }
+                      >
+                        <Eye size={17} />
+                      </button>
+
+                      <button
+                        className="employee-action-btn"
+                        title="Edit employee"
+                        onClick={() =>
+                          navigate(`/hr/employees/${employee.id}/edit`)
+                        }
+                      >
+                        <Edit size={17} />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+
+              {!loading && !error && visibleEmployees.length === 0 && (
+                <tr>
+                  <td colSpan="6">
+                    <div className="employee-empty">
+                      <Users size={30} />
+                      <strong>No employees found</strong>
+                      <span>Try changing your search or filters.</span>
+                    </div>
                   </td>
                 </tr>
               )}
@@ -226,8 +373,37 @@ function Employees() {
           </table>
         </div>
 
-        <div className="hr-employee-table-footer">
-          Showing {filteredEmployees.length} of {employees.length} employees
+        <div className="employees-pagination">
+          <span>
+            Showing{" "}
+            {filteredEmployees.length === 0
+              ? 0
+              : (currentPage - 1) * pageSize + 1}
+            {" - "}
+            {Math.min(currentPage * pageSize, filteredEmployees.length)}
+            {" of "}
+            {filteredEmployees.length} employees
+          </span>
+
+          <div className="employee-page-controls">
+            <button
+              disabled={currentPage === 1}
+              onClick={() => setCurrentPage((page) => page - 1)}
+            >
+              <ChevronLeft size={17} />
+            </button>
+
+            <span>
+              {currentPage} / {totalPages}
+            </span>
+
+            <button
+              disabled={currentPage >= totalPages}
+              onClick={() => setCurrentPage((page) => page + 1)}
+            >
+              <ChevronRight size={17} />
+            </button>
+          </div>
         </div>
       </div>
     </div>

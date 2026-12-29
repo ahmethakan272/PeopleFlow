@@ -1,9 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import {
-  getOnboardingTaskById,
-  updateOnboardingTaskStatus,
-} from "./onboardingData";
+import api from "../../../api/axios";
 import "./OnboardingDetails.css";
 
 function OnboardingDetails() {
@@ -11,24 +8,96 @@ function OnboardingDetails() {
   const navigate = useNavigate();
 
   const [task, setTask] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    setTask(getOnboardingTaskById(id));
+    const fetchTask = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const employeeResponse = await api.get("/employees/me");
+        const employeeId = employeeResponse.data.id;
+
+        const tasksResponse = await api.get(
+          `/onboarding-tasks/employee/${employeeId}`
+        );
+
+        const employeeTasks = Array.isArray(tasksResponse.data)
+          ? tasksResponse.data
+          : [];
+
+        const foundTask = employeeTasks.find(
+          (item) => String(item.id) === String(id)
+        );
+
+        if (!foundTask) {
+          setError("The requested onboarding task could not be found.");
+          return;
+        }
+
+        setTask(foundTask);
+      } catch (err) {
+        console.error("Onboarding task could not be loaded:", err);
+        setError("Onboarding task could not be loaded. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTask();
   }, [id]);
 
-  const handleStatusChange = (newStatus) => {
-    const updatedTasks = updateOnboardingTaskStatus(id, newStatus);
-    const updatedTask = updatedTasks.find((item) => item.id === id);
-
-    setTask(updatedTask);
+  const getStatusLabel = (status) => {
+    switch (status) {
+      case "COMPLETED":
+        return "Completed";
+      case "IN_PROGRESS":
+        return "In Progress";
+      case "PENDING":
+        return "Pending";
+      case "CANCELLED":
+        return "Cancelled";
+      default:
+        return status || "-";
+    }
   };
 
-  if (!task) {
+  const getStatusClass = (status) => {
+    switch (status) {
+      case "COMPLETED":
+        return "onboarding-detail-completed";
+      case "IN_PROGRESS":
+        return "onboarding-detail-progress";
+      case "PENDING":
+        return "onboarding-detail-pending";
+      default:
+        return "";
+    }
+  };
+
+  const formatDate = (date) => {
+    if (!date) return "-";
+    return new Date(`${date}T00:00:00`).toLocaleDateString("en-GB");
+  };
+
+  if (loading) {
+    return (
+      <div className="onboarding-details-page">
+        <div className="onboarding-details-not-found">
+          <p>Loading task details...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !task) {
     return (
       <div className="onboarding-details-page">
         <div className="onboarding-details-not-found">
           <h2>Task Not Found</h2>
-          <p>The requested onboarding task could not be found.</p>
+          <p>{error || "The requested onboarding task could not be found."}</p>
           <button onClick={() => navigate("/employee/my-onboarding")}>
             Back to My Tasks
           </button>
@@ -36,32 +105,6 @@ function OnboardingDetails() {
       </div>
     );
   }
-
-  const getStatusClass = (status) => {
-    switch (status) {
-      case "Completed":
-        return "onboarding-detail-completed";
-      case "In Progress":
-        return "onboarding-detail-progress";
-      case "Pending":
-        return "onboarding-detail-pending";
-      default:
-        return "";
-    }
-  };
-
-  const getPriorityClass = (priority) => {
-    switch (priority) {
-      case "High":
-        return "onboarding-detail-high";
-      case "Medium":
-        return "onboarding-detail-medium";
-      case "Low":
-        return "onboarding-detail-low";
-      default:
-        return "";
-    }
-  };
 
   return (
     <div className="onboarding-details-page">
@@ -81,7 +124,7 @@ function OnboardingDetails() {
         <span
           className={`onboarding-detail-status ${getStatusClass(task.status)}`}
         >
-          {task.status}
+          {getStatusLabel(task.status)}
         </span>
       </div>
 
@@ -93,68 +136,33 @@ function OnboardingDetails() {
 
         <div className="onboarding-detail-card">
           <span>Category</span>
-          <h3>{task.category}</h3>
+          <h3>{task.type || "-"}</h3>
         </div>
 
         <div className="onboarding-detail-card">
           <span>Assigned By</span>
-          <h3>{task.assignedBy}</h3>
+          <h3>{task.assignedByName || "-"}</h3>
         </div>
 
         <div className="onboarding-detail-card">
           <span>Assigned Date</span>
-          <h3>{task.assignedDate}</h3>
+          <h3>{formatDate(task.createdAt)}</h3>
         </div>
 
         <div className="onboarding-detail-card">
           <span>Due Date</span>
-          <h3>{task.dueDate}</h3>
+          <h3>{formatDate(task.dueDate)}</h3>
         </div>
 
         <div className="onboarding-detail-card">
-          <span>Priority</span>
-          <h3>
-            <span
-              className={`onboarding-detail-priority ${getPriorityClass(
-                task.priority
-              )}`}
-            >
-              {task.priority}
-            </span>
-          </h3>
+          <span>Completed Date</span>
+          <h3>{formatDate(task.completedDate)}</h3>
         </div>
       </div>
 
       <div className="onboarding-detail-card onboarding-description-card">
         <h2>Task Description</h2>
-        <p>{task.description}</p>
-      </div>
-
-      <div className="onboarding-detail-card onboarding-action-card">
-        <div>
-          <h2>Update Task Status</h2>
-          <p>
-            Change the status when you start or complete this task.
-          </p>
-        </div>
-
-        <div className="onboarding-action-buttons">
-          <button
-            className="onboarding-start-button"
-            disabled={task.status !== "Pending"}
-            onClick={() => handleStatusChange("In Progress")}
-          >
-            Start Task
-          </button>
-
-          <button
-            className="onboarding-complete-button"
-            disabled={task.status === "Completed"}
-            onClick={() => handleStatusChange("Completed")}
-          >
-            Mark as Completed
-          </button>
-        </div>
+        <p>{task.description || "No description available."}</p>
       </div>
     </div>
   );

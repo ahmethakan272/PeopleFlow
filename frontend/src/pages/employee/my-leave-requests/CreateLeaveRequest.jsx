@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Send } from "lucide-react";
-import { addLeaveRequest } from "./leaveRequestsData";
+import api from "../../../api/axios";
 import "./CreateLeaveRequest.css";
 
 function CreateLeaveRequest() {
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
-    leaveType: "Annual Leave",
+    leaveType: "ANNUAL",
     startDate: "",
     endDate: "",
     days: "",
@@ -16,6 +16,7 @@ function CreateLeaveRequest() {
   });
 
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -61,10 +62,14 @@ function CreateLeaveRequest() {
     setError("");
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!formData.startDate || !formData.endDate || !formData.reason.trim()) {
+    if (
+      !formData.startDate ||
+      !formData.endDate ||
+      !formData.reason.trim()
+    ) {
       setError("Please fill in all required fields.");
       return;
     }
@@ -74,12 +79,36 @@ function CreateLeaveRequest() {
       return;
     }
 
-    addLeaveRequest({
-      ...formData,
-      days: Number(formData.days),
-    });
+    if (formData.reason.trim().length > 500) {
+      setError("Reason cannot exceed 500 characters.");
+      return;
+    }
 
-    navigate("/employee/my-leave-requests");
+    try {
+      setLoading(true);
+      setError("");
+
+      const employeeResponse = await api.get("/employees/me");
+      const employeeId = employeeResponse.data.id;
+
+      await api.post("/leave-requests", {
+        leaveType: formData.leaveType,
+        startDate: formData.startDate,
+        endDate: formData.endDate,
+        reason: formData.reason.trim(),
+        employeeId,
+      });
+
+      navigate("/employee/my-leave-requests");
+    } catch (err) {
+      console.error("Leave request could not be created:", err);
+      setError(
+        err.response?.data?.message ||
+          "Leave request could not be submitted."
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -100,7 +129,10 @@ function CreateLeaveRequest() {
         </button>
       </div>
 
-      <form className="create-employee-leave-card" onSubmit={handleSubmit}>
+      <form
+        className="create-employee-leave-card"
+        onSubmit={handleSubmit}
+      >
         <h3>Leave Information</h3>
 
         <div className="employee-leave-form-grid">
@@ -112,12 +144,14 @@ function CreateLeaveRequest() {
               onChange={handleChange}
               required
             >
-              <option value="Annual Leave">Annual Leave</option>
-              <option value="Sick Leave">Sick Leave</option>
-              <option value="Unpaid Leave">Unpaid Leave</option>
-              <option value="Personal Leave">Personal Leave</option>
-              <option value="Maternity Leave">Maternity Leave</option>
-              <option value="Paternity Leave">Paternity Leave</option>
+              <option value="ANNUAL">Annual Leave</option>
+              <option value="SICK">Sick Leave</option>
+              <option value="MATERNITY">Maternity Leave</option>
+              <option value="PATERNITY">Paternity Leave</option>
+              <option value="UNPAID">Unpaid Leave</option>
+              <option value="MARRIAGE">Marriage Leave</option>
+              <option value="BEREAVEMENT">Bereavement Leave</option>
+              <option value="OTHER">Other</option>
             </select>
           </div>
 
@@ -162,25 +196,33 @@ function CreateLeaveRequest() {
               onChange={handleChange}
               placeholder="Explain the reason for your leave..."
               rows="5"
+              maxLength={500}
               required
             />
           </div>
         </div>
 
-        {error && <p className="employee-leave-form-error">{error}</p>}
+        {error && (
+          <p className="employee-leave-form-error">{error}</p>
+        )}
 
         <div className="employee-leave-form-actions">
           <button
             type="button"
             className="employee-leave-cancel-btn"
             onClick={() => navigate("/employee/my-leave-requests")}
+            disabled={loading}
           >
             Cancel
           </button>
 
-          <button type="submit" className="employee-leave-submit-btn">
+          <button
+            type="submit"
+            className="employee-leave-submit-btn"
+            disabled={loading}
+          >
             <Send size={16} />
-            Submit Request
+            {loading ? "Submitting..." : "Submit Request"}
           </button>
         </div>
       </form>

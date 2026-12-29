@@ -1,19 +1,51 @@
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { getHolidayById } from "./holidayData";
+import api from "../../../api/axios";
 import "./HolidayDetails.css";
 
 function HolidayDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const holiday = getHolidayById(id);
+  const [holiday, setHoliday] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  if (!holiday) {
+  useEffect(() => {
+    const fetchHoliday = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await api.get(`/holidays/${id}`);
+        setHoliday(response.data);
+      } catch (err) {
+        console.error("Holiday could not be loaded:", err);
+        setError("The requested holiday could not be found.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchHoliday();
+  }, [id]);
+
+  if (loading) {
+    return (
+      <div className="employee-holiday-details-page">
+        <div className="employee-holiday-not-found">
+          <p>Loading holiday details...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !holiday) {
     return (
       <div className="employee-holiday-details-page">
         <div className="employee-holiday-not-found">
           <h2>Holiday Not Found</h2>
-          <p>The requested holiday could not be found.</p>
+          <p>{error || "The requested holiday could not be found."}</p>
           <button onClick={() => navigate("/employee/holidays")}>
             Back to Holidays
           </button>
@@ -22,19 +54,22 @@ function HolidayDetails() {
     );
   }
 
-  const holidayDate = new Date(`${holiday.date}T00:00:00`);
+  const startDate = new Date(`${holiday.startDate}T00:00:00`);
+  const endDate = new Date(`${holiday.endDate}T00:00:00`);
+
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  const isUpcoming = holidayDate >= today;
+  const isUpcoming = endDate >= today;
 
-  const formattedDate = holidayDate.toLocaleDateString("en-GB", {
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-  });
+  const formatDate = (date) =>
+    date.toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
+    });
 
-  const formattedDay = holidayDate.toLocaleDateString("en-GB", {
+  const formattedDay = startDate.toLocaleDateString("en-GB", {
     weekday: "long",
   });
 
@@ -66,8 +101,12 @@ function HolidayDetails() {
         <div className="employee-holiday-calendar-icon">📅</div>
 
         <span className="employee-holiday-detail-label">Holiday Date</span>
-        <h2>{formattedDate}</h2>
+        <h2>{formatDate(startDate)}</h2>
         <p>{formattedDay}</p>
+
+        {holiday.endDate !== holiday.startDate && (
+          <p>Ends: {formatDate(endDate)}</p>
+        )}
       </div>
 
       <div className="employee-holiday-detail-grid">
@@ -78,12 +117,17 @@ function HolidayDetails() {
 
         <div className="employee-holiday-detail-card">
           <span className="employee-holiday-detail-label">Holiday Type</span>
-          <h3>{holiday.type}</h3>
+          <h3>{holiday.officialHoliday ? "Official" : "Non-official"}</h3>
         </div>
 
         <div className="employee-holiday-detail-card">
           <span className="employee-holiday-detail-label">Official Holiday</span>
-          <h3>{holiday.isOfficial ? "Yes" : "No"}</h3>
+          <h3>{holiday.officialHoliday ? "Yes" : "No"}</h3>
+        </div>
+
+        <div className="employee-holiday-detail-card">
+          <span className="employee-holiday-detail-label">Active</span>
+          <h3>{holiday.active ? "Yes" : "No"}</h3>
         </div>
       </div>
 

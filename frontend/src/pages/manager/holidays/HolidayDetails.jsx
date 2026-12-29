@@ -1,17 +1,60 @@
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { getHolidayById } from "./holidayData";
+import api from "../../../api/axios";
 import "./HolidayDetails.css";
 
 function HolidayDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const holiday = getHolidayById(id);
+  const [holiday, setHoliday] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  if (!holiday) {
+  useEffect(() => {
+    const fetchHoliday = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await api.get(`/holidays/${id}`);
+        setHoliday(response.data);
+      } catch (err) {
+        console.error("Holiday fetch error:", err);
+        setError("Holiday could not be loaded.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchHoliday();
+  }, [id]);
+
+  const formatDate = (date) => {
+    if (!date) return "-";
+
+    return new Date(`${date}T00:00:00`).toLocaleDateString("en-GB");
+  };
+
+  const formatDateTime = (date) => {
+    if (!date) return "-";
+
+    return new Date(date).toLocaleString("en-GB");
+  };
+
+  if (loading) {
+    return (
+      <div className="holiday-details-page">
+        <p>Loading holiday...</p>
+      </div>
+    );
+  }
+
+  if (error || !holiday) {
     return (
       <div className="holiday-details-page">
         <h2>Holiday Not Found</h2>
+        <p>{error || "The requested holiday could not be found."}</p>
         <button onClick={() => navigate("/manager/holidays")}>
           Back to Holidays
         </button>
@@ -38,50 +81,55 @@ function HolidayDetails() {
       <div className="holiday-details-card">
         <div className="holiday-details-title">
           <div>
-            <h2>{holiday.name}</h2>
-            <span>{holiday.id}</span>
+            <h2>{holiday.name || "-"}</h2>
+            <span>Holiday #{holiday.id}</span>
           </div>
 
           <span
             className={`holiday-detail-status ${
-              holiday.status === "Active"
+              holiday.active
                 ? "holiday-detail-active"
                 : "holiday-detail-inactive"
             }`}
           >
-            {holiday.status}
+            {holiday.active ? "Active" : "Inactive"}
           </span>
         </div>
 
         <div className="holiday-details-grid">
           <div className="holiday-detail-item">
             <span>Holiday Name</span>
-            <strong>{holiday.name}</strong>
+            <strong>{holiday.name || "-"}</strong>
           </div>
 
           <div className="holiday-detail-item">
             <span>Start Date</span>
-            <strong>{holiday.date}</strong>
+            <strong>{formatDate(holiday.startDate)}</strong>
           </div>
 
           <div className="holiday-detail-item">
             <span>End Date</span>
-            <strong>{holiday.endDate}</strong>
-          </div>
-
-          <div className="holiday-detail-item">
-            <span>Holiday Type</span>
-            <strong>{holiday.type}</strong>
+            <strong>{formatDate(holiday.endDate)}</strong>
           </div>
 
           <div className="holiday-detail-item">
             <span>Official Holiday</span>
-            <strong>{holiday.isOfficial ? "Yes" : "No"}</strong>
+            <strong>{holiday.officialHoliday ? "Yes" : "No"}</strong>
           </div>
 
           <div className="holiday-detail-item">
             <span>Status</span>
-            <strong>{holiday.status}</strong>
+            <strong>{holiday.active ? "Active" : "Inactive"}</strong>
+          </div>
+
+          <div className="holiday-detail-item">
+            <span>Created At</span>
+            <strong>{formatDateTime(holiday.createdAt)}</strong>
+          </div>
+
+          <div className="holiday-detail-item">
+            <span>Updated At</span>
+            <strong>{formatDateTime(holiday.updatedAt)}</strong>
           </div>
         </div>
 
@@ -95,3 +143,4 @@ function HolidayDetails() {
 }
 
 export default HolidayDetails;
+

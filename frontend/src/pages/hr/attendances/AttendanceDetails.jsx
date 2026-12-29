@@ -3,178 +3,238 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
-  Edit,
-  User,
-  Building2,
+  Pencil,
   CalendarDays,
-  Clock,
-  Timer,
-  FileText,
+  UserRound,
+  Clock3,
+  BriefcaseBusiness,
 } from "lucide-react";
-import {
-  getAttendanceById,
-  calculateAttendanceHours,
-  formatAttendanceHours,
-} from "./attendanceData";
+
+import api from "../../../api/axios";
 import "./AttendanceDetails.css";
 
+const statusLabels = {
+  PRESENT: "Present",
+  ABSENT: "Absent",
+  LATE: "Late",
+  HALF_DAY: "Half Day",
+};
+
+function formatDate(date) {
+  if (!date) return "-";
+
+  return new Date(`${date}T00:00:00`).toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+function formatTime(dateTime) {
+  if (!dateTime) return "-";
+
+  const date = new Date(dateTime);
+
+  if (Number.isNaN(date.getTime())) return "-";
+
+  return date.toLocaleTimeString("en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  });
+}
+
+function formatMinutes(minutes) {
+  if (minutes === null || minutes === undefined) return "-";
+
+  const value = Number(minutes);
+
+  if (!Number.isFinite(value)) return "-";
+
+  const hours = Math.floor(value / 60);
+  const remainingMinutes = value % 60;
+
+  if (hours === 0) return `${remainingMinutes} min`;
+  if (remainingMinutes === 0) return `${hours}h`;
+
+  return `${hours}h ${remainingMinutes}m`;
+}
+
 function AttendanceDetails() {
-  const { id } = useParams();
   const navigate = useNavigate();
-  const [attendance, setAttendance] = useState(null);
+  const { id } = useParams();
+
+  const [record, setRecord] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    setAttendance(getAttendanceById(id));
+    const fetchAttendance = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await api.get(`/attendances/${id}`);
+        setRecord(response.data);
+      } catch (err) {
+        setError(
+          err.response?.data?.message ||
+            "Attendance record could not be loaded."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchAttendance();
   }, [id]);
 
-  if (!attendance) {
+  if (loading) {
     return (
-      <div className="hr-attendance-details-not-found">
-        <h2>Attendance Record Not Found</h2>
-        <button onClick={() => navigate("/hr/attendances")}>
-          Back to Attendances
+      <div className="attendance-details-page">
+        <p>Loading attendance details...</p>
+      </div>
+    );
+  }
+
+  if (error || !record) {
+    return (
+      <div className="attendance-details-page">
+        <h2>{error || "Attendance record not found."}</h2>
+        <button
+          className="attendance-details-back"
+          onClick={() => navigate("/hr/attendances")}
+        >
+          <ArrowLeft size={16} /> Back to Attendance
         </button>
       </div>
     );
   }
 
-  const totalHours = calculateAttendanceHours(
-    attendance.checkIn,
-    attendance.checkOut
-  );
+  const status = record.status || "";
 
   return (
-    <div className="hr-attendance-details-page">
-      <button
-        className="hr-attendance-details-back"
-        onClick={() => navigate("/hr/attendances")}
-      >
-        <ArrowLeft size={18} />
-        Back to Attendances
-      </button>
-
-      <div className="hr-attendance-details-header">
+    <div className="attendance-details-page">
+      <div className="attendance-details-header">
         <div>
-          <div className="hr-attendance-details-title-row">
-            <h1>Attendance Details</h1>
-            <span className={`hr-attendance-details-status ${attendance.status.toLowerCase()}`}>
-              {attendance.status}
+          <h1>Attendance Details</h1>
+          <p>View the employee attendance record information.</p>
+        </div>
+
+        <div className="attendance-details-header-actions">
+          <button
+            className="attendance-details-back"
+            onClick={() => navigate("/hr/attendances")}
+          >
+            <ArrowLeft size={16} /> Back
+          </button>
+
+          <button
+            className="attendance-details-edit"
+            onClick={() =>
+              navigate(`/hr/attendances/${record.id}/edit`)
+            }
+          >
+            <Pencil size={16} /> Edit Record
+          </button>
+        </div>
+      </div>
+
+      <div className="attendance-details-card">
+        <div className="attendance-details-profile">
+          <div className="attendance-details-avatar">
+            {(record.employeeName || "?").charAt(0)}
+          </div>
+
+          <div>
+            <h2>{record.employeeName || "Unknown Employee"}</h2>
+            <p>Employee ID: {record.employeeId ?? "-"}</p>
+            <span
+              className={`attendance-details-status ${status
+                .toLowerCase()
+                .replace("_", "-")}`}
+            >
+              {statusLabels[status] || status || "-"}
             </span>
           </div>
-          <p>{attendance.id} · {attendance.date}</p>
         </div>
 
-        <button
-          className="hr-attendance-details-edit"
-          onClick={() => navigate(`/hr/attendances/${attendance.id}/edit`)}
-        >
-          <Edit size={17} />
-          Edit Attendance
-        </button>
-      </div>
+        <div className="attendance-details-section">
+          <h3>
+            <UserRound size={17} /> Employee Information
+          </h3>
 
-      <div className="hr-attendance-details-summary">
-        <div className="hr-attendance-details-summary-card">
-          <Clock size={22} />
-          <span>Check In</span>
-          <strong>{attendance.checkIn || "—"}</strong>
-        </div>
-
-        <div className="hr-attendance-details-summary-card">
-          <Clock size={22} />
-          <span>Check Out</span>
-          <strong>{attendance.checkOut || "—"}</strong>
-        </div>
-
-        <div className="hr-attendance-details-summary-card">
-          <Timer size={22} />
-          <span>Total Working Hours</span>
-          <strong>{formatAttendanceHours(totalHours)}</strong>
-        </div>
-      </div>
-
-      <div className="hr-attendance-details-content">
-        <section className="hr-attendance-details-card">
-          <h3>Employee Information</h3>
-
-          <div className="hr-attendance-details-grid">
-            <div className="hr-attendance-details-info">
-              <User size={19} />
-              <div>
-                <span>Employee Name</span>
-                <strong>{attendance.employeeName}</strong>
-              </div>
+          <div className="attendance-details-grid">
+            <div>
+              <span>Employee Name</span>
+              <strong>{record.employeeName || "-"}</strong>
             </div>
 
-            <div className="hr-attendance-details-info">
-              <FileText size={19} />
-              <div>
-                <span>Employee ID</span>
-                <strong>{attendance.employeeId}</strong>
-              </div>
-            </div>
-
-            <div className="hr-attendance-details-info">
-              <Building2 size={19} />
-              <div>
-                <span>Department</span>
-                <strong>{attendance.department}</strong>
-              </div>
-            </div>
-
-            <div className="hr-attendance-details-info">
-              <CalendarDays size={19} />
-              <div>
-                <span>Attendance Date</span>
-                <strong>{attendance.date}</strong>
-              </div>
+            <div>
+              <span>Employee ID</span>
+              <strong>{record.employeeId ?? "-"}</strong>
             </div>
           </div>
-        </section>
+        </div>
 
-        <section className="hr-attendance-details-card">
-          <h3>Attendance Information</h3>
+        <div className="attendance-details-section">
+          <h3>
+            <CalendarDays size={17} /> Attendance Information
+          </h3>
 
-          <div className="hr-attendance-details-grid">
-            <div className="hr-attendance-details-info">
-              <Clock size={19} />
-              <div>
-                <span>Check In Time</span>
-                <strong>{attendance.checkIn || "Not recorded"}</strong>
-              </div>
+          <div className="attendance-details-grid">
+            <div>
+              <span>Work Date</span>
+              <strong>{formatDate(record.workDate)}</strong>
             </div>
 
-            <div className="hr-attendance-details-info">
-              <Clock size={19} />
-              <div>
-                <span>Check Out Time</span>
-                <strong>{attendance.checkOut || "Not recorded"}</strong>
-              </div>
+            <div>
+              <span>Attendance Status</span>
+              <strong>{statusLabels[status] || status || "-"}</strong>
             </div>
 
-            <div className="hr-attendance-details-info">
-              <Timer size={19} />
-              <div>
-                <span>Working Hours</span>
-                <strong>{formatAttendanceHours(totalHours)}</strong>
-              </div>
+            <div>
+              <span>Check In</span>
+              <strong>{formatTime(record.checkIn)}</strong>
             </div>
 
-            <div className="hr-attendance-details-info">
-              <CalendarDays size={19} />
-              <div>
-                <span>Status</span>
-                <strong>{attendance.status}</strong>
-              </div>
+            <div>
+              <span>Check Out</span>
+              <strong>{formatTime(record.checkOut)}</strong>
             </div>
           </div>
-        </section>
+        </div>
 
-        {attendance.notes && (
-          <section className="hr-attendance-details-card">
-            <h3>Additional Notes</h3>
-            <p className="hr-attendance-details-notes">{attendance.notes}</p>
-          </section>
+        <div className="attendance-details-section">
+          <h3>
+            <Clock3 size={17} /> Working Time
+          </h3>
+
+          <div className="attendance-details-grid">
+            <div>
+              <span>Total Working Time</span>
+              <strong>{formatMinutes(record.totalWorkMinutes)}</strong>
+            </div>
+
+            <div>
+              <span>Break Duration</span>
+              <strong>{formatMinutes(record.breakDurationMinutes)}</strong>
+            </div>
+
+            <div>
+              <span>Overtime</span>
+              <strong>{formatMinutes(record.overtimeMinutes)}</strong>
+            </div>
+          </div>
+        </div>
+
+        {record.description && (
+          <div className="attendance-details-section">
+            <h3>
+              <BriefcaseBusiness size={17} /> Description
+            </h3>
+            <p>{record.description}</p>
+          </div>
         )}
       </div>
     </div>

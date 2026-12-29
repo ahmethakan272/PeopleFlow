@@ -1,143 +1,218 @@
-
+import { useEffect, useState } from "react";
 import {
   Users,
   BriefcaseBusiness,
   CalendarClock,
   Receipt,
-  ArrowUpRight,
-  ArrowDownRight,
-  MoreHorizontal,
   Clock,
-  UserCheck,
   CheckCircle2,
+  XCircle,
   GraduationCap,
+  RefreshCw,
 } from "lucide-react";
 
+import api from "../../../api/axios";
 import "./HRDashboard.css";
 
-const stats = [
-  {
-    title: "Total Employees",
-    value: "290",
-    change: "+12%",
-    positive: true,
-    icon: Users,
-    color: "blue",
-  },
-  {
-    title: "Open Positions",
-    value: "12",
-    change: "+3",
-    positive: true,
-    icon: BriefcaseBusiness,
-    color: "green",
-  },
-  {
-    title: "Pending Leaves",
-    value: "18",
-    change: "-2.1%",
-    positive: false,
-    icon: CalendarClock,
-    color: "orange",
-  },
-  {
-    title: "Pending Expenses",
-    value: "7",
-    change: "+2",
-    positive: false,
-    icon: Receipt,
-    color: "purple",
-  },
-];
-
-const activities = [
-  {
-    name: "Sarah Johnson",
-    action: "submitted a leave request",
-    time: "10 minutes ago",
-    type: "leave",
-  },
-  {
-    name: "Michael Brown",
-    action: "completed onboarding",
-    time: "1 hour ago",
-    type: "employee",
-  },
-  {
-    name: "Emily Davis",
-    action: "submitted an expense claim",
-    time: "3 hours ago",
-    type: "expense",
-  },
-  {
-    name: "James Wilson",
-    action: "registered for a training",
-    time: "5 hours ago",
-    type: "training",
-  },
-];
-
-const leaveRequests = [
-  {
-    name: "Sarah Johnson",
-    department: "Marketing",
-    type: "Annual Leave",
-    dates: "Dec 28 - Dec 30",
-    status: "Pending",
-  },
-  {
-    name: "David Miller",
-    department: "Engineering",
-    type: "Sick Leave",
-    dates: "Dec 27 - Dec 28",
-    status: "Pending",
-  },
-  {
-    name: "Emma Wilson",
-    department: "Finance",
-    type: "Annual Leave",
-    dates: "Dec 29 - Dec 31",
-    status: "Approved",
-  },
-];
-
-const chartData = [
-  { month: "Jul", value: 55 },
-  { month: "Aug", value: 68 },
-  { month: "Sep", value: 62 },
-  { month: "Oct", value: 78 },
-  { month: "Nov", value: 72 },
-  { month: "Dec", value: 90 },
-];
-
-const upcomingTrainings = [
-  {
-    title: "Leadership Development",
-    provider: "PeopleGrowth",
-    date: "Dec 28 - Dec 30",
-    participants: 12,
-  },
-  {
-    title: "Communication Skills",
-    provider: "SkillUp",
-    date: "Dec 30 - Dec 31",
-    participants: 18,
-  },
-  {
-    title: "Workplace Safety",
-    provider: "SafeWork Academy",
-    date: "Jan 05 - Jan 06",
-    participants: 24,
-  },
-];
-
 function HRDashboard() {
+  const [stats, setStats] = useState({
+    totalEmployees: 0,
+    activePositions: 0,
+    pendingLeaves: 0,
+    pendingExpenses: 0,
+  });
+
+  const [leaveStats, setLeaveStats] = useState({
+    pending: 0,
+    approved: 0,
+    rejected: 0,
+  });
+
+  const [leaveRequests, setLeaveRequests] = useState([]);
+  const [trainings, setTrainings] = useState([]);
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
   const currentDate = new Intl.DateTimeFormat("en-US", {
     weekday: "long",
     year: "numeric",
     month: "long",
     day: "numeric",
   }).format(new Date());
+
+  const fetchDashboardData = async () => {
+    setLoading(true);
+    setError("");
+
+    const requests = await Promise.allSettled([
+      api.get("/employees/count"),
+      api.get("/positions/count/active?active=true"),
+      api.get("/leave-requests/count/status/PENDING"),
+      api.get("/expense-claims/status?status=PENDING"),
+      api.get("/leave-requests/pending"),
+      api.get("/leave-requests/count/status/APPROVED"),
+      api.get("/leave-requests/count/status/REJECTED"),
+      api.get("/employees"),
+      api.get("/trainings"),
+    ]);
+
+    const getData = (index, fallback = 0) =>
+      requests[index].status === "fulfilled"
+        ? requests[index].value.data
+        : fallback;
+
+    if (requests.some((request) => request.status === "rejected")) {
+      setError("Some dashboard data could not be loaded.");
+    }
+
+    const pendingExpensesData = getData(3, []);
+
+    setStats({
+      totalEmployees: getData(0),
+      activePositions: getData(1),
+      pendingLeaves: getData(2),
+      pendingExpenses: Array.isArray(pendingExpensesData)
+        ? pendingExpensesData.length
+        : 0,
+    });
+
+    setLeaveStats({
+      pending: getData(2),
+      approved: getData(5),
+      rejected: getData(6),
+    });
+
+    const leaveData = getData(4, []);
+
+    setLeaveRequests(
+      Array.isArray(leaveData)
+        ? [...leaveData].sort(
+            (a, b) =>
+              new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
+          )
+        : []
+    );
+
+    const trainingData = getData(8, []);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    setTrainings(
+      Array.isArray(trainingData)
+        ? trainingData
+            .filter((training) => {
+              if (!training.startDate) return false;
+
+              const startDate = new Date(
+                `${training.startDate}T00:00:00`
+              );
+
+              return startDate >= today;
+            })
+            .sort(
+              (a, b) =>
+                new Date(a.startDate) - new Date(b.startDate)
+            )
+            .slice(0, 5)
+        : []
+    );
+
+    const employeeData = getData(7, []);
+
+    setEmployeeStatus(
+      Array.isArray(employeeData) ? employeeData : []
+    );
+
+    setLoading(false);
+  };
+
+  const [employeeStatus, setEmployeeStatus] = useState([]);
+
+  useEffect(() => {
+    fetchDashboardData();
+  }, []);
+
+  const activeEmployees = employeeStatus.filter(
+    (employee) => employee.status === "ACTIVE"
+  ).length;
+
+  const otherEmployees = Math.max(
+    0,
+    stats.totalEmployees - activeEmployees
+  );
+
+  const employeeMax = Math.max(stats.totalEmployees, 1);
+
+  const employeeChartData = [
+    { label: "Active", value: activeEmployees },
+    { label: "Other", value: otherEmployees },
+  ];
+
+  const statCards = [
+    {
+      title: "Total Employees",
+      value: stats.totalEmployees,
+      icon: Users,
+      color: "blue",
+    },
+    {
+      title: "Active Positions",
+      value: stats.activePositions,
+      icon: BriefcaseBusiness,
+      color: "green",
+    },
+    {
+      title: "Pending Leaves",
+      value: stats.pendingLeaves,
+      icon: CalendarClock,
+      color: "orange",
+    },
+    {
+      title: "Pending Expenses",
+      value: stats.pendingExpenses,
+      icon: Receipt,
+      color: "purple",
+    },
+  ];
+
+  const formatDate = (date) => {
+    if (!date) return "-";
+
+    return new Date(`${date}T00:00:00`).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  };
+
+  const formatDateTime = (date) => {
+    if (!date) return "-";
+
+    return new Date(date).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  };
+
+  const formatLeaveType = (type) => {
+    if (!type) return "-";
+
+    return type
+      .toLowerCase()
+      .replace(/_/g, " ")
+      .replace(/\b\w/g, (letter) => letter.toUpperCase());
+  };
+
+  const formatStatus = (status) => {
+    if (!status) return "-";
+
+    return status
+      .toLowerCase()
+      .replace(/_/g, " ")
+      .replace(/\b\w/g, (letter) => letter.toUpperCase());
+  };
 
   return (
     <div className="hr-dashboard">
@@ -146,11 +221,14 @@ function HRDashboard() {
           <h1>HR Dashboard</h1>
           <p>Welcome back! Here's your human resources overview.</p>
         </div>
+
         <div className="hr-dashboard-date">{currentDate}</div>
       </div>
 
+      {error && <p className="dashboard-error">{error}</p>}
+
       <div className="hr-dashboard-stats">
-        {stats.map((stat) => {
+        {statCards.map((stat) => {
           const Icon = stat.icon;
 
           return (
@@ -159,23 +237,12 @@ function HRDashboard() {
                 <div className={`hr-stat-icon ${stat.color}`}>
                   <Icon size={21} />
                 </div>
-                <button className="hr-stat-more" type="button">
-                  <MoreHorizontal size={20} />
-                </button>
               </div>
 
               <p className="hr-stat-title">{stat.title}</p>
 
               <div className="hr-stat-bottom">
-                <h2>{stat.value}</h2>
-                <span className={stat.positive ? "hr-stat-positive" : "hr-stat-negative"}>
-                  {stat.positive ? (
-                    <ArrowUpRight size={15} />
-                  ) : (
-                    <ArrowDownRight size={15} />
-                  )}
-                  {stat.change}
-                </span>
+                <h2>{loading ? "..." : stat.value}</h2>
               </div>
             </div>
           );
@@ -187,35 +254,48 @@ function HRDashboard() {
           <div className="hr-section-header">
             <div>
               <h3>Employee Overview</h3>
-              <p>Employee growth during the last 6 months</p>
+              <p>Current employee status distribution</p>
             </div>
-            <span className="hr-period-label">Last 6 months</span>
+
+            <button
+              className="hr-period-label"
+              type="button"
+              onClick={fetchDashboardData}
+              disabled={loading}
+            >
+              <RefreshCw size={14} />
+              Refresh
+            </button>
           </div>
 
           <div className="hr-chart-summary">
-            <h2>248</h2>
-            <span>+12% from last period</span>
+            <h2>{loading ? "..." : stats.totalEmployees}</h2>
+            <span>Total Employees</span>
           </div>
 
           <div className="hr-chart">
             <div className="hr-chart-grid-lines">
-              <span>300</span>
-              <span>225</span>
-              <span>150</span>
-              <span>75</span>
+              <span>{employeeMax}</span>
+              <span>{Math.round(employeeMax * 0.75)}</span>
+              <span>{Math.round(employeeMax * 0.5)}</span>
+              <span>{Math.round(employeeMax * 0.25)}</span>
               <span>0</span>
             </div>
 
             <div className="hr-chart-bars">
-              {chartData.map((item) => (
-                <div className="hr-chart-column" key={item.month}>
+              {employeeChartData.map((item) => (
+                <div className="hr-chart-column" key={item.label}>
                   <div className="hr-chart-bar-wrapper">
                     <div
                       className="hr-chart-bar"
-                      style={{ height: `${item.value}%` }}
+                      style={{
+                        height: `${(item.value / employeeMax) * 100}%`,
+                      }}
+                      title={`${item.label}: ${item.value}`}
                     />
                   </div>
-                  <span>{item.month}</span>
+
+                  <span>{item.label}</span>
                 </div>
               ))}
             </div>
@@ -225,29 +305,50 @@ function HRDashboard() {
         <section className="hr-dashboard-card hr-activity-card">
           <div className="hr-section-header">
             <div>
-              <h3>Recent Activities</h3>
-              <p>Latest HR updates</p>
+              <h3>Leave Overview</h3>
+              <p>Current leave request statuses</p>
             </div>
           </div>
 
           <div className="hr-activity-list">
-            {activities.map((activity, index) => (
-              <div className="hr-activity-item" key={index}>
-                <div className={`hr-activity-icon ${activity.type}`}>
-                  {activity.type === "leave" && <Clock size={17} />}
-                  {activity.type === "employee" && <UserCheck size={17} />}
-                  {activity.type === "expense" && <Receipt size={17} />}
-                  {activity.type === "training" && <GraduationCap size={17} />}
-                </div>
-
-                <div className="hr-activity-info">
-                  <p>
-                    <strong>{activity.name}</strong> {activity.action}
-                  </p>
-                  <span>{activity.time}</span>
-                </div>
+            <div className="hr-activity-item">
+              <div className="hr-activity-icon leave">
+                <Clock size={17} />
               </div>
-            ))}
+
+              <div className="hr-activity-info">
+                <p><strong>Pending Requests</strong></p>
+                <span>Awaiting review</span>
+              </div>
+
+              <strong>{loading ? "..." : leaveStats.pending}</strong>
+            </div>
+
+            <div className="hr-activity-item">
+              <div className="hr-activity-icon employee">
+                <CheckCircle2 size={17} />
+              </div>
+
+              <div className="hr-activity-info">
+                <p><strong>Approved Requests</strong></p>
+                <span>Successfully approved</span>
+              </div>
+
+              <strong>{loading ? "..." : leaveStats.approved}</strong>
+            </div>
+
+            <div className="hr-activity-item">
+              <div className="hr-activity-icon expense">
+                <XCircle size={17} />
+              </div>
+
+              <div className="hr-activity-info">
+                <p><strong>Rejected Requests</strong></p>
+                <span>Rejected applications</span>
+              </div>
+
+              <strong>{loading ? "..." : leaveStats.rejected}</strong>
+            </div>
           </div>
         </section>
       </div>
@@ -256,8 +357,18 @@ function HRDashboard() {
         <div className="hr-section-header">
           <div>
             <h3>Recent Leave Requests</h3>
-            <p>Overview of employee leave applications</p>
+            <p>Latest employee leave applications</p>
           </div>
+
+          <button
+            className="hr-period-label"
+            type="button"
+            onClick={fetchDashboardData}
+            disabled={loading}
+          >
+            <RefreshCw size={14} />
+            Refresh
+          </button>
         </div>
 
         <div className="hr-table-wrapper">
@@ -265,26 +376,47 @@ function HRDashboard() {
             <thead>
               <tr>
                 <th>Employee</th>
-                <th>Department</th>
+                <th>Employee Number</th>
                 <th>Leave Type</th>
-                <th>Dates</th>
+                <th>Start Date</th>
+                <th>End Date</th>
+                <th>Request Date</th>
                 <th>Status</th>
               </tr>
             </thead>
+
             <tbody>
-              {leaveRequests.map((request) => (
-                <tr key={request.name}>
-                  <td className="hr-employee-name">{request.name}</td>
-                  <td>{request.department}</td>
-                  <td>{request.type}</td>
-                  <td>{request.dates}</td>
-                  <td>
-                    <span className={`hr-leave-status ${request.status.toLowerCase()}`}>
-                      {request.status}
-                    </span>
+              {leaveRequests.length > 0 ? (
+                leaveRequests.slice(0, 5).map((request) => (
+                  <tr key={request.id}>
+                    <td className="hr-employee-name">
+                      {request.employeeName || "-"}
+                    </td>
+
+                    <td>{request.employeeNumber || "-"}</td>
+                    <td>{formatLeaveType(request.leaveType)}</td>
+                    <td>{formatDate(request.startDate)}</td>
+                    <td>{formatDate(request.endDate)}</td>
+                    <td>{formatDateTime(request.createdAt)}</td>
+
+                    <td>
+                      <span
+                        className={`hr-leave-status ${request.status?.toLowerCase()}`}
+                      >
+                        {formatStatus(request.status)}
+                      </span>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan="7">
+                    {loading
+                      ? "Loading leave requests..."
+                      : "No pending leave requests found."}
                   </td>
                 </tr>
-              ))}
+              )}
             </tbody>
           </table>
         </div>
@@ -299,20 +431,36 @@ function HRDashboard() {
         </div>
 
         <div className="hr-training-list">
-          {upcomingTrainings.map((training) => (
-            <div className="hr-training-item" key={training.title}>
-              <div className="hr-training-icon">
-                <GraduationCap size={21} />
+          {trainings.length > 0 ? (
+            trainings.map((training) => (
+              <div className="hr-training-item" key={training.id}>
+                <div className="hr-training-icon">
+                  <GraduationCap size={21} />
+                </div>
+
+                <div className="hr-training-info">
+                  <h4>{training.title}</h4>
+                  <p>
+                    {training.provider || training.instructor || "No provider"}
+                    {" · "}
+                    {formatDate(training.startDate)}
+                    {training.endDate &&
+                      ` - ${formatDate(training.endDate)}`}
+                  </p>
+                </div>
+
+                <span className="hr-training-participants">
+                  {formatStatus(training.status)}
+                </span>
               </div>
-              <div className="hr-training-info">
-                <h4>{training.title}</h4>
-                <p>{training.provider} · {training.date}</p>
-              </div>
-              <span className="hr-training-participants">
-                {training.participants} participants
-              </span>
-            </div>
-          ))}
+            ))
+          ) : (
+            <p>
+              {loading
+                ? "Loading trainings..."
+                : "No upcoming trainings found."}
+            </p>
+          )}
         </div>
       </section>
     </div>

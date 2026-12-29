@@ -1,174 +1,214 @@
 
-import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import {
-  ArrowLeft,
-  Edit,
-  MapPin,
-  BriefcaseBusiness,
-  Users,
-  CalendarDays,
-  Building2,
-  User,
-} from "lucide-react";
-import { getRecruitmentById } from "./recruitmentData";
+import { useState, useEffect } from "react";
+import { Pencil, ArrowLeft } from "lucide-react";
+import api from "../../../api/axios";
 import "./RecruitmentDetails.css";
+
+const statusLabels = {
+  APPLIED: "Applied",
+  UNDER_REVIEW: "Under Review",
+  INTERVIEW_SCHEDULED: "Interview Scheduled",
+  INTERVIEWED: "Interviewed",
+  OFFER_SENT: "Offer Sent",
+  HIRED: "Hired",
+  REJECTED: "Rejected",
+  WITHDRAWN: "Withdrawn",
+};
+
+function formatDate(date) {
+  if (!date) return "—";
+
+  return new Date(`${date}T00:00:00`).toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
+}
 
 function RecruitmentDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [recruitment, setRecruitment] = useState(null);
+
+  const [candidate, setCandidate] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    setRecruitment(getRecruitmentById(id));
+    const fetchCandidate = async () => {
+      setLoading(true);
+      setError("");
+      setNotFound(false);
+
+      try {
+        const response = await api.get(`/recruitments/${id}`);
+        setCandidate(response.data);
+      } catch (err) {
+        if (err.response?.status === 404) {
+          setNotFound(true);
+        } else {
+          setError(
+            err.response?.data?.message ||
+              "Candidate information could not be loaded."
+          );
+        }
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchCandidate();
   }, [id]);
 
-  if (!recruitment) {
+  if (loading) {
     return (
-      <div className="hr-recruitment-details-not-found">
-        <h2>Recruitment Not Found</h2>
+      <div className="recruitment-details-page">
+        <p>Loading candidate information...</p>
+      </div>
+    );
+  }
+
+  if (notFound) {
+    return (
+      <div className="recruitment-details-page">
+        <h2>Candidate not found</h2>
         <button onClick={() => navigate("/hr/recruitments")}>
-          Back to Recruitments
+          Back to Recruitment
         </button>
       </div>
     );
   }
 
-  return (
-    <div className="hr-recruitment-details-page">
-      <div className="hr-recruitment-details-header">
-        <button
-          className="hr-recruitment-details-back"
-          onClick={() => navigate("/hr/recruitments")}
-        >
-          <ArrowLeft size={18} />
-          Back to Recruitments
+  if (error) {
+    return (
+      <div className="recruitment-details-page">
+        <p>{error}</p>
+        <button onClick={() => navigate("/hr/recruitments")}>
+          Back to Recruitment
         </button>
+      </div>
+    );
+  }
 
-        <div className="hr-recruitment-details-heading">
-          <div>
-            <div className="hr-recruitment-details-title-row">
-              <h1>{recruitment.jobTitle}</h1>
-              <span
-                className={`hr-recruitment-details-status ${recruitment.status
-                  .toLowerCase()
-                  .replaceAll(" ", "-")}`}
-              >
-                {recruitment.status}
-              </span>
-            </div>
+  if (!candidate) return null;
 
-            <p>
-              {recruitment.id} · {recruitment.department}
-            </p>
-          </div>
+  const fullName = `${candidate.candidateFirstName || ""} ${
+    candidate.candidateLastName || ""
+  }`.trim();
+
+  const statusLabel = statusLabels[candidate.status] || candidate.status;
+
+  return (
+    <div className="recruitment-details-page">
+      <div className="recruitment-details-header">
+        <div>
+          <h1>Candidate Details</h1>
+          <p>View candidate application information.</p>
+        </div>
+
+        <div className="recruitment-details-actions">
+          <button
+            className="recruitment-details-back"
+            onClick={() => navigate("/hr/recruitments")}
+          >
+            <ArrowLeft size={16} />
+            Back
+          </button>
 
           <button
-            className="hr-recruitment-details-edit"
+            className="recruitment-details-edit"
             onClick={() =>
-              navigate(`/hr/recruitments/${recruitment.id}/edit`)
+              navigate(`/hr/recruitments/${candidate.id}/edit`)
             }
           >
-            <Edit size={17} />
-            Edit Recruitment
+            <Pencil size={16} />
+            Edit Candidate
           </button>
         </div>
       </div>
 
-      <div className="hr-recruitment-details-stats">
-        <div className="hr-recruitment-details-stat">
-          <Users size={21} />
+      <div className="recruitment-details-card">
+        <div className="recruitment-candidate-profile">
+          <div className="recruitment-details-avatar">
+            {fullName.charAt(0).toUpperCase() || "?"}
+          </div>
+
           <div>
-            <span>Applicants</span>
-            <strong>{recruitment.applicants}</strong>
+            <h2>{fullName || "Unnamed Candidate"}</h2>
+            <p>{candidate.email || "—"}</p>
+            <span
+              className={`recruitment-details-status ${(candidate.status || "unknown").toLowerCase()}`}
+            >
+              {statusLabel}
+            </span>
           </div>
         </div>
 
-        <div className="hr-recruitment-details-stat">
-          <BriefcaseBusiness size={21} />
+        <div className="recruitment-details-grid">
           <div>
-            <span>Openings</span>
-            <strong>{recruitment.openings}</strong>
+            <span>Applied Position</span>
+            <strong>{candidate.appliedPosition || "—"}</strong>
+          </div>
+
+          <div>
+            <span>Related Position</span>
+            <strong>{candidate.positionTitle || "—"}</strong>
+          </div>
+
+          <div>
+            <span>Reviewer</span>
+            <strong>{candidate.reviewerName || "—"}</strong>
+          </div>
+
+          <div>
+            <span>Phone Number</span>
+            <strong>{candidate.phoneNumber || "—"}</strong>
+          </div>
+
+          <div>
+            <span>Application Date</span>
+            <strong>{formatDate(candidate.applicationDate)}</strong>
+          </div>
+
+          <div>
+            <span>Interview Date</span>
+            <strong>{formatDate(candidate.interviewDate)}</strong>
+          </div>
+
+          <div>
+            <span>Application Status</span>
+            <strong>{statusLabel}</strong>
+          </div>
+
+          <div>
+            <span>Email Address</span>
+            <strong>{candidate.email || "—"}</strong>
+          </div>
+
+          <div>
+            <span>Notes</span>
+            <strong>{candidate.notes || "—"}</strong>
+          </div>
+
+          <div>
+            <span>Created At</span>
+            <strong>
+              {candidate.createdAt
+                ? new Date(candidate.createdAt).toLocaleString("en-US")
+                : "—"}
+            </strong>
+          </div>
+
+          <div>
+            <span>Last Updated</span>
+            <strong>
+              {candidate.updatedAt
+                ? new Date(candidate.updatedAt).toLocaleString("en-US")
+                : "—"}
+            </strong>
           </div>
         </div>
-
-        <div className="hr-recruitment-details-stat">
-          <CalendarDays size={21} />
-          <div>
-            <span>Application Deadline</span>
-            <strong>{recruitment.deadline || "Not specified"}</strong>
-          </div>
-        </div>
-      </div>
-
-      <div className="hr-recruitment-details-content">
-        <section className="hr-recruitment-details-card">
-          <h3>Job Information</h3>
-
-          <div className="hr-recruitment-details-info-grid">
-            <div className="hr-recruitment-details-info">
-              <Building2 size={18} />
-              <div>
-                <span>Department</span>
-                <strong>{recruitment.department}</strong>
-              </div>
-            </div>
-
-            <div className="hr-recruitment-details-info">
-              <BriefcaseBusiness size={18} />
-              <div>
-                <span>Employment Type</span>
-                <strong>{recruitment.employmentType}</strong>
-              </div>
-            </div>
-
-            <div className="hr-recruitment-details-info">
-              <MapPin size={18} />
-              <div>
-                <span>Location</span>
-                <strong>{recruitment.location}</strong>
-              </div>
-            </div>
-
-            <div className="hr-recruitment-details-info">
-              <User size={18} />
-              <div>
-                <span>Hiring Manager</span>
-                <strong>{recruitment.hiringManager}</strong>
-              </div>
-            </div>
-
-            <div className="hr-recruitment-details-info">
-              <CalendarDays size={18} />
-              <div>
-                <span>Posted Date</span>
-                <strong>{recruitment.postedDate}</strong>
-              </div>
-            </div>
-
-            <div className="hr-recruitment-details-info">
-              <CalendarDays size={18} />
-              <div>
-                <span>Deadline</span>
-                <strong>{recruitment.deadline}</strong>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="hr-recruitment-details-card">
-          <h3>Job Description</h3>
-          <p className="hr-recruitment-details-description">
-            {recruitment.description || "No description provided."}
-          </p>
-        </section>
-
-        <section className="hr-recruitment-details-card">
-          <h3>Requirements</h3>
-          <p className="hr-recruitment-details-description">
-            {recruitment.requirements || "No requirements provided."}
-          </p>
-        </section>
       </div>
     </div>
   );

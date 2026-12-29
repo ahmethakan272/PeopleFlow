@@ -1,118 +1,101 @@
+const STORAGE_KEY = "peopleflow_expense_claims";
 
-const STORAGE_KEY = "peopleflow_hr_expense_claims";
-
-const initialExpenseClaims = [
+const initialClaims = [
   {
-    id: "HREXP-001",
-    employeeId: "EMP-001",
-    employeeName: "John Smith",
+    id: 1,
+    employee: "John Smith",
     department: "Engineering",
     category: "Travel",
-    description: "Business trip transportation expenses",
-    amount: 450,
-    expenseDate: "2026-12-10",
-    submittedDate: "2026-12-11",
+    description: "Client meeting transportation",
+    amount: 125.5,
+    expenseDate: "2025-04-12",
+    status: "PENDING",
     reviewer: "Sarah Johnson",
-    status: "Pending",
-    paymentDate: "",
-    notes: "Transportation and taxi expenses."
   },
   {
-    id: "HREXP-002",
-    employeeId: "EMP-002",
-    employeeName: "Emily Davis",
-    department: "Finance",
+    id: 2,
+    employee: "Sarah Johnson",
+    department: "Human Resources",
     category: "Meals",
-    description: "Client meeting lunch",
-    amount: 180,
-    expenseDate: "2026-12-08",
-    submittedDate: "2026-12-09",
-    reviewer: "David Wilson",
-    status: "Approved",
-    paymentDate: "",
-    notes: "Lunch with a business client."
+    description: "Team lunch",
+    amount: 85,
+    expenseDate: "2025-04-10",
+    status: "APPROVED",
+    reviewer: "Admin",
   },
   {
-    id: "HREXP-003",
-    employeeId: "EMP-003",
-    employeeName: "Michael Brown",
-    department: "Engineering",
+    id: 3,
+    employee: "Michael Brown",
+    department: "Finance",
     category: "Equipment",
-    description: "Computer accessories",
-    amount: 320,
-    expenseDate: "2026-12-05",
-    submittedDate: "2026-12-06",
+    description: "Office accessories",
+    amount: 210.75,
+    expenseDate: "2025-04-08",
+    status: "REJECTED",
     reviewer: "Sarah Johnson",
-    status: "Reimbursed",
-    paymentDate: "2026-12-15",
-    notes: "Keyboard and mouse purchase."
   },
   {
-    id: "HREXP-004",
-    employeeId: "EMP-004",
-    employeeName: "David Wilson",
+    id: 4,
+    employee: "Emily Davis",
     department: "Marketing",
-    category: "Accommodation",
-    description: "Hotel accommodation",
-    amount: 900,
-    expenseDate: "2026-12-01",
-    submittedDate: "2026-12-02",
+    category: "Travel",
+    description: "Business trip expenses",
+    amount: 340,
+    expenseDate: "2025-04-05",
+    status: "PENDING",
+    reviewer: "Admin",
+  },
+  {
+    id: 5,
+    employee: "David Wilson",
+    department: "Engineering",
+    category: "Other",
+    description: "Work-related supplies",
+    amount: 45.9,
+    expenseDate: "2025-04-02",
+    status: "APPROVED",
     reviewer: "Sarah Johnson",
-    status: "Rejected",
-    paymentDate: "",
-    notes: "Expense exceeded the approved limit."
-  }
+  },
 ];
 
-export const getExpenseClaims = () => {
-  const stored = localStorage.getItem(STORAGE_KEY);
+export function getExpenseClaims() {
+  const saved = localStorage.getItem(STORAGE_KEY);
 
-  if (!stored) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(initialExpenseClaims));
-    return initialExpenseClaims;
+  if (!saved) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(initialClaims));
+    return initialClaims;
   }
 
-  return JSON.parse(stored);
-};
+  try {
+    return JSON.parse(saved);
+  } catch {
+    return initialClaims;
+  }
+}
 
-export const saveExpenseClaims = (claims) => {
+export function saveExpenseClaims(claims) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(claims));
-};
+}
 
-export const getExpenseClaimById = (id) => {
-  return getExpenseClaims().find((claim) => claim.id === id);
-};
-
-export const addExpenseClaim = (claim) => {
-  const claims = getExpenseClaims();
-
-  const newClaim = {
-    ...claim,
-    id: `HREXP-${Date.now()}`
-  };
-
-  saveExpenseClaims([...claims, newClaim]);
-  return newClaim;
-};
-
-export const updateExpenseClaim = (id, updatedData) => {
-  const claims = getExpenseClaims();
-
-  const updatedClaims = claims.map((claim) =>
-    claim.id === id ? { ...claim, ...updatedData } : claim
+export function getExpenseClaimById(id) {
+  return getExpenseClaims().find(
+    (claim) => String(claim.id) === String(id)
   );
+}
 
-  saveExpenseClaims(updatedClaims);
-};
-
-export const deleteExpenseClaim = (id) => {
-  const claims = getExpenseClaims();
-  saveExpenseClaims(claims.filter((claim) => claim.id !== id));
-};
-
-export const formatExpenseCurrency = (amount) => {
+export function formatExpenseAmount(amount) {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
-    currency: "USD"
-  }).format(Number(amount) || 0);
-};
+    currency: "USD",
+  }).format(Number(amount || 0));
+}
+
+export function getExpenseStatusLabel(status) {
+  const labels = {
+    PENDING: "Pending",
+    APPROVED: "Approved",
+    REJECTED: "Rejected",
+  };
+
+  return labels[status] || status;
+}

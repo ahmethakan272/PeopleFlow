@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { getTrainingById } from "./trainingData";
+import api from "../../../api/axios";
 import "./TrainingDetails.css";
 
 function TrainingDetails() {
@@ -8,17 +8,88 @@ function TrainingDetails() {
   const navigate = useNavigate();
 
   const [training, setTraining] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    setTraining(getTrainingById(id));
+    const fetchTraining = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const employeeResponse = await api.get("/employees/me");
+        const employeeId = employeeResponse.data.id;
+
+        const trainingsResponse = await api.get(
+          `/trainings/employee/${employeeId}`
+        );
+
+        const employeeTrainings = Array.isArray(trainingsResponse.data)
+          ? trainingsResponse.data
+          : [];
+
+        const foundTraining = employeeTrainings.find(
+          (item) => String(item.id) === String(id)
+        );
+
+        setTraining(foundTraining || null);
+      } catch (err) {
+        console.error("Training details could not be loaded:", err);
+        setError("Training details could not be loaded. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTraining();
   }, [id]);
 
-  if (!training) {
+  const getDisplayStatus = (status) => {
+    switch (status) {
+      case "COMPLETED":
+        return "Completed";
+      case "IN_PROGRESS":
+        return "In Progress";
+      case "PLANNED":
+        return "Upcoming";
+      case "CANCELLED":
+        return "Cancelled";
+      default:
+        return status || "Unknown";
+    }
+  };
+
+  const getStatusClass = (status) => {
+    switch (status) {
+      case "COMPLETED":
+        return "training-detail-completed";
+      case "IN_PROGRESS":
+        return "training-detail-progress";
+      case "PLANNED":
+        return "training-detail-upcoming";
+      default:
+        return "";
+    }
+  };
+
+  if (loading) {
     return (
       <div className="training-details-page">
         <div className="training-details-not-found">
-          <h2>Training Not Found</h2>
-          <p>The requested training could not be found.</p>
+          <p>Loading training details...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !training) {
+    return (
+      <div className="training-details-page">
+        <div className="training-details-not-found">
+          <h2>{error ? "Error" : "Training Not Found"}</h2>
+          <p>
+            {error || "The requested training could not be found."}
+          </p>
           <button onClick={() => navigate("/employee/my-trainings")}>
             Back to Trainings
           </button>
@@ -26,19 +97,6 @@ function TrainingDetails() {
       </div>
     );
   }
-
-  const getStatusClass = (status) => {
-    switch (status) {
-      case "Completed":
-        return "training-detail-completed";
-      case "In Progress":
-        return "training-detail-progress";
-      case "Upcoming":
-        return "training-detail-upcoming";
-      default:
-        return "";
-    }
-  };
 
   return (
     <div className="training-details-page">
@@ -60,7 +118,7 @@ function TrainingDetails() {
             training.status
           )}`}
         >
-          {training.status}
+          {getDisplayStatus(training.status)}
         </span>
       </div>
 
@@ -71,48 +129,38 @@ function TrainingDetails() {
         </div>
 
         <div className="training-detail-card">
-          <span>Category</span>
-          <h3>{training.category}</h3>
+          <span>Provider</span>
+          <h3>{training.provider || "-"}</h3>
         </div>
 
         <div className="training-detail-card">
           <span>Instructor</span>
-          <h3>{training.instructor}</h3>
+          <h3>{training.instructor || "-"}</h3>
         </div>
 
         <div className="training-detail-card">
           <span>Duration</span>
-          <h3>{training.duration}</h3>
+          <h3>
+            {training.durationHours != null
+              ? `${training.durationHours} hours`
+              : "-"}
+          </h3>
         </div>
 
         <div className="training-detail-card">
           <span>Start Date</span>
-          <h3>{training.startDate}</h3>
+          <h3>{training.startDate || "-"}</h3>
         </div>
 
         <div className="training-detail-card">
           <span>End Date</span>
-          <h3>{training.endDate}</h3>
+          <h3>{training.endDate || "-"}</h3>
         </div>
       </div>
 
       <div className="training-detail-card training-description-card">
         <h2>Training Description</h2>
-        <p>{training.description}</p>
-      </div>
-
-      <div className="training-detail-card training-progress-card">
-        <div className="training-progress-heading">
-          <h2>Training Progress</h2>
-          <strong>{training.progress}%</strong>
-        </div>
-
-        <div className="training-detail-progress-track">
-          <div
-            className="training-detail-progress-fill"
-            style={{ width: `${training.progress}%` }}
-          />
-        </div>
+        <p>{training.description || "-"}</p>
       </div>
 
       <div className="training-detail-card training-certificate-card">

@@ -1,15 +1,14 @@
+
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Users,
   UserCheck,
   UserX,
-  ShieldCheck,
   Search,
   Plus,
   ChevronLeft,
   ChevronRight,
-  Trash2,
   Mail,
   Edit,
   Eye,
@@ -29,18 +28,21 @@ function UserManagement() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [deletingId, setDeletingId] = useState(null);
 
   const pageSize = 6;
 
-  // Kullanıcıları backend'den getir
   const fetchUsers = async () => {
     try {
       setLoading(true);
       setError("");
 
       const response = await api.get("/users");
-      setUsers(response.data);
+
+      const nonAdminUsers = response.data.filter(
+        (user) => !user.roles?.includes("ADMIN")
+      );
+
+      setUsers(nonAdminUsers);
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -55,7 +57,6 @@ function UserManagement() {
     fetchUsers();
   }, []);
 
-  // Arama ve filtreleme
   const filteredUsers = useMemo(() => {
     return users.filter((user) => {
       const searchMatch =
@@ -87,59 +88,11 @@ function UserManagement() {
     currentPage * pageSize
   );
 
-  // İstatistikler
   const activeCount = users.filter((user) => user.enabled).length;
-
   const inactiveCount = users.filter((user) => !user.enabled).length;
-
-  const adminCount = users.filter((user) =>
-    user.roles?.includes("ADMIN")
-  ).length;
-
-  // Kullanıcı silme
-  const handleDelete = async (user) => {
-    if (!user || user.username === "admin") return;
-
-    const confirmed = window.confirm(
-      `Are you sure you want to delete ${user.username}?`
-    );
-
-    if (!confirmed) return;
-
-    try {
-      setDeletingId(user.id);
-      setError("");
-
-      await api.delete(`/users/${user.id}`);
-
-      const updatedUsers = users.filter(
-        (item) => item.id !== user.id
-      );
-
-      setUsers(updatedUsers);
-
-      const remainingCount = filteredUsers.length - 1;
-      const newTotalPages = Math.max(
-        1,
-        Math.ceil(remainingCount / pageSize)
-      );
-
-      if (currentPage > newTotalPages) {
-        setCurrentPage(newTotalPages);
-      }
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          "User could not be deleted. Please try again."
-      );
-    } finally {
-      setDeletingId(null);
-    }
-  };
 
   const getRoleLabel = (role) => {
     const labels = {
-      ADMIN: "Administrator",
       HR: "HR",
       MANAGER: "Manager",
       EMPLOYEE: "Employee",
@@ -185,11 +138,7 @@ function UserManagement() {
         </button>
       </div>
 
-      {error && (
-        <div className="user-form-error">
-          {error}
-        </div>
-      )}
+      {error && <div className="user-form-error">{error}</div>}
 
       <div className="users-stats">
         <div className="users-stat-card">
@@ -221,16 +170,6 @@ function UserManagement() {
             <h2>{loading ? "..." : inactiveCount}</h2>
           </div>
         </div>
-
-        <div className="users-stat-card">
-          <div className="users-stat-icon purple">
-            <ShieldCheck size={21} />
-          </div>
-          <div>
-            <span>Administrators</span>
-            <h2>{loading ? "..." : adminCount}</h2>
-          </div>
-        </div>
       </div>
 
       <div className="users-table-card">
@@ -238,7 +177,9 @@ function UserManagement() {
           <div>
             <h2>All Users</h2>
             <span>
-              {loading ? "Loading users..." : `${filteredUsers.length} user accounts found`}
+              {loading
+                ? "Loading users..."
+                : `${filteredUsers.length} user accounts found`}
             </span>
           </div>
         </div>
@@ -265,7 +206,6 @@ function UserManagement() {
               }}
             >
               <option value="All">All Roles</option>
-              <option value="ADMIN">Administrator</option>
               <option value="HR">HR</option>
               <option value="MANAGER">Manager</option>
               <option value="EMPLOYEE">Employee</option>
@@ -302,9 +242,7 @@ function UserManagement() {
               {loading ? (
                 <tr>
                   <td colSpan="6">
-                    <div className="users-empty">
-                      Loading users...
-                    </div>
+                    <div className="users-empty">Loading users...</div>
                   </td>
                 </tr>
               ) : visibleUsers.length > 0 ? (
@@ -335,14 +273,17 @@ function UserManagement() {
                         <span
                           className={`users-role role-${primaryRole.toLowerCase()}`}
                         >
-                          {userRoles.map(getRoleLabel).join(", ") || "Not assigned"}
+                          {userRoles.map(getRoleLabel).join(", ") ||
+                            "Not assigned"}
                         </span>
                       </td>
 
                       <td>{formatDate(user.createdAt)}</td>
 
                       <td>
-                        <span className={`users-status ${status.toLowerCase()}`}>
+                        <span
+                          className={`users-status ${status.toLowerCase()}`}
+                        >
                           <span />
                           {status}
                         </span>
@@ -370,19 +311,6 @@ function UserManagement() {
                             }
                           >
                             <Edit size={17} />
-                          </button>
-
-                          <button
-                            type="button"
-                            className="users-action-btn users-delete-btn"
-                            title="Delete user"
-                            onClick={() => handleDelete(user)}
-                            disabled={
-                              user.username === "admin" ||
-                              deletingId === user.id
-                            }
-                          >
-                            <Trash2 size={17} />
                           </button>
                         </div>
                       </td>

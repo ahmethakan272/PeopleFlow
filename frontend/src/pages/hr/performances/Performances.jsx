@@ -2,210 +2,307 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  Plus,
   Search,
-  Eye,
-  Edit,
+  Plus,
+  Pencil,
   Trash2,
   Star,
-  Users,
   ClipboardCheck,
-  Clock,
+  Users,
+  TrendingUp,
+  Eye,
 } from "lucide-react";
-import {
-  getPerformances,
-  deletePerformance,
-} from "./performanceData";
+import api from "../../../api/axios";
 import "./Performances.css";
+
+const periodLabels = {
+  MONTHLY: "Monthly",
+  QUARTERLY: "Quarterly",
+  SEMI_ANNUALLY: "Semi-annually",
+  ANNUALLY: "Annually",
+};
+
+const formatDate = (date) => {
+  if (!date) return "-";
+  return new Date(`${date}T00:00:00`).toLocaleDateString();
+};
 
 function Performances() {
   const navigate = useNavigate();
 
-  const [performances, setPerformances] = useState([]);
+  const [evaluations, setEvaluations] = useState([]);
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("All");
-
-  const loadData = () => setPerformances(getPerformances());
+  const [periodFilter, setPeriodFilter] = useState("ALL");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    loadData();
+    const fetchEvaluations = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await api.get("/performance-evaluations");
+
+        setEvaluations(response.data || []);
+      } catch (err) {
+        setError(
+          err.response?.data?.message ||
+            "Performance evaluations could not be loaded."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchEvaluations();
   }, []);
 
-  const filteredPerformances = useMemo(() => {
-    return performances.filter((item) => {
-      const searchText = `${item.employeeName} ${item.employeeId} ${item.department} ${item.reviewer}`.toLowerCase();
+  const filteredEvaluations = useMemo(() => {
+    return evaluations.filter((item) => {
+      const searchText = search.toLowerCase();
 
-      const matchesSearch = searchText.includes(search.toLowerCase());
-      const matchesStatus =
-        statusFilter === "All" || item.status === statusFilter;
+      const matchesSearch =
+        (item.employeeName || "").toLowerCase().includes(searchText) ||
+        (item.evaluatorName || "").toLowerCase().includes(searchText) ||
+        (item.employeeNumber || "").toLowerCase().includes(searchText) ||
+        (item.evaluatorNumber || "").toLowerCase().includes(searchText);
 
-      return matchesSearch && matchesStatus;
+      const matchesPeriod =
+        periodFilter === "ALL" ||
+        item.evaluationPeriod === periodFilter;
+
+      return matchesSearch && matchesPeriod;
     });
-  }, [performances, search, statusFilter]);
+  }, [evaluations, search, periodFilter]);
 
-  const completedCount = performances.filter(
-    (item) => item.status === "Completed"
-  ).length;
-
-  const pendingCount = performances.filter(
-    (item) => item.status === "Pending"
-  ).length;
-
-  const ratedPerformances = performances.filter(
-    (item) => item.status === "Completed" && item.score > 0
-  );
-
-  const averageScore = ratedPerformances.length
+  const averageScore = evaluations.length
     ? (
-        ratedPerformances.reduce((total, item) => total + Number(item.score), 0) /
-        ratedPerformances.length
+        evaluations.reduce(
+          (total, item) => total + Number(item.averageScore || 0),
+          0
+        ) / evaluations.length
       ).toFixed(1)
     : "0.0";
 
-  const handleDelete = (id) => {
+  const stats = {
+    total: evaluations.length,
+    average: averageScore,
+    excellent: evaluations.filter(
+      (item) => Number(item.averageScore) >= 8
+    ).length,
+    periods: new Set(
+      evaluations.map((item) => item.evaluationPeriod)
+    ).size,
+  };
+
+  const handleDelete = async (id) => {
     if (!window.confirm("Delete this performance evaluation?")) return;
 
-    deletePerformance(id);
-    loadData();
+    try {
+      await api.delete(`/performance-evaluations/${id}`);
+
+      setEvaluations((current) =>
+        current.filter((item) => item.id !== id)
+      );
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          "Performance evaluation could not be deleted."
+      );
+    }
   };
 
   return (
-    <div className="hr-performances-page">
-      <div className="hr-performances-header">
+    <div className="performances-page">
+      <div className="performances-header">
         <div>
-          <h1>Performance Management</h1>
-          <p>Monitor and manage employee performance evaluations.</p>
+          <h1>Performance Evaluations</h1>
+          <p>Monitor employee performance and evaluations.</p>
         </div>
 
         <button
-          className="hr-performances-add"
+          className="performances-primary-btn"
           onClick={() => navigate("/hr/performances/create")}
         >
           <Plus size={18} />
-          Add Evaluation
+          New Evaluation
         </button>
       </div>
 
-      <div className="hr-performances-stats">
-        <div className="hr-performance-stat">
-          <Users size={22} />
+      <div className="performances-stats">
+        <div className="performances-stat-card">
+          <div className="performances-stat-icon blue">
+            <ClipboardCheck size={21} />
+          </div>
           <div>
             <span>Total Evaluations</span>
-            <strong>{performances.length}</strong>
+            <h3>{stats.total}</h3>
           </div>
         </div>
 
-        <div className="hr-performance-stat">
-          <ClipboardCheck size={22} />
-          <div>
-            <span>Completed</span>
-            <strong>{completedCount}</strong>
+        <div className="performances-stat-card">
+          <div className="performances-stat-icon purple">
+            <Star size={21} />
           </div>
-        </div>
-
-        <div className="hr-performance-stat">
-          <Clock size={22} />
-          <div>
-            <span>Pending</span>
-            <strong>{pendingCount}</strong>
-          </div>
-        </div>
-
-        <div className="hr-performance-stat">
-          <Star size={22} />
           <div>
             <span>Average Score</span>
-            <strong>{averageScore}/100</strong>
+            <h3>{stats.average}/10</h3>
+          </div>
+        </div>
+
+        <div className="performances-stat-card">
+          <div className="performances-stat-icon green">
+            <TrendingUp size={21} />
+          </div>
+          <div>
+            <span>High Performers</span>
+            <h3>{stats.excellent}</h3>
+          </div>
+        </div>
+
+        <div className="performances-stat-card">
+          <div className="performances-stat-icon orange">
+            <Users size={21} />
+          </div>
+          <div>
+            <span>Evaluation Periods</span>
+            <h3>{stats.periods}</h3>
           </div>
         </div>
       </div>
 
-      <div className="hr-performances-toolbar">
-        <div className="hr-performances-search">
-          <Search size={18} />
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search employee, department or reviewer..."
-          />
+      <div className="performances-table-card">
+        <div className="performances-table-heading">
+          <div>
+            <h2>Evaluation Records</h2>
+            <p>Performance history and employee feedback.</p>
+          </div>
+
+          <span className="performances-count">
+            {filteredEvaluations.length} records
+          </span>
         </div>
 
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-        >
-          <option value="All">All Statuses</option>
-          <option value="Completed">Completed</option>
-          <option value="Pending">Pending</option>
-        </select>
-      </div>
+        <div className="performances-filters">
+          <div className="performances-search">
+            <Search size={18} />
+            <input
+              placeholder="Search employee or evaluator..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
 
-      <div className="hr-performances-table-card">
-        <div className="hr-performances-table-wrap">
-          <table>
+          <select
+            value={periodFilter}
+            onChange={(e) => setPeriodFilter(e.target.value)}
+          >
+            <option value="ALL">All Periods</option>
+            <option value="MONTHLY">Monthly</option>
+            <option value="QUARTERLY">Quarterly</option>
+            <option value="SEMI_ANNUALLY">Semi-annually</option>
+            <option value="ANNUALLY">Annually</option>
+          </select>
+        </div>
+
+        {error && (
+          <p className="performances-error">{error}</p>
+        )}
+
+        <div className="performances-table-wrapper">
+          <table className="performances-table">
             <thead>
               <tr>
                 <th>Employee</th>
-                <th>Department</th>
-                <th>Reviewer</th>
-                <th>Review Period</th>
-                <th>Score</th>
-                <th>Rating</th>
-                <th>Status</th>
+                <th>Evaluator</th>
+                <th>Period</th>
+                <th>Evaluation Date</th>
+                <th>Average Score</th>
+                <th>Comment</th>
                 <th>Actions</th>
               </tr>
             </thead>
 
             <tbody>
-              {filteredPerformances.map((item) => (
-                <tr key={item.id}>
-                  <td>
-                    <strong>{item.employeeName}</strong>
-                    <small>{item.employeeId}</small>
-                  </td>
-
-                  <td>{item.department}</td>
-                  <td>{item.reviewer}</td>
-                  <td>{item.reviewPeriod}</td>
-                  <td>{item.status === "Completed" ? `${item.score}/100` : "—"}</td>
-                  <td>{item.rating}</td>
-
-                  <td>
-                    <span className={`hr-performance-status ${item.status.toLowerCase()}`}>
-                      {item.status}
-                    </span>
-                  </td>
-
-                  <td>
-                    <div className="hr-performance-actions">
-                      <button
-                        title="Details"
-                        onClick={() => navigate(`/hr/performances/${item.id}`)}
-                      >
-                        <Eye size={17} />
-                      </button>
-
-                      <button
-                        title="Edit"
-                        onClick={() => navigate(`/hr/performances/${item.id}/edit`)}
-                      >
-                        <Edit size={17} />
-                      </button>
-
-                      <button
-                        title="Delete"
-                        onClick={() => handleDelete(item.id)}
-                      >
-                        <Trash2 size={17} />
-                      </button>
-                    </div>
+              {loading ? (
+                <tr>
+                  <td colSpan={7} className="performances-empty">
+                    Loading evaluations...
                   </td>
                 </tr>
-              ))}
+              ) : filteredEvaluations.length > 0 ? (
+                filteredEvaluations.map((item) => (
+                  <tr key={item.id}>
+                    <td>
+                      <strong>{item.employeeName || "-"}</strong>
+                      <br />
+                      <small>{item.employeeNumber || ""}</small>
+                    </td>
 
-              {filteredPerformances.length === 0 && (
+                    <td>{item.evaluatorName || "-"}</td>
+
+                    <td>
+                      <span className="performances-period">
+                        {periodLabels[item.evaluationPeriod] ||
+                          item.evaluationPeriod}
+                      </span>
+                    </td>
+
+                    <td>{formatDate(item.evaluationDate)}</td>
+
+                    <td>
+                      <span className="performances-score">
+                        <Star size={14} fill="currentColor" />
+                        {item.averageScore != null
+                          ? Number(item.averageScore).toFixed(1)
+                          : "-"}
+                        /10
+                      </span>
+                    </td>
+
+                    <td>
+                      <span className="performances-feedback">
+                        {item.comment || "No comment"}
+                      </span>
+                    </td>
+
+                    <td>
+                      <div className="performances-actions">
+                        <button
+                          className="performances-action-btn view"
+                          title="View details"
+                          onClick={() =>
+                            navigate(`/hr/performances/${item.id}`)
+                          }
+                        >
+                          <Eye size={16} />
+                        </button>
+
+                        <button
+                          className="performances-action-btn edit"
+                          title="Edit evaluation"
+                          onClick={() =>
+                            navigate(`/hr/performances/${item.id}/edit`)
+                          }
+                        >
+                          <Pencil size={16} />
+                        </button>
+
+                        <button
+                          className="performances-action-btn delete"
+                          title="Delete evaluation"
+                          onClick={() => handleDelete(item.id)}
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              ) : (
                 <tr>
-                  <td colSpan="8" className="hr-performance-empty">
+                  <td colSpan={7} className="performances-empty">
                     No performance evaluations found.
                   </td>
                 </tr>
