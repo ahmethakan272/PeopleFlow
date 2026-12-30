@@ -1,4 +1,4 @@
-package org.example.peopleflow.controller;
+ package org.example.peopleflow.controller;
 
 import jakarta.validation.Valid;
 import org.example.peopleflow.dto.request.PayrollCreateRequestDto;
@@ -6,12 +6,15 @@ import org.example.peopleflow.dto.request.PayrollUpdateRequestDto;
 import org.example.peopleflow.dto.response.PayrollResponseDto;
 import org.example.peopleflow.enums.PayrollStatus;
 import org.example.peopleflow.service.PayrollService;
+import org.example.peopleflow.service.PayrollPdfService;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -20,9 +23,13 @@ import java.util.List;
 public class PayrollController {
 
     private final PayrollService payrollService;
+    private final PayrollPdfService payrollPdfService;
 
-    public PayrollController(PayrollService payrollService) {
+    public PayrollController(
+            PayrollService payrollService,
+            PayrollPdfService payrollPdfService) {
         this.payrollService = payrollService;
+        this.payrollPdfService = payrollPdfService;
     }
 
     // CREATE PAYROLL
@@ -40,11 +47,10 @@ public class PayrollController {
     @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @GetMapping
     public ResponseEntity<List<PayrollResponseDto>> getAllPayrolls() {
-
         return ResponseEntity.ok(payrollService.getAllPayrolls());
     }
 
-    // GET MY PAYROLLS Employee için
+    // GET MY PAYROLLS
     @PreAuthorize("hasAnyRole('EMPLOYEE', 'MANAGER')")
     @GetMapping("/my")
     public ResponseEntity<List<PayrollResponseDto>> getMyPayrolls(
@@ -63,9 +69,7 @@ public class PayrollController {
             Authentication authentication) {
 
         return ResponseEntity.ok(
-                payrollService.getMyPayrollById(
-                        authentication.getName(), id
-                )
+                payrollService.getMyPayrollById(authentication.getName(), id)
         );
     }
 
@@ -73,7 +77,6 @@ public class PayrollController {
     @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @GetMapping("/pending")
     public ResponseEntity<List<PayrollResponseDto>> getPendingPayrolls() {
-
         return ResponseEntity.ok(payrollService.getPendingPayrolls());
     }
 
@@ -81,7 +84,6 @@ public class PayrollController {
     @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @GetMapping("/paid")
     public ResponseEntity<List<PayrollResponseDto>> getPaidPayrolls() {
-
         return ResponseEntity.ok(payrollService.getPaidPayrolls());
     }
 
@@ -175,9 +177,7 @@ public class PayrollController {
     public ResponseEntity<PayrollResponseDto> getPayrollById(
             @PathVariable Long id) {
 
-        return ResponseEntity.ok(
-                payrollService.getPayrollById(id)
-        );
+        return ResponseEntity.ok(payrollService.getPayrollById(id));
     }
 
     // UPDATE
@@ -187,9 +187,7 @@ public class PayrollController {
             @PathVariable Long id,
             @Valid @RequestBody PayrollUpdateRequestDto dto) {
 
-        return ResponseEntity.ok(
-                payrollService.updatePayroll(id, dto)
-        );
+        return ResponseEntity.ok(payrollService.updatePayroll(id, dto));
     }
 
     // DELETE BY ID
@@ -220,7 +218,6 @@ public class PayrollController {
     @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @GetMapping("/exists/{id}")
     public ResponseEntity<Boolean> existsById(@PathVariable Long id) {
-
         return ResponseEntity.ok(payrollService.existsById(id));
     }
 
@@ -239,7 +236,41 @@ public class PayrollController {
     @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     @GetMapping("/count")
     public ResponseEntity<Long> countPayrolls() {
-
         return ResponseEntity.ok(payrollService.countPayrolls());
+    }
+
+    // DOWNLOAD PAYROLL PDF - ADMIN / HR
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
+    @GetMapping("/{id}/pdf")
+    public ResponseEntity<byte[]> downloadPayrollPdf(
+            @PathVariable Long id) {
+
+        PayrollResponseDto payroll = payrollService.getPayrollById(id);
+        byte[] pdf = payrollPdfService.generatePayrollPdf(payroll);
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=payroll-" + id + ".pdf")
+                .body(pdf);
+    }
+
+    // DOWNLOAD MY PAYROLL PDF - EMPLOYEE / MANAGER
+    @PreAuthorize("hasAnyRole('EMPLOYEE', 'MANAGER')")
+    @GetMapping("/my/{id}/pdf")
+    public ResponseEntity<byte[]> downloadMyPayrollPdf(
+            @PathVariable Long id,
+            Authentication authentication) {
+
+        PayrollResponseDto payroll = payrollService.getMyPayrollById(
+                authentication.getName(), id);
+
+        byte[] pdf = payrollPdfService.generatePayrollPdf(payroll);
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=payroll-" + id + ".pdf")
+                .body(pdf);
     }
 }

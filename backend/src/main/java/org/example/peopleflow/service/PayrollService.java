@@ -14,6 +14,7 @@ import org.example.peopleflow.mapper.PayrollMapper;
 import org.example.peopleflow.repository.EmployeeRepository;
 import org.example.peopleflow.repository.PayrollRepository;
 import org.example.peopleflow.repository.UserRepository;
+import org.example.peopleflow.modules.PayrollCalculator;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,15 +30,18 @@ public class PayrollService {
     private final PayrollRepository payrollRepository;
     private final EmployeeRepository employeeRepository;
     private final UserRepository userRepository;
+    private final PayrollCalculator payrollCalculator;
 
     public PayrollService(
             PayrollRepository payrollRepository,
             EmployeeRepository employeeRepository,
-            UserRepository userRepository) {
+            UserRepository userRepository,
+            PayrollCalculator payrollCalculator) {
 
         this.payrollRepository = payrollRepository;
         this.employeeRepository = employeeRepository;
         this.userRepository = userRepository;
+        this.payrollCalculator = payrollCalculator;
     }
 
     // CREATE PAYROLL
@@ -68,6 +72,7 @@ public class PayrollService {
     }
 
     // CALCULATE PAYROLL
+
     private void calculatePayroll(Payroll payroll) {
 
         BigDecimal grossSalary = requireAmount(
@@ -82,18 +87,14 @@ public class PayrollService {
         BigDecimal additionalPayment = requireNonNegative(
                 payroll.getAdditionalPayment(), "Additional payment");
 
-        BigDecimal totalIncome = grossSalary
-                .add(bonus)
-                .add(overtimePay)
-                .add(additionalPayment);
+        grossSalary = payrollCalculator.calculate(grossSalary);
 
         payroll.setGrossSalary(grossSalary);
         payroll.setBonus(bonus);
         payroll.setOvertimePay(overtimePay);
         payroll.setAdditionalPayment(additionalPayment);
-
-        // Şimdilik kesinti alanları olmadığı için net maaş hesaplanmıyor.
     }
+
 
     private BigDecimal zeroIfNull(BigDecimal value) {
         return value == null ? BigDecimal.ZERO : value;

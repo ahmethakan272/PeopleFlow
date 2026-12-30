@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
@@ -11,6 +10,7 @@ import {
   Clock,
   Wallet,
   FileText,
+  Download,
 } from "lucide-react";
 import api from "../../../api/axios";
 import "./PayrollDetails.css";
@@ -45,6 +45,7 @@ function PayrollDetails() {
   const [payroll, setPayroll] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [downloading, setDownloading] = useState(false);
 
   useEffect(() => {
     const fetchPayroll = async () => {
@@ -63,6 +64,37 @@ function PayrollDetails() {
 
     fetchPayroll();
   }, [id]);
+
+  const handleDownloadPdf = async () => {
+    try {
+      setDownloading(true);
+
+      const response = await api.get(`/payrolls/${id}/pdf`, {
+        responseType: "blob",
+      });
+
+      const pdfBlob = new Blob([response.data], {
+        type: "application/pdf",
+      });
+
+      const downloadUrl = window.URL.createObjectURL(pdfBlob);
+      const link = document.createElement("a");
+
+      link.href = downloadUrl;
+      link.download = `payroll-${id}.pdf`;
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      window.URL.revokeObjectURL(downloadUrl);
+    } catch (err) {
+      console.error("Payroll PDF download failed:", err);
+      setError("Payroll PDF could not be downloaded.");
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -138,8 +170,20 @@ function PayrollDetails() {
             <Pencil size={16} />
             Edit Payroll
           </button>
+
+          <button
+            type="button"
+            className="payroll-details-download-btn"
+            onClick={handleDownloadPdf}
+            disabled={downloading}
+          >
+            <Download size={16} />
+            {downloading ? "Downloading..." : "Download PDF"}
+          </button>
         </div>
       </div>
+
+      {error && <p className="payroll-form-error">{error}</p>}
 
       <div className="payroll-details-card">
         <div className="payroll-details-profile">

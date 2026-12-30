@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
@@ -7,6 +8,7 @@ import {
   DollarSign,
   TrendingUp,
   CheckCircle,
+  Download,
 } from "lucide-react";
 
 import api from "../../../api/axios";
@@ -19,6 +21,8 @@ function PayrollDetails() {
   const [payroll, setPayroll] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [downloading, setDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState("");
 
   useEffect(() => {
     const fetchPayroll = async () => {
@@ -38,6 +42,38 @@ function PayrollDetails() {
 
     fetchPayroll();
   }, [id]);
+
+  const handleDownloadPdf = async () => {
+    try {
+      setDownloading(true);
+      setDownloadError("");
+
+      const response = await api.get(`/payrolls/my/${id}/pdf`, {
+        responseType: "blob",
+      });
+
+      const pdfBlob = new Blob([response.data], {
+        type: "application/pdf",
+      });
+
+      const downloadUrl = window.URL.createObjectURL(pdfBlob);
+      const link = document.createElement("a");
+
+      link.href = downloadUrl;
+      link.download = `payroll-${id}.pdf`;
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      window.URL.revokeObjectURL(downloadUrl);
+    } catch (err) {
+      console.error("Payroll PDF could not be downloaded:", err);
+      setDownloadError("PDF could not be downloaded. Please try again.");
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   const formatCurrency = (amount) => {
     return new Intl.NumberFormat("en-US", {
@@ -104,14 +140,30 @@ function PayrollDetails() {
           <p>Detailed information about your salary payment.</p>
         </div>
 
-        <button
-          className="employee-payroll-back-btn"
-          onClick={() => navigate("/employee/my-payrolls")}
-        >
-          <ArrowLeft size={17} />
-          Back
-        </button>
+        <div className="employee-payroll-header-actions">
+          <button
+            type="button"
+            className="payroll-details-download-btn"
+            onClick={handleDownloadPdf}
+            disabled={downloading}
+          >
+            <Download size={17} />
+            {downloading ? "Downloading..." : "Download PDF"}
+          </button>
+
+          <button
+            className="employee-payroll-back-btn"
+            onClick={() => navigate("/employee/my-payrolls")}
+          >
+            <ArrowLeft size={17} />
+            Back
+          </button>
+        </div>
       </div>
+
+      {downloadError && (
+        <p className="employee-payroll-download-error">{downloadError}</p>
+      )}
 
       <div className="employee-payroll-details-card">
         <div className="employee-payroll-details-title">

@@ -1,4 +1,3 @@
-
 .payroll-details-page {
   width: 100%;
   color: #172b4d;
@@ -31,7 +30,8 @@
 }
 
 .payroll-details-back-btn,
-.payroll-details-edit-btn {
+.payroll-details-edit-btn,
+.payroll-details-download-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -63,6 +63,29 @@
 
 .payroll-details-edit-btn:hover {
   background: #2854bd;
+}
+
+/* DOWNLOAD PDF BUTTON */
+.payroll-details-download-btn {
+  border: none;
+  background: #21965a;
+  color: #fff;
+}
+
+.payroll-details-download-btn:hover {
+  background: #187a48;
+  transform: translateY(-1px);
+}
+
+.payroll-details-download-btn:active {
+  transform: translateY(0);
+}
+
+.payroll-details-download-btn:disabled {
+  background: #93c9aa;
+  cursor: not-allowed;
+  opacity: 0.7;
+  transform: none;
 }
 
 .payroll-details-card {
@@ -129,6 +152,11 @@
 .payroll-details-status.pending {
   background: #fff5df;
   color: #bd8623;
+}
+
+.payroll-details-status.cancelled {
+  background: #fdecec;
+  color: #d45b5b;
 }
 
 .payroll-details-section {
@@ -258,6 +286,7 @@
 
   .payroll-details-header-actions {
     width: 100%;
+    flex-wrap: wrap;
   }
 
   .payroll-details-header-actions button {

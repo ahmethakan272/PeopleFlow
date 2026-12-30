@@ -6,6 +6,7 @@ import {
   CalendarDays,
   User,
   Clock,
+  Download,
 } from "lucide-react";
 import api from "../../../api/axios";
 import "./PayrollDetails.css";
@@ -17,6 +18,7 @@ function PayrollDetails() {
   const [payroll, setPayroll] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [downloading, setDownloading] = useState(false);
 
   useEffect(() => {
     const fetchPayroll = async () => {
@@ -39,6 +41,37 @@ function PayrollDetails() {
 
     fetchPayroll();
   }, [id]);
+
+  const handleDownloadPdf = async () => {
+    try {
+      setDownloading(true);
+
+      const response = await api.get(`/payrolls/my/${id}/pdf`, {
+        responseType: "blob",
+      });
+
+      const pdfBlob = new Blob([response.data], {
+        type: "application/pdf",
+      });
+
+      const downloadUrl = window.URL.createObjectURL(pdfBlob);
+      const link = document.createElement("a");
+
+      link.href = downloadUrl;
+      link.download = `payroll-${id}.pdf`;
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      window.URL.revokeObjectURL(downloadUrl);
+    } catch (err) {
+      console.error("Payroll PDF download failed:", err);
+      setError("Payroll PDF could not be downloaded.");
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   const formatCurrency = (amount) => {
     if (amount == null) return "—";
@@ -82,10 +115,10 @@ function PayrollDetails() {
     );
   }
 
-  if (error || !payroll) {
+  if (error && !payroll) {
     return (
       <div className="payroll-details-page">
-        <h2>{error || "Payroll not found."}</h2>
+        <h2>{error}</h2>
         <button
           className="payroll-back-btn"
           onClick={() => navigate("/manager/my-payrolls")}
@@ -97,6 +130,8 @@ function PayrollDetails() {
     );
   }
 
+  if (!payroll) return null;
+
   return (
     <div className="payroll-details-page">
       <div className="payroll-details-header">
@@ -105,14 +140,28 @@ function PayrollDetails() {
           <p>Detailed salary and payment information.</p>
         </div>
 
-        <button
-          className="payroll-back-btn"
-          onClick={() => navigate("/manager/my-payrolls")}
-        >
-          <ArrowLeft size={17} />
-          Back
-        </button>
+        <div className="payroll-details-header-actions">
+          <button
+            className="payroll-back-btn"
+            onClick={() => navigate("/manager/my-payrolls")}
+          >
+            <ArrowLeft size={17} />
+            Back
+          </button>
+
+          <button
+            type="button"
+            className="payroll-details-download-btn"
+            onClick={handleDownloadPdf}
+            disabled={downloading}
+          >
+            <Download size={16} />
+            {downloading ? "Downloading..." : "Download PDF"}
+          </button>
+        </div>
       </div>
+
+      {error && <p className="payroll-form-error">{error}</p>}
 
       <div className="payroll-details-card">
         <div className="payroll-details-title">
